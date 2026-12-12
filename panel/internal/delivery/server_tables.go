@@ -1,14 +1,13 @@
 package delivery
 
 import tableview "feluqa.com/panel/dsl/tables"
-import formsview "feluqa.com/panel/dsl/forms"
 import actionview "feluqa.com/panel/dsl/actions"
 import (
-	"fmt"
 	actionspkg "feluqa.com/actions"
 	querydata "feluqa.com/data"
 	formspkg "feluqa.com/forms"
 	"feluqa.com/panel/internal/httpkit"
+	"fmt"
 
 	"feluqa.com/panel/request"
 	supportformat "feluqa.com/support/format"
@@ -22,7 +21,6 @@ func tableEndpoints() []httpkit.Endpoint[*endpointCtx] {
 		{Method: http.MethodGet, Pattern: []string{"tables", ":name"}, Run: tableData},
 		{Method: http.MethodPost, Pattern: []string{"cells", ":table", ":column"}, Run: saveCell},
 		{Method: http.MethodPost, Pattern: []string{"tables", ":name", "reorder"}, Run: reorder},
-		{Method: http.MethodPost, Pattern: []string{"tables", ":table", "filters", ":field", "options"}, Run: filterOptions},
 	}
 }
 
@@ -188,20 +186,6 @@ func reorder(c *endpointCtx) (any, error) {
 	}
 
 	return effectsBody(nil, fallback), nil
-}
-
-// filterOptions is POST tables/{table}/filters/{field}/options: a Query-backed select filter.
-func filterOptions(c *endpointCtx) (any, error) {
-	table, ok := c.res.s.ReachableTable(c.ctx(), c.arg(0))
-	var field *formsview.SelectField
-	if ok {
-		field = table.FindQueryableSelectFilter(c.arg(1))
-	}
-	if field == nil {
-		return nil, request.NotFound(fmt.Sprintf("Query-backed Select filter %q is not defined on table %q.", c.arg(1), c.arg(0)))
-	}
-
-	return respondOptions(c.ctx(), field, c.body())
 }
 
 // withBulkSelection resolves a bulk action's selection against its table: the checked

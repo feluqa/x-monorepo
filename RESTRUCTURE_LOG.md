@@ -69,6 +69,11 @@
 
 ## Decisions
 
+- Component methods now use a JSON POST on the rendered page URL. Addresses
+  include the form and nested field names. Read and write methods have typed
+  arguments. The panel applies page middleware and refuses writes on protected
+  fields. The browser queues form writes and discards stale state patches.
+
 - Actualization uses Feluqa's Inertia and named request endpoints with a
   generated React wire contract and shared conditions. Quote conformance
   exercises real routes through typed form submission. The ERP quote operation

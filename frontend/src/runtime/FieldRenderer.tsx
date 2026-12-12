@@ -2,6 +2,7 @@ import React, { Suspense, useContext } from 'react'
 import { FormContext, FormScopeContext, PageContext, labelOf, type WireNode } from './contexts'
 import { matches, readPath } from './conditions'
 import { SelectOptions } from './SelectOptions'
+import { getFieldRenderer } from './fieldClients'
 import { LazyMediaLibrary, LazyRichText, LazyUploadField } from './lazyFeatures'
 
 export function FieldRenderer({ node, disabled }: { node: WireNode; disabled?: boolean }) {
@@ -10,7 +11,7 @@ export function FieldRenderer({ node, disabled }: { node: WireNode; disabled?: b
   const scope = useContext(FormScopeContext)
   const fieldName = node.name ?? ''
   const name = scope ? `${scope.path}.${fieldName}` : fieldName
-  const fieldPath = scope ? `${scope.fieldPath}.${fieldName}` : fieldName
+  const fieldPath = [...(scope?.fieldPath ?? []), fieldName]
   const options = node.options ?? {}
   const root = form?.data ?? {}
   const state = scope?.data ?? root
@@ -19,6 +20,10 @@ export function FieldRenderer({ node, disabled }: { node: WireNode; disabled?: b
   const locked = disabled || options.disabled === true
   const required = !locked && (options.required === true || matches(node.meta?.requiredIf, state, root))
   const set = (item: unknown) => { if (!locked) form?.setData(name, item) }
+  const Client = getFieldRenderer(node.kind)
+  if (Client) {
+    return <Client node={node} name={name} value={value} disabled={Boolean(locked)} required={required} error={error} setValue={set} />
+  }
   if (node.kind === 'upload') return <fieldset disabled={locked}><div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading upload…</p>}><LazyUploadField node={node} name={name} options={options} apiBase={page.apiBase} value={value} onChange={(next: any) => set(next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div></fieldset>
   if (node.kind === 'media') return <fieldset disabled={locked}><div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading media…</p>}><LazyMediaLibrary node={node} apiBase={page.apiBase} value={value} onChange={(next: any) => set(next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div></fieldset>
   if (node.kind === 'richtext') return <fieldset disabled={locked}><div className="fu-field"><label className="fu-field-label" htmlFor={name}>{labelOf(node)}{required ? ' *' : ''}</label><Suspense fallback={<p role="status">Loading editor…</p>}><LazyRichText name={name} value={value} options={options} onChange={(next: any) => set(next)} /></Suspense>{error && <p role="alert" className="fu-field-error">{error}</p>}</div></fieldset>
@@ -26,14 +31,14 @@ export function FieldRenderer({ node, disabled }: { node: WireNode; disabled?: b
   let input: React.ReactNode
   switch (node.kind) {
     case 'textarea': input = <textarea {...common} rows={options.rows ?? 4} />; break
-    case 'select': case 'radio': case 'in':
+    case 'select': case 'radio': case 'in': case 'relation':
       {
         const multiple = options.multiple === true
         const choices = (options.options ?? []).map((option: any) => ({ value: option.value ?? option[0], label: option.label ?? option[1] }))
         const { onChange: _onChange, ...rest } = common
         const attributes = { ...rest, value: multiple ? (Array.isArray(value) ? value.map(String) : []) : String(value) }
-        input = node.kind === 'select' && options.async && form
-          ? <SelectOptions attributes={attributes} apiBase={page.apiBase} fieldPath={fieldPath} state={state} dependencies={options.dependsOn ?? []} initial={choices} multiple={multiple} onValue={set} />
+        input = ((node.kind === 'select' && options.async) || (node.kind === 'relation' && options.async)) && form
+          ? <SelectOptions attributes={attributes} methodsURL={page.methodsURL} component={['form', form.name, ...fieldPath]} state={state} dependencies={options.dependsOn ?? []} initial={choices} multiple={multiple} onValue={set} />
           : <select {...attributes} multiple={multiple} onChange={(event) => set(multiple ? Array.from(event.target.selectedOptions, (option) => option.value) : event.target.value)}>{!multiple && <option value="">Select</option>}{choices.map((option: { value: string; label: string }) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
         break
       }

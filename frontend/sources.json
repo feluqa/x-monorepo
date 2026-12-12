@@ -1,5 +1,5 @@
 {
-  "inertiaContract": 1,
+  "inertiaContract": 2,
   "extensions": [
     { "id": "auth", "root": "../auth/frontend" },
     { "id": "forms", "root": "../forms/frontend" },

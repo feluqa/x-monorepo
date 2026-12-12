@@ -9,8 +9,6 @@ import (
 
 var endpointSegments = map[string]string{
 	"form": "forms", "action": "actions", "table": "tables", "data": "data",
-	"selectCreate": "select-create", "selectOptions": "select-options", "daterangeRanges": "daterange-ranges",
-	"liveRegion": "live-region", "relationSearch": "relation-search", "relationCreate": "relation-create",
 	"upload": "uploads", "cell": "cells",
 }
 

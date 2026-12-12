@@ -1,13 +1,13 @@
 package page
 
 import (
-	"fmt"
 	actionview "feluqa.com/panel/dsl/actions"
 	formsview "feluqa.com/panel/dsl/forms"
 	tableview "feluqa.com/panel/dsl/tables"
 	widgetview "feluqa.com/panel/dsl/widgets"
 	"feluqa.com/panel/dsl/wire"
 	"feluqa.com/panel/request"
+	"fmt"
 
 	"strings"
 )
@@ -122,26 +122,6 @@ func findNamed[T formsview.Field](s *PageBuilder, name string, matches func(T) b
 	return findField(s, func(f T) bool { return f.FieldName() == name && matches(f) })
 }
 
-// findQueryableSelect is a select named name with a Query closure.
-func (s *PageBuilder) FindQueryableSelect(name string) (*formsview.SelectField, bool) {
-	return findNamed(s, name, func(f *formsview.SelectField) bool { return f.SearchFn != nil })
-}
-
-// findCreatableSelect is a select named name with a Creatable closure.
-func (s *PageBuilder) FindCreatableSelect(name string) (*formsview.SelectField, bool) {
-	return findNamed(s, name, func(f *formsview.SelectField) bool { return f.CreateFn != nil })
-}
-
-// findDaterange is a daterange named name with a DisabledRanges closure.
-func (s *PageBuilder) FindDaterange(name string) (*formsview.DaterangeField, bool) {
-	return findNamed(s, name, func(f *formsview.DaterangeField) bool { return f.RangesFn != nil })
-}
-
-// findRelation is a relation named name with a Query closure.
-func (s *PageBuilder) FindRelation(name string) (*formsview.RelationField, bool) {
-	return findNamed(s, name, func(f *formsview.RelationField) bool { return f.QueryFn != nil })
-}
-
 // findUpload is an upload field named name.
 func (s *PageBuilder) FindUpload(name string) (*formsview.UploadField, bool) {
 	return findNamed(s, name, func(*formsview.UploadField) bool { return true })
@@ -155,23 +135,4 @@ func (s *PageBuilder) FindEmbed(field, kind string) (*formsview.Embed, bool) {
 	}
 
 	return rt.FindEmbed(kind), true
-}
-
-// findLiveRegion is a live region named name inside an included form.
-func (s *PageBuilder) FindLiveRegion(name string) (*LiveRegion, bool) {
-	for _, form := range s.order {
-		if !form.Included(nil) {
-			continue
-		}
-		found := formsview.FindIn(form.Children, func(v any) bool {
-			r, ok := v.(*LiveRegion)
-
-			return ok && r.name == name
-		})
-		if found != nil {
-			return found.(*LiveRegion), true
-		}
-	}
-
-	return nil, false
 }

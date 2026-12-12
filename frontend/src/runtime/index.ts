@@ -16,3 +16,5 @@ export async function createFeluqaApp(options: { resolve?: PageResolver } = {}) 
 }
 
 export { resolveFeluqaPage }
+export { callComponentMethod, useComponentMethod } from './componentMethods'
+export { registerFieldRenderer, type FieldClientProps } from './fieldClients'

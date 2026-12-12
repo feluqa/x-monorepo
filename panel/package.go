@@ -4,15 +4,16 @@ import widgetview "feluqa.com/panel/dsl/widgets"
 import (
 	"context"
 	"errors"
-	"fmt"
 	"feluqa.com/agents/skills"
 	"feluqa.com/panel/dsl/wire"
 	panelfrontend "feluqa.com/panel/frontend"
+	"feluqa.com/panel/internal/delivery"
 	"feluqa.com/panel/internal/httpkit"
 	pagebuilder "feluqa.com/panel/page"
 	"feluqa.com/panel/request"
 	"feluqa.com/schemas"
 	supportformat "feluqa.com/support/format"
+	"fmt"
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
 	"go.laravel.com/inertia"
@@ -354,6 +355,7 @@ func (p *Panel) routes(route *routing.Router) {
 				name = p.server().Id() + "." + page.ResolvedRouteName()
 			}
 			route.Get(p.pageURL(page.Path), p.server().Dispatch).Name(name)
+			route.Post(p.pageURL(page.Path), p.server().Dispatch).Limits(web.Limits{Body: delivery.ComponentMethodBodyLimit})
 		}
 		if p.authConfig != nil {
 			for _, flow := range p.authConfig.Flows() {

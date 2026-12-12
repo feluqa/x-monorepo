@@ -29,7 +29,7 @@ import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 1 })],
+  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 2 })],
 })
 ```
 
@@ -52,8 +52,8 @@ See [the release warning](WARNING.md).
 
 ## Backend contract
 
-Declare `inertiaContract: 1` in the Vite options for apps using Feluqa contract
-version 1. Vite rejects a different version without invoking Go. The runtime
+Declare `inertiaContract: 2` in the Vite options for apps using Feluqa contract
+version 2. Vite rejects a different version without invoking Go. The runtime
 consumes Inertia page data and Feluqa's serialized component names and props. A
 language implementation can use the shared runtime by emitting that contract and pointing its
 asset server at the Vite manifest. React page rendering is independent of how the backend is

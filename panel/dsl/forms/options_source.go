@@ -1,7 +1,6 @@
 package forms
 
 import (
-	"fmt"
 	querydata "feluqa.com/data"
 	formspkg "feluqa.com/forms"
 	"feluqa.com/panel/request"
@@ -10,6 +9,7 @@ import (
 	"feluqa.com/support/enum"
 	supportformat "feluqa.com/support/format"
 	"feluqa.com/tables"
+	"fmt"
 	"go.laravel.com/model"
 	"reflect"
 	"strings"
@@ -115,9 +115,9 @@ func (f *RelationField) From[T any](query *model.Builder[T], label string) *Rela
 // FromUsing is From with a query built per request from the DependsOn values.
 func (f *RelationField) FromUsing[T any](query func(ctx *request.Ctx, deps map[string]string) *model.Builder[T], label string) *RelationField {
 	f.Source = fromModel(query, label)
-	f.QueryFn = func(ctx *request.Ctx, deps map[string]string) (any, error) { return query(ctx, deps).Select(), nil }
-
-	return f.LabelKey(label)
+	return f.Query(func(ctx *request.Ctx, deps map[string]string) (any, error) {
+		return query(ctx, deps).Select(), nil
+	}).LabelKey(label)
 }
 
 // sourceRule is the rule that holds a key to its field's source.

@@ -14,29 +14,9 @@ import (
 	"strings"
 )
 
-func fieldEndpoints() []httpkit.Endpoint[*endpointCtx] {
-	return []httpkit.Endpoint[*endpointCtx]{
-		{Method: http.MethodPost, Pattern: []string{"select-options", ":field"}, Run: selectOptions},
-		{Method: http.MethodPost, Pattern: []string{"select-create", ":field"}, Run: selectCreate},
-		{Method: http.MethodPost, Pattern: []string{"relation-search", ":field"}, Run: relationSearch},
-		{Method: http.MethodPost, Pattern: []string{"relation-create", ":field"}, Run: relationCreate},
-		{Method: http.MethodPost, Pattern: []string{"daterange-ranges", ":field"}, Run: daterangeRanges},
-		{Method: http.MethodPost, Pattern: []string{"live-region", ":name"}, Run: liveRegion},
-	}
-}
-
 // deps are only the declared dependsOn keys, as strings: the bag is browser-supplied.
 func deps(body map[string]any, field formsview.Field) map[string]string {
 	return formsview.DependencyValues(formsview.DependsOnFields(field.CoreState()), bag(body["deps"]))
-}
-
-func selectOptions(c *endpointCtx) (any, error) {
-	field, ok := c.res.s.FindQueryableSelect(c.arg(0))
-	if !ok {
-		return nil, request.NotFound(fmt.Sprintf("Select field %q with query() is not defined on this page.", c.arg(0)))
-	}
-
-	return respondOptions(c.ctx(), field, c.body())
 }
 
 // respondOptions answers three modes by body: {search} → options, {value} → option,
@@ -123,12 +103,12 @@ func lookupKeys(ctx *request.Ctx, field *formsview.SelectField, lookup formspkg.
 }
 
 // miniForm validates a creatable mini-form's body against its fields.
-func (c *endpointCtx) miniForm(fields []formsview.Field) (map[string]any, error) {
+func (c *endpointCtx) miniForm(fields []formsview.Field, body map[string]any) (map[string]any, error) {
 	children := make([]any, len(fields))
 	for i, f := range fields {
 		children[i] = f
 	}
-	input := normalizeDatetimeInput(c.ctx(), bag(formspkg.EmptyToNull(c.body())), children)
+	input := normalizeDatetimeInput(c.ctx(), bag(formspkg.EmptyToNull(c.panel.trim(body))), children)
 	rules, hostRules := formsview.CollectRules(c.ctx(), children), c.panel.Services.HostRules()
 	formsview.BindSources(c.ctx(), rules, children, nil, hostRules)
 	fr := formRules{rules: rules, attributes: formsview.CollectAttributes(c.ctx(), children), hostRules: hostRules, conditions: formsview.CollectInputConditions(children)}
@@ -139,12 +119,8 @@ func (c *endpointCtx) miniForm(fields []formsview.Field) (map[string]any, error)
 	return c.validated(input, fr)
 }
 
-func selectCreate(c *endpointCtx) (any, error) {
-	field, ok := c.res.s.FindCreatableSelect(c.arg(0))
-	if !ok || field.CreateClosure() == nil {
-		return nil, request.NotFound(fmt.Sprintf("Select field %q with creatable() is not defined on this page.", c.arg(0)))
-	}
-	values, err := c.miniForm(field.CreateFields())
+func (c *endpointCtx) createSelect(field *formsview.SelectField, input map[string]any) (any, error) {
+	values, err := c.miniForm(field.CreateFields(), input)
 	if err != nil {
 		return nil, err
 	}
@@ -152,17 +128,7 @@ func selectCreate(c *endpointCtx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-
 	return formspkg.LookupOption(choice, supportformat.ToString(choice.Value)), nil
-}
-
-func relationSearch(c *endpointCtx) (any, error) {
-	field, ok := c.res.s.FindRelation(c.arg(0))
-	if !ok || field.QueryClosure() == nil {
-		return nil, request.NotFound(fmt.Sprintf("Relation field %q with query() is not defined on this page.", c.arg(0)))
-	}
-
-	return c.relationOptions(field, c.body())
 }
 
 // relationOptions: {search} → options, {value} → option, over the driver.
@@ -242,16 +208,12 @@ func (c *endpointCtx) relationOption(row tablepkg.Row, key, label string) map[st
 	return map[string]any{"value": supportformat.ToString(row[key]), "label": supportformat.ToString(formsview.PickTranslation(c.ctx(), row[label]))}
 }
 
-func relationCreate(c *endpointCtx) (any, error) {
-	field, ok := c.res.s.FindRelation(c.arg(0))
-	if !ok || field.CreateClosure() == nil {
-		return nil, request.NotFound(fmt.Sprintf("Relation field %q with creatable() is not defined on this page.", c.arg(0)))
-	}
-	values, err := c.miniForm(field.CreateFields())
+func (c *endpointCtx) createRelation(field *formsview.RelationField, args createArguments) (any, error) {
+	values, err := c.miniForm(field.CreateFields(), args.Input)
 	if err != nil {
 		return nil, err
 	}
-	row, err := field.CreateClosure()(c.ctx(), values, deps(c.body(), field))
+	row, err := field.CreateClosure()(c.ctx(), values, formsview.DependencyValues(formsview.DependsOnFields(field.CoreState()), args.Deps))
 	if err != nil {
 		return nil, err
 	}
@@ -261,32 +223,6 @@ func relationCreate(c *endpointCtx) (any, error) {
 	}
 
 	return c.relationOption(row, key, field.LabelColumn()), nil
-}
-
-func daterangeRanges(c *endpointCtx) (any, error) {
-	field, ok := c.res.s.FindDaterange(c.arg(0))
-	if !ok {
-		return nil, request.NotFound(fmt.Sprintf("Daterange field %q with disabledRanges() is not defined on this page.", c.arg(0)))
-	}
-	ranges, err := field.RangesWith(c.ctx(), bag(c.body()["deps"]))
-	if err != nil {
-		return nil, err
-	}
-
-	return map[string]any{"ranges": ranges}, nil
-}
-
-func liveRegion(c *endpointCtx) (any, error) {
-	region, ok := c.res.s.FindLiveRegion(c.arg(0))
-	if !ok {
-		return nil, request.NotFound(fmt.Sprintf("Live region %q is not defined on this page.", c.arg(0)))
-	}
-	nodes, err := region.RenderWith(c.ctx(), bag(c.body()["deps"]))
-	if err != nil {
-		return nil, err
-	}
-
-	return map[string]any{"nodes": nodes}, nil
 }
 
 func dataEndpoints() []httpkit.Endpoint[*endpointCtx] {

@@ -1,7 +1,6 @@
 package forms
 
 import (
-	"fmt"
 	formspkg "feluqa.com/forms"
 
 	"feluqa.com/panel/dsl/node"
@@ -28,7 +27,7 @@ type RelationField struct {
 	createFields []Field
 }
 
-// Searchable is type-ahead over the relation-search endpoint.
+// Searchable is type-ahead through the component options method.
 func (f *RelationField) Searchable(state ...bool) *RelationField {
 	return f.Set("searchable", node.Enabled(state))
 }
@@ -40,7 +39,7 @@ func (f *RelationField) LabelKey(column string) *RelationField { return f.Set("l
 func (f *RelationField) Query(fn RelationQuery) *RelationField {
 	f.QueryFn = fn
 
-	return f
+	return f.Set("async", fn != nil)
 }
 
 // SearchLimit caps how many rows the search endpoint returns (default 50).
@@ -52,11 +51,6 @@ func (f *RelationField) SearchLimit(max int) *RelationField {
 
 // Creatable adds a "+ Create" mini-form; using saves the record, which becomes the value.
 func (f *RelationField) Creatable(fields []Field, using RelationCreate) *RelationField {
-	for _, field := range fields {
-		if field.FieldName() == "deps" {
-			panic(fmt.Sprintf("panel: relation %q: a Creatable field cannot be named \"deps\"", f.FieldName()))
-		}
-	}
 	f.createFn = using
 	f.createFields = fields
 

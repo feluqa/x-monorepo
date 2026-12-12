@@ -62,13 +62,15 @@ func (p *Server) pageProps(res *resolved) (inertia.Props, error) {
 		return nil, err
 	}
 	props := inertia.Props{
-		"slug":      res.page.Path,
-		"title":     res.page.DisplayTitle(res.ctx),
-		"layout":    FallbackTo(res.page.Layout, "panel"),
-		"structure": structure,
-		"data":      data,
-		"params":    res.ctx.Params,
-		"feluqa":    shared,
+		"slug":       res.page.Path,
+		"title":      res.page.DisplayTitle(res.ctx),
+		"layout":     FallbackTo(res.page.Layout, "panel"),
+		"structure":  structure,
+		"methodsURL": res.ctx.Request.URL.RequestURI(),
+		"pagePath":   res.ctx.Request.URL.EscapedPath(),
+		"data":       data,
+		"params":     res.ctx.Params,
+		"feluqa":     shared,
 	}
 	if subtitle := res.page.DisplaySubtitle(res.ctx); subtitle != "" {
 		props["subtitle"] = subtitle

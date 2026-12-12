@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react'
 import { readPath } from './conditions'
 import type { Choice, SelectOptionsResponse } from './contract'
-import { postJSON } from './jsonRequest'
+import { callComponentMethod } from './componentMethods'
 
-export function SelectOptions({ attributes, apiBase, fieldPath, dependencies, state, initial, multiple, onValue }: {
+export function SelectOptions({ attributes, methodsURL, component, dependencies, state, initial, multiple, onValue }: {
   attributes: React.SelectHTMLAttributes<HTMLSelectElement>
-  apiBase: string
-  fieldPath: string
+  methodsURL: string
+  component: string[]
   dependencies: string[]
   state: Record<string, unknown>
   initial: Choice[]
@@ -16,7 +16,8 @@ export function SelectOptions({ attributes, apiBase, fieldPath, dependencies, st
   const [search, setSearch] = useState('')
   const deps = JSON.stringify(Object.fromEntries(dependencies.map((key) => [key, readPath(state, key)])))
   const [result, setResult] = useState<{ key: string; options: Choice[]; error?: string }>()
-  const key = JSON.stringify([apiBase, fieldPath, deps, search])
+  const address = JSON.stringify(component)
+  const key = JSON.stringify([methodsURL, address, deps, search])
   const changedDependencies = React.useRef(deps)
 
   useEffect(() => {
@@ -29,16 +30,16 @@ export function SelectOptions({ attributes, apiBase, fieldPath, dependencies, st
     const controller = new AbortController()
     const timer = setTimeout(async () => {
       try {
-        const response = await postJSON(`${apiBase}/select-options/${encodeURIComponent(fieldPath)}`, { deps: JSON.parse(deps), search }, controller.signal)
-        if (!response.ok) throw new Error('Unable to load choices.')
-        const data = await response.json() as SelectOptionsResponse
+        const { result: data } = await callComponentMethod<SelectOptionsResponse>(
+          methodsURL, JSON.parse(address), 'options', { deps: JSON.parse(deps), search }, controller.signal,
+        )
         if (!controller.signal.aborted) setResult({ key, options: data.options })
       } catch {
         if (!controller.signal.aborted) setResult({ key, options: [], error: 'Unable to load choices.' })
       }
     }, search ? 150 : 0)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [key, apiBase, fieldPath, deps, search])
+  }, [key, methodsURL, address, deps, search])
 
   const entries = result?.key === key ? result.options : []
   const choices = new Map<string, Choice>()

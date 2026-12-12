@@ -97,10 +97,15 @@ func TestQuoteConformance(t *testing.T) {
 	if err := schema.Validate(payload); err != nil {
 		t.Fatal(err)
 	}
-	optionsURL := visit.URL("selectOptions", "account")
-	client.PostJSON(optionsURL, map[string]any{"search": "", "deps": map[string]any{"customer_type": "business"}}).
-		AssertOK().AssertJSON(map[string]any{"options": []map[string]any{{"value": "business-1", "label": "Business account"}}})
-	client.PostJSON(optionsURL, map[string]any{"search": []string{"wrong type"}}).AssertStatus(http.StatusUnprocessableEntity)
+	account := []string{"form", "quote", "account"}
+	choices := visit.CallComponent(account, "options", testkit.Bag{"search": "", "deps": map[string]any{"customer_type": "business"}})
+	if choices.Status != http.StatusOK || !strings.Contains(choices.Body, "Business account") {
+		t.Fatalf("quote choices: %d %s", choices.Status, choices.Body)
+	}
+	bad := visit.CallComponent(account, "options", testkit.Bag{"search": []string{"wrong type"}})
+	if bad.Status != http.StatusUnprocessableEntity {
+		t.Fatalf("bad lookup: %d %s", bad.Status, bad.Body)
+	}
 	visit.Form("quote").Fill(testkit.Bag{"customer_type": "business", "account": "business-1"}).
 		Submit().AssertHasErrors("company")
 	visit.Form("quote").Fill(testkit.Bag{

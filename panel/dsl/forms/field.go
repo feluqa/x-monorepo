@@ -26,6 +26,7 @@ type FieldCore struct {
 	formspkg.Core
 	disabledFn func(*request.Ctx) bool
 	lockedFn   func(*request.Ctx) (any, error)
+	methods    map[string]node.Method
 	gate       node.Visibility
 	filter     FilterFunc
 	// beforeWire lets a kind refresh its options from server state (a secret's
@@ -41,6 +42,21 @@ type FilterFunc func(ctx *request.Ctx, query any, value any) (any, error)
 
 // CoreState returns the request-aware field state.
 func (c *FieldCore) CoreState() *FieldCore { return c }
+
+// ComponentMethod resolves a custom method declared on this field.
+func (c *FieldCore) ComponentMethod(name string) node.Method { return c.methods[name] }
+
+// ComponentWritesAllowed reports whether the server-defined field accepts writes.
+func (c *FieldCore) ComponentWritesAllowed(ctx *request.Ctx) bool {
+	if c.lockedFn != nil {
+		return false
+	}
+	disabled := c.MetaSnapshot()["disabled"] == true
+	if c.disabledFn != nil {
+		disabled = c.disabledFn(ctx)
+	}
+	return !disabled && c.Option("disabled") != true
+}
 
 // Included reports whether the field passes its existence gate.
 func (c *FieldCore) Included(*request.Ctx) bool { return c.gate.Open() }
@@ -113,6 +129,16 @@ func (c *FieldCore) Wire(ctx *request.Ctx) (any, error) {
 		options[key] = list
 	}
 	meta := c.MetaSnapshot()
+	if len(c.methods) > 0 {
+		methods := map[string]string{}
+		for name, method := range c.methods {
+			methods[name] = "read"
+			if method.Writes() {
+				methods[name] = "write"
+			}
+		}
+		meta["methods"] = methods
+	}
 	if c.disabledFn != nil {
 		meta["disabled"] = c.disabledFn(ctx)
 	}
@@ -158,6 +184,21 @@ func (f *FieldBase[F]) FilterUsing(fn FilterFunc) F {
 func (f *FieldBase[F]) DisabledUsing(fn func(ctx *request.Ctx) bool) F {
 	f.disabledFn = fn
 
+	return f.Self()
+}
+
+// Method exposes a named read or write operation to this field's client.
+func (f *FieldBase[F]) Method(name string, method node.Method) F {
+	if name == "" || !method.Valid() {
+		panic("panel: component methods need a name and handler")
+	}
+	if f.methods == nil {
+		f.methods = map[string]node.Method{}
+	}
+	if f.methods[name].Valid() || name == "options" || name == "create" || name == "ranges" {
+		panic("panel: duplicate or reserved component method " + name)
+	}
+	f.methods[name] = method
 	return f.Self()
 }
 
@@ -255,7 +296,7 @@ type fluentField[F any] interface {
 //
 //	func (p *Picker) Single() *Picker { return p.Set("single", true) }
 //
-// The kind needs its client half (defineFieldClient), as a CustomField does.
+// The kind needs its client half (registerFieldRenderer), as a CustomField does.
 func InitField[F any](self F, base *FieldBase[F], kind, name string) F {
 	if name == "" {
 		panic("panel: a " + kind + " field needs a name")

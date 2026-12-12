@@ -832,6 +832,7 @@
                     "meta": {},
                     "name": "category_id",
                     "options": {
+                      "async": true,
                       "create": {
                         "fields": [
                           {

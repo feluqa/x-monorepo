@@ -3327,6 +3327,9 @@
                                                 ],
                                                 "additionalProperties": false
                                               },
+                                              "async": {
+                                                "type": "boolean"
+                                              },
                                               "labelKey": {
                                                 "type": "string"
                                               },

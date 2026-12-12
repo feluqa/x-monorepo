@@ -23,16 +23,23 @@ export function FormRenderer({ node, renderChildren }: { node: WireNode; renderC
     return () => { controller.abort(); latest.current.cancel() }
   }, [])
 
-  const enqueue = (operation: (signal: AbortSignal) => Promise<void>) => {
+  const schedule = <T,>(operation: (signal: AbortSignal) => Promise<T>): Promise<T> => {
     const signal = lifetime.current?.signal
-    if (!signal || signal.aborted) return
+    if (!signal) return Promise.reject(new Error('The form is unavailable.'))
     setPending((count) => count + 1)
-    order.current = order.current.then(async () => {
-      if (!signal.aborted) await operation(signal)
-    }).catch(() => {
-      if (!signal.aborted) latest.current.setError('_form', 'Unable to complete the request.')
+    const task = order.current.then(() => {
+      signal.throwIfAborted()
+      return operation(signal)
     }).finally(() => {
       if (!signal.aborted) setPending((count) => count - 1)
+    })
+    order.current = task.then(() => {}, () => {})
+    return task
+  }
+  const enqueue = (operation: (signal: AbortSignal) => Promise<void>) => {
+    const signal = lifetime.current?.signal
+    void schedule(operation).catch(() => {
+      if (signal && !signal.aborted) latest.current.setError('_form', 'Unable to complete the request.')
     })
   }
   const setData = (key: string, item: any) => {
@@ -97,12 +104,21 @@ export function FormRenderer({ node, renderChildren }: { node: WireNode; renderC
         latest.current.setError(actionName, result.message ?? 'The action failed.')
       }
     }),
+    writeMethod: (send) => schedule(async (signal) => {
+      const current = revision.current
+      const response = await send(signal)
+      signal.throwIfAborted()
+      if (response.state && current === revision.current) {
+        for (const [key, item] of Object.entries(response.state)) setData(key, item)
+      }
+      return response.result
+    }),
     processing: pending > 0 || form.processing,
   }
   return <FormContext.Provider value={value}>
     <form ref={wrapper} className="fu-form" onSubmit={(event) => {
       event.preventDefault()
-      if (!value.processing) value.submit(`${page.apiBase}/forms/${encodeURIComponent(name)}`)
+      if (!value.processing) value.submit(`${page.pagePath}/forms/${encodeURIComponent(name)}`)
     }}>
       {renderChildren(node)}
       {value.errors._form && <p role="alert">{value.errors._form}</p>}

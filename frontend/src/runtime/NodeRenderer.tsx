@@ -1,9 +1,11 @@
 import React, { useContext } from 'react'
 import { FieldRenderer } from './FieldRenderer'
+import { getFieldRenderer } from './fieldClients'
 import { childrenOf, FormContext, FormScopeContext, PageContext, type WireNode } from './contexts'
 import { matches } from './conditions'
 import { nodeIdentity } from './contract'
 import { RepeaterRenderer } from './renderers/RepeaterRenderer'
+import { LiveRegionRenderer } from './renderers/LiveRegionRenderer'
 import { ActionRenderer } from './renderers/ActionRenderer'
 import { DisplayRenderer } from './renderers/DisplayRenderer'
 import { FeatureRenderer } from './renderers/FeatureRenderer'
@@ -20,7 +22,7 @@ const fieldKinds = new Set([
 const displayKinds = new Set(['displayText', 'displayHtml', 'displayAlert', 'displayDivider', 'displayImage', 'displayKeyValue', 'displayValue'])
 const featureKinds = new Set(['displayRichtext', 'mediaLibrary', 'table', 'chart:bar', 'chart:line', 'chart:area'])
 const layoutKinds = new Set(['section', 'flex', 'row', 'actionGroup', 'tabs', 'stack', 'grid', 'aside', 'collapsible'])
-const shellKinds = new Set(['stat', 'list', 'spacer', 'logo', 'navMenu', 'notifications', 'themeToggle', 'userMenu', 'localeSwitcher', 'liveRegion', 'unsavedIndicator'])
+const shellKinds = new Set(['stat', 'list', 'spacer', 'logo', 'navMenu', 'notifications', 'themeToggle', 'userMenu', 'localeSwitcher', 'unsavedIndicator'])
 
 function renderFormChildren(node: WireNode): React.ReactNode {
   return childrenOf(node).map((child, index) => <NodeRenderer key={nodeIdentity(child, index)} node={child} />)
@@ -39,8 +41,9 @@ export function NodeRenderer({ node }: { node: WireNode }) {
   if (node.meta?.hidden || matches(node.meta?.hiddenIf, state, root)) return null
   const disabled = node.meta?.disabled || matches(node.meta?.disabledIf, state, root)
   if (node.kind === 'repeater') return <RepeaterRenderer node={node} disabled={disabled} renderChild={(child) => <NodeRenderer node={child} />} />
+  if (node.kind === 'liveRegion') return <LiveRegionRenderer node={node} renderNode={(child) => <NodeRenderer node={child} />} />
   if (node.kind === 'form') return <FormRenderer node={node} renderChildren={renderFormChildren} />
-  if (fieldKinds.has(node.kind)) return <FieldRenderer node={node} disabled={disabled} />
+  if (fieldKinds.has(node.kind) || getFieldRenderer(node.kind)) return <FieldRenderer node={node} disabled={disabled} />
   if (node.kind === 'action') return <ActionRenderer node={node} />
   if (displayKinds.has(node.kind)) return <DisplayRenderer node={node} />
   if (featureKinds.has(node.kind)) return <FeatureRenderer node={node} apiBase={page.apiBase} />

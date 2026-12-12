@@ -106,7 +106,7 @@ type Panel struct {
 	// its own gate.
 	Can func(user any, ability string, args ...any) bool
 	// Fields are custom field kinds by name, for s.Field("rating", "score"); the
-	// client half is defineFieldClient. A Go page may call the constructor
+	// client half is registerFieldRenderer. A Go page may call the constructor
 	// directly instead: Fields only serves pages that name kinds as strings.
 	Fields map[string]func(name string) formsview.Field
 	// DisableUnsavedGuard turns off the "leave with unsaved changes?" prompt of forms.

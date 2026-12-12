@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 
 // This version describes Feluqa page names, props, and UI models over Inertia.
-export const inertiaContractVersion = 1
+export const inertiaContractVersion = 2
 
 export type FrontendExtension = { id: string; root: string }
 

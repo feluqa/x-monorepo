@@ -21,7 +21,7 @@ import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 1, outDir: 'public/build' })],
+  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 2, outDir: 'public/build' })],
 })
 ```
 
@@ -31,7 +31,7 @@ frontend inputs rather than scanning the framework repository. See the
 [frontend source manifest](../frontend/README.md#build-with-vite) and
 [release warning](../frontend/WARNING.md).
 
-Set `inertiaContract: 1` when the app emits Feluqa contract version 1. The
+Set `inertiaContract: 2` when the app emits Feluqa contract version 2. The
 plugin verifies this contract against the frontend and source manifest.
 The Vite build does not need Go or compare framework and npm release versions.
 

@@ -45,7 +45,6 @@ var endpoints []httpkit.Endpoint[*endpointCtx]
 func init() {
 	endpoints = append(endpoints, formEndpoints()...)
 	endpoints = append(endpoints, tableEndpoints()...)
-	endpoints = append(endpoints, fieldEndpoints()...)
 	endpoints = append(endpoints, dataEndpoints()...)
 	endpoints = append(endpoints, uploadEndpoints()...)
 	endpoints = append(endpoints, exportEndpoints()...)

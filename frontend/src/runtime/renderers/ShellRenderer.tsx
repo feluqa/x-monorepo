@@ -13,7 +13,6 @@ export function ShellRenderer({ node }: { node: WireNode }): React.ReactNode {
     case 'themeToggle': return <button type="button" onClick={() => document.documentElement.classList.toggle('dark')}>Toggle theme</button>
     case 'userMenu': return <span>{options.label ?? 'Account'}</span>
     case 'localeSwitcher': return <span>{options.label ?? 'Language'}</span>
-    case 'liveRegion': return <div aria-live="polite">{options.message}</div>
     case 'unsavedIndicator': return <span role="status">Unsaved changes</span>
     default: return null
   }

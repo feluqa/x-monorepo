@@ -15,7 +15,7 @@ export function RepeaterRenderer({ node, disabled, renderChild }: {
   const root = form.data
   const scope = parent?.data ?? root
   const path = parent ? `${parent.path}.${node.name}` : node.name
-  const fieldPath = parent ? `${parent.fieldPath}.${node.name}` : node.name
+  const fieldPath = [...(parent?.fieldPath ?? []), node.name]
   const raw = readPath(root, path)
   const rows: FormData[] = Array.isArray(raw) ? raw : []
   const fields: WireNode[] = Array.isArray(node.options?.fields) ? node.options.fields : []

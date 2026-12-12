@@ -109,6 +109,11 @@ func (p *Server) Dispatch(r *web.Request) *web.Response {
 // owner is the page whose cluster the path belongs to: the page itself, or the
 // page an endpoint hangs under.
 func (p *Server) owner(r *web.Request, path string) *pagebuilder.Page {
+	if r.Method == http.MethodPost {
+		if page, _ := FindPage(p.Services.Pages(), path); page != nil {
+			return page
+		}
+	}
 	if match := httpkit.MatchEndpoint(r.Method, p.routeEndpoints(path)); match != nil {
 		return match.Page
 	}
@@ -148,6 +153,9 @@ func (p *Server) serve(r *web.Request, path string) *web.Response {
 		Disk: disk, Invalid: request.Invalid, ErrorResponse: ErrorResponse,
 	}
 	if res := media.Serve(r, path); res != nil {
+		return res
+	}
+	if res := p.componentMethod(r, path); res != nil {
 		return res
 	}
 	if res := p.endpoint(r, path); res != nil {

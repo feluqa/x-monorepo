@@ -7,8 +7,8 @@ import "feluqa.com/panel/request"
 import (
 	"encoding/json"
 	formspkg "feluqa.com/forms"
+	"feluqa.com/testkit"
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -43,7 +43,7 @@ func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 			), nil
 		},
 	}}}
-	client := install(t, panel)
+	visit := testkit.New(t, install(t, panel).Client, "/panel").Page("post").AssertOK()
 	for field, want := range map[string]string{
 		"products":                    "top",
 		"grid.products":               "phone",
@@ -52,10 +52,8 @@ func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 		"extras.missing":              "",
 		"products.not.a.real.path.at": "",
 	} {
-		req := httptest.NewRequest(http.MethodPost, "/panel/post/select-options/"+field, strings.NewReader(`{"search":""}`))
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Accept", "application/json")
-		res := client.WithoutRedirects().Do(req)
+		address := append([]string{"form", "post"}, strings.Split(field, ".")...)
+		res := visit.CallComponent(address, "options", nil)
 		if want == "" {
 			if res.Status != http.StatusNotFound {
 				t.Errorf("%s: %d, want 404", field, res.Status)
@@ -64,9 +62,11 @@ func TestAFieldEndpointFindsARepeaterRowFieldByItsPath(t *testing.T) {
 			continue
 		}
 		var body struct {
-			Options []struct{ Label string } `json:"options"`
+			Result struct {
+				Options []struct{ Label string } `json:"options"`
+			} `json:"result"`
 		}
-		if err := json.Unmarshal([]byte(res.Body), &body); err != nil || len(body.Options) != 1 || body.Options[0].Label != want {
+		if err := json.Unmarshal([]byte(res.Body), &body); err != nil || len(body.Result.Options) != 1 || body.Result.Options[0].Label != want {
 			t.Errorf("%s: %d %s, want %s", field, res.Status, res.Body, want)
 		}
 	}

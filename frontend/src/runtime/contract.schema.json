@@ -142,6 +142,19 @@
             },
             "omitIf": {
               "$ref": "#/$defs/Condition"
+            },
+            "methods": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "const": "read"
+                  },
+                  {
+                    "const": "write"
+                  }
+                ]
+              }
             }
           },
           "additionalProperties": {}
@@ -185,6 +198,12 @@
         "structure": {
           "$ref": "#/$defs/WireNode"
         },
+        "methodsURL": {
+          "type": "string"
+        },
+        "pagePath": {
+          "type": "string"
+        },
         "data": {
           "type": "object",
           "additionalProperties": {
@@ -216,7 +235,11 @@
             }
           }
         }
-      }
+      },
+      "required": [
+        "methodsURL",
+        "pagePath"
+      ]
     },
     "Choice": {
       "type": "object",
@@ -238,6 +261,42 @@
       "required": [
         "value",
         "label"
+      ]
+    },
+    "ComponentMethodRequest": {
+      "type": "object",
+      "properties": {
+        "component": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "method": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "component",
+        "method",
+        "arguments"
+      ]
+    },
+    "ComponentMethodResponse": {
+      "type": "object",
+      "properties": {
+        "result": {},
+        "state": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": [
+        "result"
       ]
     },
     "SelectOptionsResponse": {

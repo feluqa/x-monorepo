@@ -13,6 +13,7 @@ export type WireNode = {
     disabledIf?: Condition
     requiredIf?: Condition
     omitIf?: Condition
+    methods?: Record<string, 'read' | 'write'>
   }
 }
 
@@ -25,12 +26,16 @@ export type PanelPageProps = {
   subtitle?: string
   slug?: string
   structure?: WireNode
+  methodsURL: string
+  pagePath: string
   data?: Record<string, FormData>
   errors?: FormErrors
   feluqa?: { apiBase?: string; brand?: string | null; nav?: unknown[] }
 }
 
 export type Choice = { value: string | number; label: string }
+export type ComponentMethodRequest = { component: string[]; method: string; arguments: Record<string, unknown> }
+export type ComponentMethodResponse = { result: unknown; state?: Record<string, unknown> }
 export type SelectOptionsResponse = { options: Choice[] }
 
 export function nodeIdentity(node: WireNode, index: number) {

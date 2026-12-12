@@ -24,11 +24,18 @@ try {
   page.on('pageerror', (error) => errors.push(error))
   await page.route('http://feluqa.test/**', async (route) => {
     const path = new URL(route.request().url()).pathname
-    if (path === '/quote/select-options/account') {
-      const { deps, search } = route.request().postDataJSON()
+    if (path === '/quote' && route.request().method() === 'POST') {
+      const { component, method, arguments: { deps, search } } = route.request().postDataJSON()
+      if (method === 'suggest') {
+        assert.deepEqual(component, ['form', 'quote', 'suggestion'])
+        await route.fulfill({ json: { result: null, state: { company: 'Suggested company' } } })
+        return
+      }
+      assert.deepEqual(component, ['form', 'quote', 'account'])
+      assert.equal(method, 'options')
       if (search === 'stale') await new Promise((resolve) => setTimeout(resolve, 700))
       const label = deps.customer_type === 'business' ? 'Business account' : 'Personal account'
-      await route.fulfill({ json: { options: [{ value: deps.customer_type, label: search || label }] } }).catch(() => {})
+      await route.fulfill({ json: { result: { options: [{ value: deps.customer_type, label: search || label }] } } }).catch(() => {})
       return
     }
     if (path === '/quote/actions/review') {
@@ -57,13 +64,15 @@ try {
   assert.equal(await company.getAttribute('required') !== null, true)
   assert.equal(await currency.isDisabled(), true)
   await page.getByRole('option', { name: 'Business account' }).waitFor({ state: 'attached' })
-  const stale = page.waitForRequest((request) => request.method() === 'POST' && request.postDataJSON()?.search === 'stale')
+  const stale = page.waitForRequest((request) => request.method() === 'POST' && request.postDataJSON()?.arguments?.search === 'stale')
   await search.fill('stale')
   await stale
   await search.fill('new')
   await page.getByRole('option', { name: 'new', exact: true }).waitFor({ state: 'attached' })
   await page.waitForTimeout(800)
   assert.equal(await page.getByRole('option', { name: 'stale', exact: true }).count(), 0)
+  await page.getByRole('button', { name: 'Suggest company' }).click()
+  await page.waitForFunction(() => document.querySelector('[name="company"]')?.value === 'Suggested company')
   const review = page.getByRole('button', { name: 'Review quote' })
   await review.click()
   await page.getByText('Check the company name.', { exact: true }).waitFor()
