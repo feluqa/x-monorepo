@@ -1,6 +1,5 @@
 <p align="center">
   <a href="https://feluqa.com/"><img src="assets/brand/logos/wordmark-color.png" alt="Feluqa" width="420"></a>
-  <br><br>
 </p>
 
 # Feluqa on GitHub
