@@ -1,0 +1,14 @@
+<div class="view" id="doc-frontend"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-architecture/vision">Vision and architecture</a><a href="#doc-architecture/monorepo">Monorepo</a><a href="#doc-architecture/package-manifests">Package manifests</a><a href="#doc-architecture/framework-roadmap">Roadmap</a></aside><article><h1 id="doc-frontend-frontend-development">Frontend Development</h1>
+<p>The shared <code>@feluqa/frontend</code> package provides the React and Inertia runtime
+and Vite integration. Application-owned pages and styles belong in this
+starter's <code>resources/</code> tree.</p>
+<pre><code class="language-sh">npm ci
+npm run typecheck
+npm run build
+</code></pre>
+<p>Use the Node version in <code>.nvmrc</code>. Vite writes production assets to
+<code>public/build</code>. For live reload, run <code>npm run dev</code> and start Go with
+<code>FELUQA_DEV=1 go run .</code> in a second terminal.</p>
+<p>The checked-in lockfile pins the frontend package version. Keep it synchronized
+with the published frontend release; do not edit the lockfile by hand to refer
+to an unpublished npm version.</p></article></div></div>

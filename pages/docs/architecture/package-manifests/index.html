@@ -1,0 +1,196 @@
+<div class="view" id="doc-architecture/package-manifests"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-architecture/vision">Vision and architecture</a><a href="#doc-architecture/monorepo">Monorepo</a><a href="#doc-architecture/package-manifests">Package manifests</a><a href="#doc-architecture/framework-roadmap">Roadmap</a></aside><article><h1 id="doc-package-manifests-feluqa-package-manifests">Feluqa package manifests</h1>
+<p>Feluqa repositories use <code>package.json</code> as the shared discovery manifest for the
+Feluqa ecosystem. It gives the website, documentation index, command-line
+tools, and architecture tooling one machine-readable place to discover a
+repository or catalogued package.</p>
+<p>This use of <code>package.json</code> does not make every repository an npm package.
+Repositories that are not published to npm set <code>private</code> to <code>true</code>; the
+manifest still provides their identity and metadata.</p>
+<h2 id="doc-package-manifests-example">Example</h2>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;@feluqa/forms&quot;,
+  &quot;description&quot;: &quot;Field options, validation, form schemas and data decoding.&quot;,
+  &quot;license&quot;: &quot;EPL-2.0&quot;,
+  &quot;private&quot;: true,
+  &quot;homepage&quot;: &quot;https://feluqa.com/forms/docs&quot;,
+  &quot;feluqa&quot;: {
+    &quot;$schema&quot;: &quot;https://feluqa.com/schema/package.json&quot;,
+    &quot;id&quot;: &quot;forms&quot;,
+    &quot;type&quot;: {
+      &quot;kind&quot;: &quot;package&quot;,
+      &quot;target&quot;: &quot;server&quot;,
+      &quot;category&quot;: &quot;core&quot;,
+      &quot;layer&quot;: 2
+    },
+    &quot;name&quot;: &quot;Forms&quot;,
+    &quot;description&quot;: &quot;Field options, validation, form schemas and data decoding.&quot;,
+    &quot;icon&quot;: &quot;lucide:text-cursor-input&quot;,
+    &quot;status&quot;: &quot;beta&quot;,
+    &quot;since&quot;: &quot;0.3.0&quot;,
+    &quot;dependsOn&quot;: []
+  }
+}
+</code></pre>
+<p>The schema validates the content of the <code>feluqa</code> object and is defined by
+<a href="https://github.com/feluqa/x-monorepo/blob/main/docs/schema/feluqa-package.schema.json"><code>../schema/feluqa-package.schema.json</code></a>.</p>
+<h2 id="doc-package-manifests-sources-of-truth">Sources of truth</h2>
+<p>Keep each kind of information in its owning format:</p>
+<table>
+<thead>
+<tr>
+<th>Information</th>
+<th>Source of truth</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go module path, Go version, Go module dependencies</td>
+<td><code>go.mod</code> and <code>go.sum</code></td>
+</tr>
+<tr>
+<td>npm package version, npm dependencies, scripts, exports and publish settings</td>
+<td>npm fields in <code>package.json</code></td>
+</tr>
+<tr>
+<td>Feluqa catalog identity, kind, display name, status and package relationships</td>
+<td><code>package.json</code> under <code>feluqa</code></td>
+</tr>
+<tr>
+<td>Git destinations of a split release</td>
+<td><code>feluqa.repo</code> and optional <code>feluqa.mirrors</code></td>
+</tr>
+<tr>
+<td>Product direction and repository policy</td>
+<td>Feluqa documentation</td>
+</tr>
+</tbody>
+</table>
+<p>Do not copy Go dependencies into <code>feluqa.dependsOn</code>. That field names Feluqa
+catalog entries and expresses product or architecture relationships. Go's
+compiler and <code>go.mod</code> remain authoritative for actual Go imports. Similarly,
+<code>feluqa.dependsOn</code> is not an npm dependency list.</p>
+<p>The root standard fields keep their normal ecosystem meaning. In particular,
+<code>name</code>, <code>description</code>, <code>license</code>, <code>repository</code>, <code>homepage</code>, and <code>private</code> stay
+at the top level. Do not duplicate <code>version</code> or <code>license</code> inside <code>feluqa</code>.
+<code>since</code> means the Feluqa release that introduced the catalog item; it is not
+the current repository or npm release version.</p>
+<h2 id="doc-package-manifests-catalog-fields">Catalog fields</h2>
+<p>Every discoverable Feluqa unit has a stable <code>feluqa.id</code>, <code>feluqa.type</code>,
+<code>feluqa.name</code>, and <code>feluqa.status</code>. The <code>feluqa.type</code> object groups <code>kind</code>,
+<code>target</code>, <code>category</code>, optional <code>layer</code>, and optional <code>tags</code>. <code>kind</code> describes the
+structural nature of the unit, <code>target</code> describes where it runs, and
+<code>category</code> describes its ecosystem or business role. Optional <code>tags</code> add
+specific facets without creating a new enum value for every combination.</p>
+<p>Use the small structural kind vocabulary:</p>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>framework</code></td>
+<td>The framework root itself</td>
+</tr>
+<tr>
+<td><code>package</code></td>
+<td>A reusable package, including framework packages and extensions</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>A hosted or end-user application</td>
+</tr>
+<tr>
+<td><code>cli</code></td>
+<td>A command-line tool, for app developers or contributors</td>
+</tr>
+<tr>
+<td><code>starter</code></td>
+<td>A scaffold used to create another project</td>
+</tr>
+</tbody>
+</table>
+<p>Targets are <code>web</code>, <code>desktop</code>, <code>mobile</code>, <code>server</code>, and <code>cross-platform</code>. They
+describe runtime destinations, not business areas. The field is optional for
+things without a single runtime target, such as documentation and starters.</p>
+<p>Categories are <code>core</code>, <code>product</code>, <code>erp</code>, and <code>documentation</code>. The Feluqa
+website is an <code>app</code> with target <code>web</code> and category <code>core</code>. ERP is an <code>app</code>
+with category <code>erp</code>; CRM and ERP extensions are <code>package</code> entries in category
+<code>erp</code>. An ERP extension adds the <code>extension</code> tag. The shared frontend is a
+<code>package</code>, target <code>web</code>, category <code>core</code>. Framework root is kind <code>framework</code>;
+each separately catalogued unit inside it is kind <code>package</code>.</p>
+<p>The standard npm root <code>type</code> field is separate from <code>feluqa.type</code>; when
+present it must be <code>commonjs</code> or <code>module</code>. The current frontend and application
+starter use <code>module</code>. Go-only repositories omit the npm root <code>type</code> field.</p>
+<p>Use <code>stable</code>, <code>beta</code>, <code>experimental</code>, or <code>planned</code> for <code>status</code>.
+<code>feluqa.type.layer</code> is the declared position in a layered architecture, on a
+scale from 0 to 6. Framework catalog owners declare a layer, and their Go
+subpackages inherit it. Catalog entries outside a layered architecture omit
+it. An explicit 0 is a foundation layer. Omitting the field leaves the
+entry unclassified by layer. Kind, target, and category describe separate
+properties and cannot determine import direction. The catalog publishes
+the declared value under <code>type.layer</code>. <code>dependsOn</code> contains stable
+Feluqa IDs, not directory paths. <code>provides</code> describes capabilities an
+extension contributes to the ecosystem.</p>
+<p>The SDK exposes <code>sdk.PackageKind</code>, <code>sdk.Target</code>, <code>sdk.Category</code>, and <code>sdk.PackageLayer</code> in
+<code>feluqa.com/sdk</code>, grouped by <code>sdk.PackageType</code>. The enum types
+provide <code>Parse...</code>, <code>Valid</code>, and <code>All...</code> functions. <code>PackageLayer.Valid</code>
+checks the numeric range. The contributor CLI
+validates these values and carries the grouped type into its generated
+catalog. The JSON Schema mirrors the same vocabularies for non-Go consumers.</p>
+<h2 id="doc-package-manifests-discovery-and-ownership">Discovery and ownership</h2>
+<p>One manifest describes one catalog entry. A Go subpackage without its own
+catalog identity inherits the nearest owning manifest. Add a nested manifest
+only when that directory is independently named, documented, or governed by
+architecture rules. This keeps a large Go module from duplicating its root
+metadata in every directory.</p>
+<p>Declare the primary split destination in <code>feluqa.repo</code> as an object with
+<code>type: "git"</code> and a full <code>url</code>. List optional secondary destinations in
+<code>feluqa.mirrors</code>, each with the same shape. The objects accept HTTPS or SSH
+URLs and can point to GitHub, GitLab, Gitea, or another Git host. Supply
+authentication separately using your Git configuration or SSH agent.</p>
+<p>Example Feluqa fields with illustrative mirrors:</p>
+<pre><code class="language-json">{
+  &quot;repo&quot;: {
+    &quot;type&quot;: &quot;git&quot;,
+    &quot;url&quot;: &quot;https://github.com/feluqa/www.feluqa.com&quot;
+  },
+  &quot;mirrors&quot;: [
+    {&quot;type&quot;: &quot;git&quot;, &quot;url&quot;: &quot;https://gitlab.com/feluqa/www.feluqa.com&quot;},
+    {&quot;type&quot;: &quot;git&quot;, &quot;url&quot;: &quot;ssh://git@git.example.org/feluqa/www.feluqa.com.git&quot;}
+  ]
+}
+</code></pre>
+<p>Contributor tools derive the source directory from the manifest's location.
+Nested packages shipped with the parent leave the field absent. The starter
+ZIP is released through the monorepo and leaves the field absent as well.</p>
+<p>Use <code>feluqa-framework repo:list</code> to see each discovered source path,
+destination role, and Git URL. npm's optional root <code>repository</code> is used for the
+published frontend package to link to its source. Feluqa tools use
+<code>feluqa.repo</code> and <code>feluqa.mirrors</code> for split destinations.</p>
+<p>The website and tooling should discover entries by reading these manifests,
+not by maintaining parallel package lists. They can then build package pages,
+documentation links, dependency maps, release views, and CLI discovery from
+the same data. A generated index is a cache or build artifact, never a second
+hand-maintained source of truth.</p>
+<h2 id="doc-package-manifests-private-and-publishable-repositories">Private and publishable repositories</h2>
+<p><code>private: true</code> prevents npm publication. It does not mean the repository is
+secret, internal-only, or excluded from the Feluqa catalog. A future Go module
+or GitHub repository can have this manifest without becoming an npm package.
+Only the frontend package currently uses npm publication fields such as
+<code>version</code>, <code>exports</code>, and <code>publishConfig</code>.</p>
+<h2 id="doc-package-manifests-adding-a-repository-or-package">Adding a repository or package</h2>
+<ol>
+<li>Add the standard npm fields and Feluqa metadata to its <code>package.json</code>.</li>
+<li>Choose a stable ID and a kind from the ecosystem vocabulary.</li>
+<li>Declare only genuine Feluqa-level relationships in <code>dependsOn</code>.</li>
+<li>Declare <code>feluqa.repo</code> if the unit has a split destination.</li>
+<li>Validate the <code>feluqa</code> object against the published schema and run the
+   applicable architecture and release checks.</li>
+</ol>
+<p>The framework currently checks its catalog manifests as part of its
+architecture test. The standalone schema is intended to let the site,
+contributor CLI, and future repositories validate the same contract without
+depending on framework internals.</p></article></div></div>

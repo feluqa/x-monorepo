@@ -1,1360 +1,1195 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feluqa: a platform for business software</title><meta name="description" content="Open-source platform for building business applications with Go and React: documentation, packages and source."><link rel="canonical" href="https://feluqa.com/">
-<link rel="stylesheet" href=".github/assets/brand/tokens.css"><meta property="og:type" content="website"><meta property="og:title" content="Feluqa: a platform for business software"><meta property="og:description" content="Open-source platform for building business applications with Go and React: documentation, packages and source."><meta property="og:url" content="https://feluqa.com/"><meta property="og:image" content="https://feluqa.com/.github/assets/brand/social/feluqa-og.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href=".github/assets/brand/icons/favicon-32.png"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;600&family=JetBrains+Mono&family=Manrope:wght@700;800&display=swap" rel="stylesheet"><script>let t;try{t=localStorage.theme}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.classList.add('js')</script><style>
-:root,[data-theme=light]{color-scheme:light;--bg:var(--feluqa-site-surface);--panel:var(--feluqa-site-panel);--soft:var(--feluqa-site-soft);--ink:var(--feluqa-site-text);--muted:var(--feluqa-site-muted);--line:var(--feluqa-site-border);--accent:var(--feluqa-site-accent);--btn:var(--feluqa-site-action);--green:var(--feluqa-site-action);--green-dark:var(--feluqa-site-action);--focus:var(--feluqa-site-focus);--code:var(--feluqa-site-code)}
-:root[data-theme=dark]{color-scheme:dark;--bg:var(--feluqa-site-surface);--panel:var(--feluqa-site-panel);--soft:var(--feluqa-site-soft);--ink:var(--feluqa-site-text);--muted:var(--feluqa-site-muted);--line:var(--feluqa-site-border);--accent:var(--feluqa-site-accent);--btn:var(--feluqa-site-action);--green:var(--feluqa-site-action);--green-dark:var(--feluqa-site-action);--focus:var(--feluqa-site-focus);--code:var(--feluqa-site-code)}
-*{box-sizing:border-box}html{scroll-padding-top:80px}body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.7 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}h1,h2,h3{color:var(--ink);font-family:Manrope,Inter,sans-serif;line-height:1.2;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(1.9rem,3.6vw,2.7rem);margin:0 0 1rem}h2{font-size:1.55rem;margin:2rem 0 .7rem}h3{font-size:1.05rem;margin:1.2rem 0 .4rem}a{color:inherit;text-underline-offset:.22em}img{max-width:100%;height:auto;display:block}p,li{color:var(--muted)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.wrap{width:min(100% - 2.5rem,1160px);margin:auto}header{position:sticky;top:0;z-index:9;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1.6rem;min-height:64px;font-size:.87rem;font-weight:550}nav a{text-decoration:none}nav .logo{margin-right:auto}.logo img{height:28px;width:auto}.logo .d,[data-theme=dark] .logo .l{display:none}[data-theme=dark] .logo .d{display:block}nav a[aria-current]{color:var(--accent)}
-button,.btn{font:600 .87rem Inter,sans-serif;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:.6rem 1.05rem;cursor:pointer;text-decoration:none;display:inline-block}.btn.main{background:var(--btn);border-color:var(--btn);color:#fff}nav button{padding:.35rem .7rem}
-.frame{border:1px solid var(--line);border-top:0;border-bottom:0}.sec{padding:4rem 2.5rem;border-bottom:1px solid var(--line)}.center{text-align:center}.center p{max-width:64ch;margin:0 auto 1.5rem}.center h1{max-width:21ch;margin-inline:auto}
-.cmd{display:inline-flex;gap:1rem;align-items:center;font:.85rem 'JetBrains Mono',monospace;border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem .5rem 1rem;background:var(--panel);margin:0 .5rem 1rem 0}
-.scene{width:100%;border-radius:14px;border:1px solid var(--line);margin-top:2.5rem}.night,[data-theme=dark] .day{display:none}[data-theme=dark] .night{display:block}
-.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:3rem;align-items:start}
-pre{background:var(--feluqa-site-code);color:var(--feluqa-site-code-text);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.3rem;overflow-x:auto;font:.82rem/1.8 'JetBrains Mono',monospace}code{font-family:'JetBrains Mono',monospace;font-size:.9em;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
-.tabs button[aria-selected=true]{border-color:var(--accent);color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:1.5rem}.grid>div{background:var(--panel);padding:1.4rem}.grid h3{margin-top:0}.grid p{margin:0;font-size:.9rem}
-.doc{display:grid;grid-template-columns:220px minmax(0,1fr);gap:3rem;padding-block:2.5rem}.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:.86rem}.side a{display:block;padding:.25rem .7rem;text-decoration:none;border-left:2px solid var(--line)}.side a[aria-current]{border-color:var(--accent);color:var(--accent)}article{max-width:780px}article h1{font-size:1.9rem}article h2{font-size:1.35rem}table{display:block;overflow-x:auto;border-collapse:collapse;font-size:.86rem}td,th{border:1px solid var(--line);padding:.4rem .7rem;text-align:left}
-input{width:100%;max-width:360px;padding:.6rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}footer{padding-block:2.5rem;font-size:.85rem}footer a{margin-right:1.3rem}
-.js .view{display:none}.js .view.on{display:block}
-@media(max-width:820px){.split,.doc{grid-template-columns:minmax(0,1fr);gap:1.5rem}.sec{padding:2.5rem 1.1rem}.side{position:static;max-height:220px}nav{padding-block:.6rem}nav .logo{width:100%}header{position:static}}
-    section.content { padding-block: 3.7rem 4.2rem; }
-    .section-head { display: flex; justify-content: space-between; gap: 2rem; align-items: end; margin-block-end: 1.6rem; }
-    .section-head h2 { max-width: 660px; margin: .6rem 0 0; font-size: clamp(1.8rem, 3vw, 2.5rem); letter-spacing: -.045em; }
-    .section-head p { max-width: 330px; margin: 0; color: var(--muted); font-size: .92rem; }
-    .products { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-    .product { position: relative; min-height: 245px; overflow: hidden; border-radius: 9px; padding: 1.35rem; color:var(--feluqa-site-product-text); background:var(--feluqa-site-product-1); border: 1px solid var(--line); }
-    .product:nth-child(2) { background:var(--feluqa-site-product-2); }
-    .product:nth-child(3) { background:var(--feluqa-site-product-3); }
-    .product .number { color:var(--feluqa-site-product-muted); font-size: .76rem; font-weight: 750; letter-spacing: .1em; }
-    .product h3 { margin: 1.2rem 0 .45rem; font-size: 1.28rem; letter-spacing: -.025em; }
-    .product p { max-width: 340px; min-height: 4.7rem; margin: 0; color:var(--feluqa-site-product-muted); font-size: .91rem; }
-    .product a { color:var(--feluqa-site-action); display: inline-flex; gap: .45rem; margin-block-start: .8rem; color: var(--green-dark); font-size: .88rem; font-weight: 720; text-decoration: none; }
-    .product a:hover { text-decoration: underline; }
-    .product-art { position: absolute; top: 1rem; right: 1rem; width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background:var(--feluqa-site-product-icon-1); color:var(--feluqa-site-product-icon-text-1); }
-    .product:nth-child(2) .product-art { background:var(--feluqa-site-product-icon-2); color:var(--feluqa-site-product-icon-text-2); }
-    .product:nth-child(3) .product-art { background:var(--feluqa-site-product-icon-3); color:var(--feluqa-site-product-icon-text-3); }
-    .product-art svg { width: 25px; height: 25px; }
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>Feluqa: a platform for business software</title>
+		<meta
+			name="description"
+			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
+		/>
+		<link rel="canonical" href="https://feluqa.com/" />
+		<link rel="stylesheet" href=".github/assets/brand/tokens.css" />
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="Feluqa: a platform for business software" />
+		<meta
+			property="og:description"
+			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
+		/>
+		<meta property="og:url" content="https://feluqa.com/" />
+		<meta property="og:image" content="https://feluqa.com/.github/assets/brand/social/feluqa-og.png" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" href=".github/assets/brand/icons/favicon-32.png" />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;600&family=JetBrains+Mono&family=Manrope:wght@700;800&display=swap"
+			rel="stylesheet"
+		/>
+		<script>
+			let t;
+			try {
+				t = localStorage.theme;
+			} catch (e) {}
+			document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+			document.documentElement.classList.add("js");
+		</script>
+		<style>
+			:root,
+			[data-theme="light"] {
+				color-scheme: light;
+				--bg: var(--feluqa-site-surface);
+				--panel: var(--feluqa-site-panel);
+				--soft: var(--feluqa-site-soft);
+				--ink: var(--feluqa-site-text);
+				--muted: var(--feluqa-site-muted);
+				--line: var(--feluqa-site-border);
+				--accent: var(--feluqa-site-accent);
+				--btn: var(--feluqa-site-action);
+				--green: var(--feluqa-site-action);
+				--green-dark: var(--feluqa-site-action);
+				--focus: var(--feluqa-site-focus);
+				--code: var(--feluqa-site-code);
+			}
+			:root[data-theme="dark"] {
+				color-scheme: dark;
+				--bg: var(--feluqa-site-surface);
+				--panel: var(--feluqa-site-panel);
+				--soft: var(--feluqa-site-soft);
+				--ink: var(--feluqa-site-text);
+				--muted: var(--feluqa-site-muted);
+				--line: var(--feluqa-site-border);
+				--accent: var(--feluqa-site-accent);
+				--btn: var(--feluqa-site-action);
+				--green: var(--feluqa-site-action);
+				--green-dark: var(--feluqa-site-action);
+				--focus: var(--feluqa-site-focus);
+				--code: var(--feluqa-site-code);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			html {
+				scroll-padding-top: 80px;
+			}
+			body {
+				margin: 0;
+				background: var(--bg);
+				color: var(--ink);
+				font:
+					15.5px/1.7 Inter,
+					system-ui,
+					sans-serif;
+				-webkit-font-smoothing: antialiased;
+			}
+			h1,
+			h2,
+			h3 {
+				color: var(--ink);
+				font-family: Manrope, Inter, sans-serif;
+				line-height: 1.2;
+				letter-spacing: -0.03em;
+				text-wrap: balance;
+			}
+			h1 {
+				font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+				margin: 0 0 1rem;
+			}
+			h2 {
+				font-size: 1.55rem;
+				margin: 2rem 0 0.7rem;
+			}
+			h3 {
+				font-size: 1.05rem;
+				margin: 1.2rem 0 0.4rem;
+			}
+			a {
+				color: inherit;
+				text-underline-offset: 0.22em;
+			}
+			img {
+				max-width: 100%;
+				height: auto;
+				display: block;
+			}
+			p,
+			li {
+				color: var(--muted);
+			}
+			:focus-visible {
+				outline: 2px solid var(--accent);
+				outline-offset: 3px;
+			}
+			.wrap {
+				width: min(100% - 2.5rem, 1160px);
+				margin: auto;
+			}
+			header {
+				position: sticky;
+				top: 0;
+				z-index: 9;
+				background: color-mix(in srgb, var(--bg) 86%, transparent);
+				backdrop-filter: blur(12px);
+				border-bottom: 1px solid var(--line);
+			}
+			nav {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.3rem 1.6rem;
+				min-height: 64px;
+				font-size: 0.87rem;
+				font-weight: 550;
+			}
+			nav a {
+				text-decoration: none;
+			}
+			nav .logo {
+				margin-right: auto;
+			}
+			.logo img {
+				height: 28px;
+				width: auto;
+			}
+			.logo .d,
+			[data-theme="dark"] .logo .l {
+				display: none;
+			}
+			[data-theme="dark"] .logo .d {
+				display: block;
+			}
+			nav a[aria-current] {
+				color: var(--accent);
+			}
+			button,
+			.btn {
+				font:
+					600 0.87rem Inter,
+					sans-serif;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--panel);
+				color: var(--ink);
+				padding: 0.6rem 1.05rem;
+				cursor: pointer;
+				text-decoration: none;
+				display: inline-block;
+			}
+			.btn.main {
+				background: var(--btn);
+				border-color: var(--btn);
+				color: #fff;
+			}
+			nav button {
+				padding: 0.35rem 0.7rem;
+			}
+			.frame {
+				border: 1px solid var(--line);
+				border-top: 0;
+				border-bottom: 0;
+			}
+			.sec {
+				padding: 4rem 2.5rem;
+				border-bottom: 1px solid var(--line);
+			}
+			.center {
+				text-align: center;
+			}
+			.center p {
+				max-width: 64ch;
+				margin: 0 auto 1.5rem;
+			}
+			.center h1 {
+				max-width: 21ch;
+				margin-inline: auto;
+			}
+			.cmd {
+				display: inline-flex;
+				gap: 1rem;
+				align-items: center;
+				font:
+					0.85rem "JetBrains Mono",
+					monospace;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				padding: 0.5rem 0.6rem 0.5rem 1rem;
+				background: var(--panel);
+				margin: 0 0.5rem 1rem 0;
+			}
+			.scene {
+				width: 100%;
+				border-radius: 14px;
+				border: 1px solid var(--line);
+				margin-top: 2.5rem;
+			}
+			.night,
+			[data-theme="dark"] .day {
+				display: none;
+			}
+			[data-theme="dark"] .night {
+				display: block;
+			}
+			.split {
+				display: grid;
+				grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+				gap: 3rem;
+				align-items: start;
+			}
+			pre {
+				background: var(--feluqa-site-code);
+				color: var(--feluqa-site-code-text);
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				padding: 1.1rem 1.3rem;
+				overflow-x: auto;
+				font:
+					0.82rem/1.8 "JetBrains Mono",
+					monospace;
+			}
+			code {
+				font-family: "JetBrains Mono", monospace;
+				font-size: 0.9em;
+				overflow-wrap: anywhere;
+			}
+			pre code {
+				overflow-wrap: normal;
+			}
+			.tabs button[aria-selected="true"] {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			.grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+				gap: 1px;
+				background: var(--line);
+				border: 1px solid var(--line);
+				border-radius: 14px;
+				overflow: hidden;
+				margin-top: 1.5rem;
+			}
+			.grid > div {
+				background: var(--panel);
+				padding: 1.4rem;
+			}
+			.grid h3 {
+				margin-top: 0;
+			}
+			.grid p {
+				margin: 0;
+				font-size: 0.9rem;
+			}
+			.doc {
+				display: grid;
+				grid-template-columns: 220px minmax(0, 1fr);
+				gap: 3rem;
+				padding-block: 2.5rem;
+			}
+			.side {
+				position: sticky;
+				top: 84px;
+				align-self: start;
+				max-height: calc(100vh - 100px);
+				overflow: auto;
+				font-size: 0.86rem;
+			}
+			.side a {
+				display: block;
+				padding: 0.25rem 0.7rem;
+				text-decoration: none;
+				border-left: 2px solid var(--line);
+			}
+			.side a[aria-current] {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			article {
+				max-width: 780px;
+			}
+			article h1 {
+				font-size: 1.9rem;
+			}
+			article h2 {
+				font-size: 1.35rem;
+			}
+			table {
+				display: block;
+				overflow-x: auto;
+				border-collapse: collapse;
+				font-size: 0.86rem;
+			}
+			td,
+			th {
+				border: 1px solid var(--line);
+				padding: 0.4rem 0.7rem;
+				text-align: left;
+			}
+			input {
+				width: 100%;
+				max-width: 360px;
+				padding: 0.6rem 0.9rem;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--panel);
+				color: var(--ink);
+				font: inherit;
+			}
+			footer {
+				padding-block: 2.5rem;
+				font-size: 0.85rem;
+			}
+			footer a {
+				margin-right: 1.3rem;
+			}
+			.js .view {
+				display: none;
+			}
+			.js .view.on {
+				display: block;
+			}
+			@media (max-width: 820px) {
+				.split,
+				.doc {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 1.5rem;
+				}
+				.sec {
+					padding: 2.5rem 1.1rem;
+				}
+				.side {
+					position: static;
+					max-height: 220px;
+				}
+				nav {
+					padding-block: 0.6rem;
+				}
+				nav .logo {
+					width: 100%;
+				}
+				header {
+					position: static;
+				}
+			}
+			section.content {
+				padding-block: 3.7rem 4.2rem;
+			}
+			.section-head {
+				display: flex;
+				justify-content: space-between;
+				gap: 2rem;
+				align-items: end;
+				margin-block-end: 1.6rem;
+			}
+			.section-head h2 {
+				max-width: 660px;
+				margin: 0.6rem 0 0;
+				font-size: clamp(1.8rem, 3vw, 2.5rem);
+				letter-spacing: -0.045em;
+			}
+			.section-head p {
+				max-width: 330px;
+				margin: 0;
+				color: var(--muted);
+				font-size: 0.92rem;
+			}
+			.products {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 1rem;
+			}
+			.product {
+				position: relative;
+				min-height: 245px;
+				overflow: hidden;
+				border-radius: 9px;
+				padding: 1.35rem;
+				color: var(--feluqa-site-product-text);
+				background: var(--feluqa-site-product-1);
+				border: 1px solid var(--line);
+			}
+			.product:nth-child(2) {
+				background: var(--feluqa-site-product-2);
+			}
+			.product:nth-child(3) {
+				background: var(--feluqa-site-product-3);
+			}
+			.product .number {
+				color: var(--feluqa-site-product-muted);
+				font-size: 0.76rem;
+				font-weight: 750;
+				letter-spacing: 0.1em;
+			}
+			.product h3 {
+				margin: 1.2rem 0 0.45rem;
+				font-size: 1.28rem;
+				letter-spacing: -0.025em;
+			}
+			.product p {
+				max-width: 340px;
+				min-height: 4.7rem;
+				margin: 0;
+				color: var(--feluqa-site-product-muted);
+				font-size: 0.91rem;
+			}
+			.product a {
+				color: var(--feluqa-site-action);
+				display: inline-flex;
+				gap: 0.45rem;
+				margin-block-start: 0.8rem;
+				color: var(--green-dark);
+				font-size: 0.88rem;
+				font-weight: 720;
+				text-decoration: none;
+			}
+			.product a:hover {
+				text-decoration: underline;
+			}
+			.product-art {
+				position: absolute;
+				top: 1rem;
+				right: 1rem;
+				width: 54px;
+				height: 54px;
+				display: grid;
+				place-items: center;
+				border-radius: 50%;
+				background: var(--feluqa-site-product-icon-1);
+				color: var(--feluqa-site-product-icon-text-1);
+			}
+			.product:nth-child(2) .product-art {
+				background: var(--feluqa-site-product-icon-2);
+				color: var(--feluqa-site-product-icon-text-2);
+			}
+			.product:nth-child(3) .product-art {
+				background: var(--feluqa-site-product-icon-3);
+				color: var(--feluqa-site-product-icon-text-3);
+			}
+			.product-art svg {
+				width: 25px;
+				height: 25px;
+			}
 
-    .products .product { max-width: none; }
-    @media (max-width: 820px) { .products .product { min-height: 275px; } }
-    @media (max-width: 620px) { .products { grid-template-columns: 1fr; } .products .product { min-height: 220px; } .product p { min-height: 0; } }
+			.products .product {
+				max-width: none;
+			}
+			@media (max-width: 820px) {
+				.products .product {
+					min-height: 275px;
+				}
+			}
+			@media (max-width: 620px) {
+				.products {
+					grid-template-columns: 1fr;
+				}
+				.products .product {
+					min-height: 220px;
+				}
+				.product p {
+					min-height: 0;
+				}
+			}
 
+			.about-section-heading {
+				display: flex;
+				align-items: flex-end;
+				justify-content: space-between;
+				gap: 12px;
+				margin-bottom: 16px;
+			}
+			.about-section-heading h1 {
+				margin: 0.4rem 0 0;
+			}
+			.about-count {
+				color: var(--muted);
+				font-size: 0.82rem;
+				white-space: nowrap;
+			}
+			.package-intro {
+				color: var(--muted);
+			}
+			.package-search {
+				display: grid;
+				gap: 0.4rem;
+				margin: 1.2rem 0 0.7rem;
+			}
+			.package-search label {
+				font-size: 0.8rem;
+				color: var(--muted);
+			}
+			.package-search input {
+				width: 100%;
+				max-width: none;
+				padding: 0.7rem 0.9rem;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: var(--panel);
+				color: var(--ink);
+				font: inherit;
+			}
+			.package-layer-filters {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.45rem;
+				margin: 1rem 0;
+			}
+			.package-layer-filters button {
+				padding: 0.42rem 0.7rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--panel);
+				color: var(--ink);
+				font:
+					600 0.76rem Inter,
+					system-ui,
+					sans-serif;
+				cursor: pointer;
+			}
+			.package-layer-filters button.is-active {
+				border-color: var(--btn);
+				background: var(--btn);
+				color: white;
+			}
+			.package-layer-filters span {
+				opacity: 0.75;
+			}
+			.package-filter-status,
+			.about-muted {
+				font-size: 0.78rem;
+				color: var(--muted);
+			}
+			.about-pkg-list {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 0.75rem;
+				margin: 0;
+				padding: 0;
+				list-style: none;
+			}
+			.about-pkg-list li[hidden] {
+				display: none;
+			}
+			.about-pkg {
+				display: flex;
+				min-height: 190px;
+				height: 100%;
+				flex-direction: column;
+				gap: 0.8rem;
+				padding: 1rem;
+				border: 1px solid var(--line);
+				border-radius: 12px;
+				background: var(--panel);
+				color: inherit;
+				text-decoration: none;
+				transition:
+					transform 0.15s,
+					border-color 0.15s,
+					box-shadow 0.15s;
+			}
+			.about-pkg:hover {
+				transform: translateY(-2px);
+				border-color: var(--btn);
+				box-shadow: 0 8px 24px #102f3812;
+			}
+			.about-pkg-head {
+				display: flex;
+				align-items: center;
+				gap: 0.7rem;
+			}
+			.about-pkg-index {
+				display: grid;
+				width: 38px;
+				height: 38px;
+				flex: none;
+				place-items: center;
+				border: 1px solid var(--line);
+				border-radius: 9px;
+				background: var(--soft);
+				color: var(--btn);
+				font:
+					600 0.72rem "JetBrains Mono",
+					monospace;
+			}
+			.about-pkg-title {
+				display: grid;
+				min-width: 0;
+				gap: 0.12rem;
+			}
+			.about-pkg-title strong {
+				font-size: 0.92rem;
+			}
+			.about-pkg-title code {
+				color: var(--muted);
+				font-size: 0.68rem;
+				overflow-wrap: anywhere;
+			}
+			.about-pkg-synopsis {
+				flex: 1;
+				color: var(--muted);
+				font-size: 0.81rem;
+				line-height: 1.5;
+			}
+			.about-pkg-meta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.35rem;
+			}
+			.about-pkg-meta span {
+				padding: 0.2rem 0.5rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				color: var(--muted);
+				font-size: 0.65rem;
+			}
+			.founder-figure {
+				margin: 0;
+			}
+			.founder-meta,
+			.founder-signature {
+				font-size: 0.8rem;
+				color: var(--muted);
+			}
+			.founder-positioning {
+				padding-left: 0.85rem;
+				border-left: 3px solid var(--accent);
+				font-weight: 600;
+			}
+			.founder-sections details {
+				margin: 0.65rem 0;
+				padding: 1rem 1.15rem;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				background: var(--panel);
+			}
+			.founder-sections summary {
+				cursor: pointer;
+				font-weight: 650;
+			}
+			.founder-facts {
+				margin: 0.8rem 0 0;
+			}
+			.founder-facts div {
+				display: grid;
+				grid-template-columns: minmax(150px, 0.45fr) minmax(0, 1fr);
+				gap: 1rem;
+				padding: 0.55rem 0;
+				border-top: 1px solid var(--line);
+			}
+			.founder-facts dt {
+				font-weight: 600;
+			}
+			.founder-facts dd {
+				margin: 0;
+				color: var(--muted);
+			}
+			@media (max-width: 820px) {
+				.about-pkg-list {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+			@media (max-width: 620px) {
+				.about-pkg-list {
+					grid-template-columns: 1fr;
+				}
+				.founder-facts div {
+					grid-template-columns: 1fr;
+					gap: 0.15rem;
+				}
+				.about-section-heading {
+					align-items: start;
+					flex-direction: column;
+				}
+			}
 
-.about-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}.about-section-heading h1{margin:.4rem 0 0}.about-count{color:var(--muted);font-size:.82rem;white-space:nowrap}.package-intro{color:var(--muted)}.package-search{display:grid;gap:.4rem;margin:1.2rem 0 .7rem}.package-search label{font-size:.8rem;color:var(--muted)}.package-search input{width:100%;max-width:none;padding:.7rem .9rem;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit}.package-layer-filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}.package-layer-filters button{padding:.42rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 .76rem Inter,system-ui,sans-serif;cursor:pointer}.package-layer-filters button.is-active{border-color:var(--btn);background:var(--btn);color:white}.package-layer-filters span{opacity:.75}.package-filter-status,.about-muted{font-size:.78rem;color:var(--muted)}.about-pkg-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0;padding:0;list-style:none}.about-pkg-list li[hidden]{display:none}.about-pkg{display:flex;min-height:190px;height:100%;flex-direction:column;gap:.8rem;padding:1rem;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:inherit;text-decoration:none;transition:transform .15s,border-color .15s,box-shadow .15s}.about-pkg:hover{transform:translateY(-2px);border-color:var(--btn);box-shadow:0 8px 24px #102f3812}.about-pkg-head{display:flex;align-items:center;gap:.7rem}.about-pkg-index{display:grid;width:38px;height:38px;flex:none;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--btn);font:600 .72rem 'JetBrains Mono',monospace}.about-pkg-title{display:grid;min-width:0;gap:.12rem}.about-pkg-title strong{font-size:.92rem}.about-pkg-title code{color:var(--muted);font-size:.68rem;overflow-wrap:anywhere}.about-pkg-synopsis{flex:1;color:var(--muted);font-size:.81rem;line-height:1.5}.about-pkg-meta{display:flex;flex-wrap:wrap;gap:.35rem}.about-pkg-meta span{padding:.2rem .5rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.65rem}.founder-figure{margin:0}.founder-meta,.founder-signature{font-size:.8rem;color:var(--muted)}.founder-positioning{padding-left:.85rem;border-left:3px solid var(--accent);font-weight:600}.founder-sections details{margin:.65rem 0;padding:1rem 1.15rem;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.founder-sections summary{cursor:pointer;font-weight:650}.founder-facts{margin:.8rem 0 0}.founder-facts div{display:grid;grid-template-columns:minmax(150px,.45fr) minmax(0,1fr);gap:1rem;padding:.55rem 0;border-top:1px solid var(--line)}.founder-facts dt{font-weight:600}.founder-facts dd{margin:0;color:var(--muted)}@media(max-width:820px){.about-pkg-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:620px){.about-pkg-list{grid-template-columns:1fr}.founder-facts div{grid-template-columns:1fr;gap:.15rem}.about-section-heading{align-items:start;flex-direction:column}}
+			.open {
+				padding-block: 2.4rem 4rem;
+			}
+			.open-inner {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				align-items: center;
+				gap: 2rem;
+				padding: 2rem 2.2rem;
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				background: var(--feluqa-site-callout);
+			}
+			.open h2 {
+				margin: 0.4rem 0;
+				color: var(--ink);
+				font-size: clamp(1.55rem, 3vw, 2.2rem);
+			}
+			.open p {
+				margin: 0;
+				color: var(--muted);
+			}
+			.open-links {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: end;
+				gap: 0.7rem;
+			}
+			.open-links a {
+				display: inline-flex;
+				align-items: center;
+				min-height: 42px;
+				padding: 0.5rem 0.85rem;
+				border: 1px solid var(--line);
+				border-radius: 6px;
+				background: var(--feluqa-site-callout-panel);
+				color: var(--ink);
+				font-size: 0.86rem;
+				font-weight: 680;
+				text-decoration: none;
+			}
+			.open-links a:hover {
+				background: var(--panel);
+			}
+			footer {
+				padding-block: 2.5rem;
+				font-size: 0.85rem;
+				color: var(--muted);
+			}
+			footer a {
+				margin-right: 1.3rem;
+				color: var(--ink);
+			}
+			.design-toc {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.55rem;
+			}
+			.design-toc a {
+				padding: 0.4rem 0.7rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--panel);
+				color: var(--ink);
+				font-size: 0.78rem;
+				text-decoration: none;
+			}
+			.design-toc a:hover {
+				border-color: var(--btn);
+				color: var(--btn);
+			}
+			@media (max-width: 820px) {
+				.open-inner {
+					grid-template-columns: 1fr;
+				}
+				.open-links {
+					justify-content: start;
+				}
+			}
 
-.open{padding-block:2.4rem 4rem}.open-inner{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2rem;padding:2rem 2.2rem;border:1px solid var(--line);border-radius:10px;background:var(--feluqa-site-callout)}.open h2{margin:.4rem 0;color:var(--ink);font-size:clamp(1.55rem,3vw,2.2rem)}.open p{margin:0;color:var(--muted)}.open-links{display:flex;flex-wrap:wrap;justify-content:end;gap:.7rem}.open-links a{display:inline-flex;align-items:center;min-height:42px;padding:.5rem .85rem;border:1px solid var(--line);border-radius:6px;background:var(--feluqa-site-callout-panel);color:var(--ink);font-size:.86rem;font-weight:680;text-decoration:none}.open-links a:hover{background:var(--panel)}footer{padding-block:2.5rem;font-size:.85rem;color:var(--muted)}footer a{margin-right:1.3rem;color:var(--ink)}.design-toc{display:flex;flex-wrap:wrap;gap:.55rem}.design-toc a{padding:.4rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:.78rem;text-decoration:none}.design-toc a:hover{border-color:var(--btn);color:var(--btn)}@media(max-width:820px){.open-inner{grid-template-columns:1fr}.open-links{justify-content:start}}
+			.design-system-view {
+				padding-bottom: 2rem;
+			}
+			.design-system-view .ds-toc {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				padding: 1rem 2.5rem;
+				border-bottom: 1px solid var(--line);
+			}
+			.design-system-view .ds-toc a {
+				padding: 0.4rem 0.7rem;
+				border: 1px solid var(--line);
+				border-radius: 999px;
+				background: var(--panel);
+				color: var(--ink);
+				font-size: 0.8rem;
+				text-decoration: none;
+			}
+			.design-system-view .ds-toc a:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			.design-system-view .ds-layout {
+				width: min(100% - 2rem, 72rem);
+				margin-inline: auto;
+			}
+			.design-system-view section {
+				margin-block: 2rem;
+			}
+			.design-system-view .ds-hero {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 2rem;
+				padding: clamp(1.5rem, 5vw, 4rem);
+				border-radius: var(--feluqa-radius-lg);
+				background: var(--feluqa-ink);
+				color: #fff;
+				border-block-start: 5px solid var(--feluqa-orange);
+			}
+			.design-system-view .ds-hero h1 {
+				max-width: 15ch;
+				margin: 0 0 0.65rem;
+				color: #fff;
+				font-size: clamp(2rem, 6vw, 4rem);
+				line-height: 1.05;
+			}
+			.design-system-view .ds-hero p {
+				max-width: 30rem;
+				margin: 0 0 1.5rem;
+				color: var(--feluqa-paper);
+			}
+			.design-system-view .ds-hero img {
+				width: clamp(7rem, 19vw, 12.5rem);
+				height: auto;
+			}
+			.design-system-view .ds-action {
+				display: inline-flex;
+				align-items: center;
+				min-height: 44px;
+				padding: 0.55rem 1rem;
+				border: 0;
+				border-radius: var(--feluqa-radius-md);
+				background: var(--feluqa-action);
+				color: var(--feluqa-on-action);
+				font-weight: 650;
+				text-decoration: none;
+			}
+			.design-system-view .section-title {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 0.9rem;
+			}
+			.design-system-view .section-title h2 {
+				margin: 0;
+				color: var(--ink);
+				font-size: clamp(1.5rem, 4vw, 2.1rem);
+			}
+			.design-system-view .section-title a,
+			.design-system-view figcaption a {
+				color: var(--feluqa-link);
+			}
+			.design-system-view .ds-grid {
+				display: grid;
+				gap: 1rem;
+			}
+			.design-system-view .ds-grid.three {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+			.design-system-view .ds-grid.two {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+			.design-system-view .ds-sample {
+				margin: 0;
+				overflow: hidden;
+				border: 1px solid var(--feluqa-border);
+				border-radius: var(--feluqa-radius-md);
+				background: var(--feluqa-panel);
+				color: var(--feluqa-text);
+			}
+			.design-system-view .ds-sample h3 {
+				color: var(--feluqa-text);
+			}
+			.design-system-view .plate {
+				display: grid;
+				place-items: center;
+				min-height: 8rem;
+				padding: 1.25rem;
+			}
+			.design-system-view .plate img {
+				max-width: 100%;
+				max-height: 4rem;
+				width: auto;
+				height: auto;
+			}
+			.design-system-view .plate-light {
+				background: var(--feluqa-paper);
+			}
+			.design-system-view .plate-dark {
+				background: var(--feluqa-ink);
+			}
+			.design-system-view .swatch {
+				min-height: 4.75rem;
+			}
+			.design-system-view .orange {
+				background: var(--feluqa-orange);
+			}
+			.design-system-view .ink {
+				background: var(--feluqa-ink);
+			}
+			.design-system-view .paper {
+				background: var(--feluqa-paper);
+			}
+			.design-system-view figcaption,
+			.design-system-view .panel {
+				padding: var(--feluqa-space-4);
+			}
+			.design-system-view figcaption span,
+			.design-system-view figcaption code,
+			.design-system-view .example-form p {
+				display: block;
+				color: var(--feluqa-muted);
+				font-size: 0.875rem;
+			}
+			.design-system-view .typography {
+				margin-block-start: 1rem;
+			}
+			.design-system-view .typography p {
+				margin: 0;
+				color: var(--feluqa-text);
+			}
+			.design-system-view .type-name {
+				font-size: 1.7rem;
+				font-weight: 700;
+			}
+			.design-system-view .example-form {
+				display: grid;
+				justify-items: start;
+				gap: 0.5rem;
+			}
+			.design-system-view .example-form label {
+				color: var(--feluqa-text);
+				font-weight: 650;
+			}
+			.design-system-view .example-form input {
+				width: 100%;
+				min-height: 44px;
+				padding: 0.5rem 0.75rem;
+				border: 1px solid var(--feluqa-control-border);
+				border-radius: var(--feluqa-radius-sm);
+				background: var(--feluqa-panel);
+				color: var(--feluqa-text);
+			}
+			.design-system-view .example-form p {
+				margin: 0 0 0.45rem;
+			}
+			.design-system-view .example-form .success {
+				min-height: 1.5rem;
+				margin: 0;
+				color: var(--feluqa-success);
+			}
+			.design-system-view .ds-footer {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 1rem;
+				margin: 2rem 0 1rem;
+				padding-top: 1rem;
+				border-top: 1px solid var(--feluqa-border);
+			}
+			.design-system-view .ds-footer a {
+				color: var(--feluqa-link);
+			}
+			@media (max-width: 820px) {
+				.design-system-view .ds-toc {
+					padding-inline: 1.1rem;
+				}
+				.design-system-view .ds-grid.three,
+				.design-system-view .ds-grid.two {
+					grid-template-columns: 1fr;
+				}
+			}
+			@media (max-width: 620px) {
+				.design-system-view .ds-hero img {
+					display: none;
+				}
+				.design-system-view .section-title {
+					align-items: flex-start;
+					flex-direction: column;
+				}
+			}
 
-.design-system-view{padding-bottom:2rem}.design-system-view .ds-toc{display:flex;flex-wrap:wrap;gap:.5rem;padding:1rem 2.5rem;border-bottom:1px solid var(--line)}.design-system-view .ds-toc a{padding:.4rem .7rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:.8rem;text-decoration:none}.design-system-view .ds-toc a:hover{border-color:var(--accent);color:var(--accent)}.design-system-view .ds-layout{width:min(100% - 2rem,72rem);margin-inline:auto}.design-system-view section{margin-block:2rem}.design-system-view .ds-hero{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:clamp(1.5rem,5vw,4rem);border-radius:var(--feluqa-radius-lg);background:var(--feluqa-ink);color:#fff;border-block-start:5px solid var(--feluqa-orange)}.design-system-view .ds-hero h1{max-width:15ch;margin:0 0 .65rem;color:#fff;font-size:clamp(2rem,6vw,4rem);line-height:1.05}.design-system-view .ds-hero p{max-width:30rem;margin:0 0 1.5rem;color:var(--feluqa-paper)}.design-system-view .ds-hero img{width:clamp(7rem,19vw,12.5rem);height:auto}.design-system-view .ds-action{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border:0;border-radius:var(--feluqa-radius-md);background:var(--feluqa-action);color:var(--feluqa-on-action);font-weight:650;text-decoration:none}.design-system-view .section-title{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.9rem}.design-system-view .section-title h2{margin:0;color:var(--ink);font-size:clamp(1.5rem,4vw,2.1rem)}.design-system-view .section-title a,.design-system-view figcaption a{color:var(--feluqa-link)}.design-system-view .ds-grid{display:grid;gap:1rem}.design-system-view .ds-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}.design-system-view .ds-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.design-system-view .ds-sample{margin:0;overflow:hidden;border:1px solid var(--feluqa-border);border-radius:var(--feluqa-radius-md);background:var(--feluqa-panel);color:var(--feluqa-text)}.design-system-view .ds-sample h3{color:var(--feluqa-text)}.design-system-view .plate{display:grid;place-items:center;min-height:8rem;padding:1.25rem}.design-system-view .plate img{max-width:100%;max-height:4rem;width:auto;height:auto}.design-system-view .plate-light{background:var(--feluqa-paper)}.design-system-view .plate-dark{background:var(--feluqa-ink)}.design-system-view .swatch{min-height:4.75rem}.design-system-view .orange{background:var(--feluqa-orange)}.design-system-view .ink{background:var(--feluqa-ink)}.design-system-view .paper{background:var(--feluqa-paper)}.design-system-view figcaption,.design-system-view .panel{padding:var(--feluqa-space-4)}.design-system-view figcaption span,.design-system-view figcaption code,.design-system-view .example-form p{display:block;color:var(--feluqa-muted);font-size:.875rem}.design-system-view .typography{margin-block-start:1rem}.design-system-view .typography p{margin:0;color:var(--feluqa-text)}.design-system-view .type-name{font-size:1.7rem;font-weight:700}.design-system-view .example-form{display:grid;justify-items:start;gap:.5rem}.design-system-view .example-form label{color:var(--feluqa-text);font-weight:650}.design-system-view .example-form input{width:100%;min-height:44px;padding:.5rem .75rem;border:1px solid var(--feluqa-control-border);border-radius:var(--feluqa-radius-sm);background:var(--feluqa-panel);color:var(--feluqa-text)}.design-system-view .example-form p{margin:0 0 .45rem}.design-system-view .example-form .success{min-height:1.5rem;margin:0;color:var(--feluqa-success)}.design-system-view .ds-footer{display:flex;flex-wrap:wrap;gap:1rem;margin:2rem 0 1rem;padding-top:1rem;border-top:1px solid var(--feluqa-border)}.design-system-view .ds-footer a{color:var(--feluqa-link)}@media(max-width:820px){.design-system-view .ds-toc{padding-inline:1.1rem}.design-system-view .ds-grid.three,.design-system-view .ds-grid.two{grid-template-columns:1fr}}@media(max-width:620px){.design-system-view .ds-hero img{display:none}.design-system-view .section-title{align-items:flex-start;flex-direction:column}}
-</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Feluqa", "url": "https://feluqa.com/", "logo": "https://feluqa.com/.github/assets/brand/logos/wordmark-color.png", "sameAs": ["https://github.com/feluqa"], "founder": {"@type": "Person", "name": "Yassine El Moumen"}}</script></head><body>
-<header><nav class="wrap"><a class="logo" href="index.html#home" aria-label="Feluqa home"><img class="l" src=".github/assets/brand/logos/wordmark-color.png" alt="Feluqa"><img class="d" src=".github/assets/brand/logos/wordmark-white.png" alt="Feluqa"></a><a href="#docs">Documentation</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#contribute">Contribute</a><a href="#design-system">Design system</a><button data-theme-toggle type="button" onclick="theme()" aria-label="Switch to dark theme">Dark theme</button></nav></header><main><div class="view" id="home"><div class="wrap frame"><section class="sec center"><h1>A platform for business software, evolving across products and languages.</h1><p>A high-performance platform for building business applications. Feluqa spans its simple site and CRM, with ERP as a possible future product. Go remains the primary implementation, React powers the shared frontend, and Rust is under consideration for selected CRM components where it brings a clear benefit.</p><span class="cmd">go get feluqa.com@latest<button onclick="navigator.clipboard.writeText('go get feluqa.com@latest');this.textContent='Copied'">Copy</button></span><br><a class="btn main" href="#docs">Browse documentation</a> <a class="btn" href="https://github.com/feluqa/framework">View source</a><img class="scene day" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="A sailboat on a mountain lake"><img class="scene night" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="A sailboat on a mountain lake"></section>    <section class="wrap content" aria-labelledby="ecosystem-title">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">A growing ecosystem</span>
-          <h2 id="ecosystem-title">A good place to start. Plenty of room to build.</h2>
-        </div>
-        <p>Build your own business applications today. Explore the product family as it grows.</p>
-      </div>
-      <div class="products">
-        <article class="product">
-          <span class="number">01 · FRAMEWORK</span>
-          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 8h8M8 12h3M8 16h6"/></svg></span>
-          <h3>Build with Feluqa</h3>
-          <p>A Go framework for back offices, internal tools, and business applications.</p>
-          <a href="https://feluqa.com/framework">Meet the framework <span aria-hidden="true">-></span></a>
-        </article>
-        <article class="product">
-          <span class="number">02 · BUSINESS PLATFORM</span>
-          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4 20V9l8-5 8 5v11H4Z"/><path d="M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></span>
-          <h3>Feluqa ERP</h3>
-          <p>A self-hostable business platform, with customer relationships built into the ERP.</p>
-          <a href="https://feluqa.com/erp">Explore ERP <span aria-hidden="true">-></span></a>
-        </article>
-        <article class="product">
-          <span class="number">03 · DEVELOPER TOOLS</span>
-          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
-          <h3>Start with the CLI</h3>
-          <p>Create a web or console application, then make it your own.</p>
-          <a href="https://feluqa.com/cli">Discover the CLI <span aria-hidden="true">-></span></a>
-        </article>
-      </div>
-    </section>
+			/* Quiet editorial finish, scoped to this site shell. */
+			body.site-shell { font-size: 15px; line-height: 1.72; }
+			body.site-shell .wrap { width: min(100% - 3rem, 1120px); }
+			body.site-shell header { background: color-mix(in srgb, var(--bg) 94%, transparent); border-color: color-mix(in srgb, var(--line) 72%, transparent); }
+			body.site-shell nav { min-height: 76px; gap: .45rem 1.45rem; font-size: .84rem; letter-spacing: .005em; }
+			body.site-shell .logo img { height: 25px; }
+			body.site-shell nav a:not(.logo) { color: var(--muted); transition: color .18s ease; }
+			body.site-shell nav a:not(.logo):hover, body.site-shell nav a[aria-current] { color: var(--ink); }
+			body.site-shell button, body.site-shell .btn { border-radius: 4px; font-weight: 550; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+			body.site-shell .btn.main { background: var(--green); border-color: var(--green); }
+			body.site-shell .btn:hover { transform: translateY(-1px); }
+			body.site-shell .frame { border-color: var(--line); }
+			body.site-shell .sec { padding: clamp(3rem, 7vw, 6rem) clamp(1.25rem, 5vw, 4rem); border-color: color-mix(in srgb, var(--line) 70%, transparent); }
+			body.site-shell .sec.center { padding-top: clamp(5rem, 10vw, 8rem); }
+			body.site-shell .sec.center h1 { max-width: 17ch; font-size: clamp(2.3rem, 5.4vw, 4.5rem); letter-spacing: -.055em; font-weight: 700; }
+			body.site-shell .sec.center > p { max-width: 58ch; font-size: 1.05rem; line-height: 1.8; }
+			body.site-shell .cmd, body.site-shell .product, body.site-shell .grid { border-radius: 4px; }
+			body.site-shell .scene { border-radius: 4px; }
+			body.site-shell .products { gap: .7rem; }
+			body.site-shell .product { min-height: 225px; padding: 1.5rem; }
+			body.site-shell .product-art { width: 46px; height: 46px; }
+			body.site-shell .grid > div { padding: 1.5rem; }
+			body.site-shell .about-pkg-list { gap: .6rem; }
+			body.site-shell .about-pkg-list li > a { border-radius: 4px; }
+			body.site-shell #site-footer { border-top: 1px solid var(--line); background: var(--panel); }
+			body.site-shell .site-footer-inner { display:flex; justify-content:space-between; align-items:center; gap:1.5rem; padding-block:1.8rem; }
+			body.site-shell .site-footer-inner p { margin:0; }
+			body.site-shell .site-footer-inner a { color:var(--muted); text-decoration:none; }
+			body.site-shell .site-footer-inner a:hover { color:var(--ink); }
+			body.site-shell #app[aria-busy="true"] { opacity:.65; }
+			@media(max-width:820px) {
+				body.site-shell .wrap { width:min(100% - 1.5rem,1120px); }
+				body.site-shell nav { min-height:0; padding-block:.8rem; }
+				body.site-shell .sec.center { padding-top:4rem; }
+				body.site-shell .site-footer-inner { align-items:flex-start; flex-direction:column; }
+			}
+			@media(prefers-reduced-motion:reduce) { body.site-shell *, body.site-shell *::before, body.site-shell *::after { scroll-behavior:auto !important; transition:none !important; } }
+</style>
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "Organization",
+				"name": "Feluqa",
+				"url": "https://feluqa.com/",
+				"logo": "https://feluqa.com/.github/assets/brand/logos/wordmark-color.png",
+				"sameAs": ["https://github.com/feluqa"],
+				"founder": {
+					"@type": "Person",
+					"name": "Yassine El Moumen"
+				}
+			}
+		</script>
+	</head>
+	<body class="site-shell">
+		<div id="site-header"></div>
+		<main id="app" tabindex="-1" aria-live="polite"></main>
+		<div id="site-footer"></div>
+		<script>
+			function pagePath(route) {
+				const docsPrefix = "doc-";
+				const isDocumentation = route.startsWith(docsPrefix);
+				const path = isDocumentation ? `docs/${route.slice(docsPrefix.length)}` : route;
+				return `pages/${path}/index.html`;
+			}
 
-<section class="sec split"><div><h2>Start from one command</h2><p>The starter keeps your application in a module you own. It requires Go 1.27.5; Node.js is only needed for frontend work.</p><a href="#doc-getting-started">Read Getting Started</a></div><div><div class="tabs"><button aria-selected="true" onclick="tab(this,0)">Web app</button> <button aria-selected="false" onclick="tab(this,1)">Boot</button> <button aria-selected="false" onclick="tab(this,2)">From source</button> </div><pre class="tp"><code>feluqa new company-portal --web
-cd company-portal
-go mod tidy
-go run . key:generate
-go run . migrate
-go run .</code></pre><pre class="tp" hidden><code>// main.go
-feluqa.Run(bootstrap.Options())</code></pre><pre class="tp" hidden><code>git clone https://github.com/feluqa/framework.git</code></pre></div></section>
-</div></div><div class="view" id="packages"><div class="wrap frame"><section class="sec package-catalog" aria-labelledby="packages-title"><div class="about-section-heading"><div><span class="eyebrow">Inside the Feluqa framework</span><h1 id="packages-title">Packages</h1></div><span class="about-count" data-package-count>23 packages</span></div><p class="package-intro">Explore the framework by capability. Each package has its own documentation and source.</p><form class="package-search" role="search" data-package-search><label for="package-query">Search packages</label><input id="package-query" type="search" placeholder="Search packages" aria-label="Search packages by name or description"></form><div class="package-layer-filters" role="group" aria-label="Filter packages by dependency layer"><button type="button" class="is-active" data-layer-filter="all" aria-pressed="true">All <span>23</span></button><button type="button" data-layer-filter="0" aria-pressed="false">Layer 0 <span>10</span></button><button type="button" data-layer-filter="1" aria-pressed="false">Layer 1 <span>2</span></button><button type="button" data-layer-filter="2" aria-pressed="false">Layer 2 <span>7</span></button><button type="button" data-layer-filter="3" aria-pressed="false">Layer 3 <span>1</span></button><button type="button" data-layer-filter="4" aria-pressed="false">Layer 4 <span>2</span></button><button type="button" data-layer-filter="6" aria-pressed="false">Layer 6 <span>1</span></button></div><p class="package-filter-status" aria-live="polite">Showing 23 packages</p><ul class="about-pkg-list" data-package-list><li><a class="about-pkg" href="https://feluqa.com/framework/docs" data-package-card data-search-text="feluqa framework framework application entry point and framework wiring." data-package-layer="6"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">01</span><span class="about-pkg-title"><strong>Feluqa framework</strong><code>feluqa.com/framework</code></span></span><span class="about-pkg-synopsis">Application entry point and framework wiring.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 6</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/actions/docs" data-package-card data-search-text="actions actions server action outcomes, handlers and client effects." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">02</span><span class="about-pkg-title"><strong>Actions</strong><code>feluqa.com/actions</code></span></span><span class="about-pkg-synopsis">Server action outcomes, handlers and client effects.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/agents/skills/docs" data-package-card data-search-text="agent skills agents/skills embedded skill files and safe application installation." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">03</span><span class="about-pkg-title"><strong>Agent Skills</strong><code>feluqa.com/agents/skills</code></span></span><span class="about-pkg-synopsis">Embedded skill files and safe application installation.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/auth/docs" data-package-card data-search-text="authentication auth authentication flows, verification steps, and secure challenges." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">04</span><span class="about-pkg-title"><strong>Authentication</strong><code>feluqa.com/auth</code></span></span><span class="about-pkg-synopsis">Authentication flows, verification steps, and secure challenges.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/config/docs" data-package-card data-search-text="configuration config application configuration loading and validation." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">05</span><span class="about-pkg-title"><strong>Configuration</strong><code>feluqa.com/config</code></span></span><span class="about-pkg-synopsis">Application configuration loading and validation.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/console/docs" data-package-card data-search-text="console console feluqa import path for the laravel go console api." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">06</span><span class="about-pkg-title"><strong>Console</strong><code>feluqa.com/console</code></span></span><span class="about-pkg-synopsis">Feluqa import path for the Laravel Go console API.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.4.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/data/docs" data-package-card data-search-text="data data database query operations and record persistence drivers." data-package-layer="1"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">07</span><span class="about-pkg-title"><strong>Data</strong><code>feluqa.com/data</code></span></span><span class="about-pkg-synopsis">Database query operations and record persistence drivers.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 1</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/forms/docs" data-package-card data-search-text="forms forms field options, validation, form schemas and data decoding." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">08</span><span class="about-pkg-title"><strong>Forms</strong><code>feluqa.com/forms</code></span></span><span class="about-pkg-synopsis">Field options, validation, form schemas and data decoding.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/frontend/docs" data-package-card data-search-text="frontend frontend shared react and inertia frontend for feluqa implementations across go, rust, and other languages." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">09</span><span class="about-pkg-title"><strong>Frontend</strong><code>feluqa.com/frontend</code></span></span><span class="about-pkg-synopsis">Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.</span><span class="about-pkg-meta"><span>Stable</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/i18n/docs" data-package-card data-search-text="internationalization i18n localized messages and language catalogs." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">10</span><span class="about-pkg-title"><strong>Internationalization</strong><code>feluqa.com/i18n</code></span></span><span class="about-pkg-synopsis">Localized messages and language catalogs.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/mcp/docs" data-package-card data-search-text="model context protocol mcp mcp access to feluqa resources and operations." data-package-layer="3"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">11</span><span class="about-pkg-title"><strong>Model Context Protocol</strong><code>feluqa.com/mcp</code></span></span><span class="about-pkg-synopsis">MCP access to Feluqa resources and operations.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 3</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/media/docs" data-package-card data-search-text="media media uploads, image conversion, and media library storage." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">12</span><span class="about-pkg-title"><strong>Media</strong><code>feluqa.com/media</code></span></span><span class="about-pkg-synopsis">Uploads, image conversion, and media library storage.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/notifications/docs" data-package-card data-search-text="notifications notifications notification payloads and storage contracts." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">13</span><span class="about-pkg-title"><strong>Notifications</strong><code>feluqa.com/notifications</code></span></span><span class="about-pkg-synopsis">Notification payloads and storage contracts.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/panel/docs" data-package-card data-search-text="panel panel panel assembly, routing, http handlers and inertia integration." data-package-layer="4"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">14</span><span class="about-pkg-title"><strong>Panel</strong><code>feluqa.com/panel</code></span></span><span class="about-pkg-synopsis">Panel assembly, routing, HTTP handlers and Inertia integration.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 4</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/permissions/docs" data-package-card data-search-text="permissions permissions permission services for feluqa applications." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">15</span><span class="about-pkg-title"><strong>Permissions</strong><code>feluqa.com/permissions</code></span></span><span class="about-pkg-synopsis">Permission services for Feluqa applications.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/platform/docs" data-package-card data-search-text="platform platform cross-platform system, hardware, memory, and standard directory inspection." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">16</span><span class="about-pkg-title"><strong>Platform</strong><code>feluqa.com/platform</code></span></span><span class="about-pkg-synopsis">Cross-platform system, hardware, memory, and standard directory inspection.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/schemas/docs" data-package-card data-search-text="schemas schemas declarative conditions and shared page schema values." data-package-layer="1"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">17</span><span class="about-pkg-title"><strong>Schemas</strong><code>feluqa.com/schemas</code></span></span><span class="about-pkg-synopsis">Declarative conditions and shared page schema values.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 1</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/sdk/docs" data-package-card data-search-text="extension sdk sdk contracts for feluqa package extensions." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">18</span><span class="about-pkg-title"><strong>Extension SDK</strong><code>feluqa.com/sdk</code></span></span><span class="about-pkg-synopsis">Contracts for Feluqa package extensions.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/site/docs" data-package-card data-search-text="site site html templates and static pages served by a feluqa application." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">19</span><span class="about-pkg-title"><strong>Site</strong><code>feluqa.com/site</code></span></span><span class="about-pkg-synopsis">HTML templates and static pages served by a Feluqa application.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/support/docs" data-package-card data-search-text="support support low-level shared types and security policies." data-package-layer="0"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">20</span><span class="about-pkg-title"><strong>Support</strong><code>feluqa.com/support</code></span></span><span class="about-pkg-synopsis">Low-level shared types and security policies.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 0</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/tables/docs" data-package-card data-search-text="tables tables table columns, query behavior and export contracts." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">21</span><span class="about-pkg-title"><strong>Tables</strong><code>feluqa.com/tables</code></span></span><span class="about-pkg-synopsis">Table columns, query behavior and export contracts.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/testkit/docs" data-package-card data-search-text="test kit testkit helpers for testing pages, forms, actions and tables." data-package-layer="4"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">22</span><span class="about-pkg-title"><strong>Test Kit</strong><code>feluqa.com/testkit</code></span></span><span class="about-pkg-synopsis">Helpers for testing pages, forms, actions and tables.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 4</span><span>Since 0.3.0</span></span></a></li><li><a class="about-pkg" href="https://feluqa.com/widgets/docs" data-package-card data-search-text="widgets widgets dashboard widget value contracts and serialized models." data-package-layer="2"><span class="about-pkg-head"><span class="about-pkg-index" aria-hidden="true">23</span><span class="about-pkg-title"><strong>Widgets</strong><code>feluqa.com/widgets</code></span></span><span class="about-pkg-synopsis">Dashboard widget value contracts and serialized models.</span><span class="about-pkg-meta"><span>Beta</span><span>Layer 2</span><span>Since 0.3.0</span></span></a></li></ul><p class="about-muted" data-package-empty hidden>No packages match that search.</p></section></div></div><script>(()=>{const input=document.querySelector('[data-package-search] input'),cards=[...document.querySelectorAll('[data-package-card]')],status=document.querySelector('.package-filter-status'),count=document.querySelector('[data-package-count]'),empty=document.querySelector('[data-package-empty]');let layer='all';function apply(){const q=input.value.trim().toLocaleLowerCase();let n=0;for(const c of cards){const ok=(layer==='all'||c.dataset.packageLayer===layer)&&(!q||c.dataset.searchText.includes(q));c.closest('li').hidden=!ok;if(ok)n++}status.textContent='Showing '+n+(n===1?' package':' packages');count.textContent=q||layer!=='all'?n+(n===1?' package found':' packages found'):cards.length+' packages';empty.hidden=n!==0}input.addEventListener('input',apply);document.querySelectorAll('[data-layer-filter]').forEach(b=>b.addEventListener('click',()=>{layer=b.dataset.layerFilter;document.querySelectorAll('[data-layer-filter]').forEach(x=>{x.classList.toggle('is-active',x===b);x.setAttribute('aria-pressed',String(x===b))});apply()}))})()</script><div class="view" id="about"><div class="wrap frame"><section class="sec founder-profile" aria-labelledby="founder-title">
-<div class="split">
-<figure class="founder-figure"><img class="scene" style="margin:0" src=".github/assets/editorial/portraits/yassine-el-moumen-1.jpg" alt="Portrait of Yassine El Moumen" loading="lazy"></figure>
-<div><span class="eyebrow">The person behind Feluqa</span><h1 id="founder-title">Yassine El Moumen</h1><p class="founder-meta">Founder and Managing Director · Casablanca, Morocco</p>
-<p>His experience brings together operational management, project delivery, training, consulting and software engineering. Research into technology, markets and how organizations work informs a practical approach grounded in business realities.</p>
-<p class="founder-positioning">Founder-led. Delivered by a dedicated team shaped around your goals.</p>
-<a class="btn" href="https://numerimondes.com">Numerimondes</a><p class="founder-signature">// written in Casablanca, Morocco</p></div>
-</div></section>
-<section class="sec founder-sections" aria-label="Experience and background">
-<details><summary>Technical skills</summary><dl class="founder-facts"><div><dt>Programming</dt><dd>Rust, PHP, Go, Bash, SQL</dd></div><div><dt>Databases</dt><dd>SQLite, PostgreSQL, ClickHouse, MySQL, MariaDB, MongoDB</dd></div><div><dt>Environments</dt><dd>Linux (Debian and Arch), Node.js, self-hosted and air-gapped architectures</dd></div><div><dt>Markup and styling</dt><dd>HTML, XML, CSS, Markdown, LaTeX, SVG</dd></div><div><dt>Tools and industrialization</dt><dd>Git, VitePress, Rsync, automation CLI, CI/CD</dd></div></dl></details>
-<details><summary>Operational expertise</summary><dl class="founder-facts"><div><dt>Operations and quality</dt><dd>Call-center project management, quality monitoring, training, recruitment, crisis management and debt recovery (Club Med / Thomas Cook).</dd></div><div><dt>Training</dt><dd>Implementation of online training programs.</dd></div><div><dt>Digital transformation</dt><dd>Business support, search engine optimization (SEO) and web development.</dd></div><div><dt>Dossier structuring</dt><dd>Training engineering, public tender responses for Sidi Bou Othmane projects, and pitch decks for fundraising in hospitality and green hydrogen.</dd></div><div><dt>Management control</dt><dd>Business intelligence work including real-time fraud detection in external BPO training centers, and optimizing mission dispatch for a fleet of more than 150 trainers.</dd></div><div><dt>Engineering</dt><dd>Software engineering training; design of Webkernel, a sovereign application platform; and server administration.</dd></div></dl></details>
-<details><summary>Background and languages</summary><dl class="founder-facts"><div><dt>Education</dt><dd>Law studies at Université Ibn Zohr; bachelor’s degree not completed.</dd></div><div><dt>Distinction</dt><dd>First Prize in Oratory, HEM Casablanca, 2018.</dd></div><div><dt>Working languages</dt><dd>French, English, Arabic, Darija and written Spanish and Italian.</dd></div></dl></details>
-<details><summary>Outside work</summary><p>Yassine writes short stories and essays, reads poetry and books, and enjoys cycling alone. He also values meaningful conversations, discovering how things work and solving problems.</p></details>
-</section>
-<section class="sec"><article><h2 id="name-the-feluqa-name-and-domain">The Feluqa name and domain</h2>
-<p>Feluqa is the project and product-family name. The one public website is
-<a href="#docs">feluqa.com</a>. It is the canonical home for product
-information, documentation, downloads, and links to source repositories.
-Use the apex domain as the canonical URL; <code>www.feluqa.com</code> should redirect to
-it. A future Go vanity-import endpoint is a technical resolver, not a second
-website.</p>
-<p>The framework uses <code>feluqa.com</code> as its Go module path and
-<code>feluqa/x-monorepo</code> as its GitHub repository name. Package reference pages
-live at <code>feluqa.com/&lt;package&gt;/docs</code>. An application's Go imports use paths
-such as <code>feluqa.com/forms</code>, without the <code>/docs</code> suffix.</p></article><img class="scene day" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="Mountain lake at golden hour"><img class="scene night" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="Mountain lake at golden hour"></section></div></div><div class="view" id="contribute"><div class="wrap frame"><section class="sec"><h1>Contribute code and improve Feluqa</h1><p>Active development: expect breaking changes. Go or React experience is recommended; Rust is optional and exploratory.</p><div class="grid"><div><h3>Read first</h3><p>The package README and package.json before changing a package.</p></div><div><h3>Respect layers</h3><p>Keep dependencies within the documented layer rules.</p></div><div><h3>Test changes</h3><p>Add or update tests and describe breaking changes.</p></div></div><h2>Open a pull request</h2><ol><li>Read the README and contributor instructions, then check existing issues.</li><li>Fork the repository or create a focused branch.</li><li>Run the relevant checks and include their results.</li><li>Open a pull request against main and explain the change.</li></ol><pre><code>go test ./...
-npm --prefix frontend run typecheck
-npm --prefix frontend run test:smoke</code></pre><a class="btn main" href="https://github.com/feluqa/framework/pulls">View pull requests</a> <a class="btn" href="https://github.com/feluqa/framework/issues">Open an issue</a><img class="scene day" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="Forest valley and calm lake"><img class="scene night" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="Forest valley and calm lake"></section></div></div><div class="view" id="design-system"><div class="wrap frame design-system-view"><section class="sec design-toc" aria-label="Design system sections"><a href="#logos">Logos</a><a href="#color">Color</a><a href="#imagery">Imagery</a><a href="#identity">Identity</a><a href="#foundations">Foundations</a><a href="#components">Components</a><a href="#integration">Integration</a></section><section class="sec"><h1>Feluqa Design System</h1><p>Logos, color, imagery and interface guidance, in light and dark.</p></section><section class="ds-hero" aria-labelledby="ds-hero-title"><div><h1 id="ds-hero-title">Design with Feluqa.</h1><p>Identity, shared tokens, and interface patterns for Feluqa products.</p><a class="ds-action" href=".github/design-system/guides/integration.md">Use the assets</a></div><img src=".github/assets/brand/logos/mark-white.png" width="200" height="200" alt="Feluqa sail mark"></section><section class="sec" id="logos"><h2>Logos</h2><h3>Wordmarks</h3><div class="ds-grid three"><figure class="ds-sample"><div class="plate plate-light"><img src=".github/assets/brand/logos/wordmark-color.png" alt="Feluqa color wordmark"></div><figcaption><a href=".github/assets/brand/logos/wordmark-color.png">Color wordmark</a><span>For light surfaces</span></figcaption></figure><figure class="ds-sample"><div class="plate plate-light"><img src=".github/assets/brand/logos/wordmark-ink.png" alt="Feluqa ink wordmark"></div><figcaption><a href=".github/assets/brand/logos/wordmark-ink.png">Ink wordmark</a><span>For monochrome light surfaces</span></figcaption></figure><figure class="ds-sample"><div class="plate plate-dark"><img src=".github/assets/brand/logos/wordmark-white.png" alt="Feluqa white wordmark"></div><figcaption><a href=".github/assets/brand/logos/wordmark-white.png">White wordmark</a><span>For dark surfaces</span></figcaption></figure></div><h3>Emblems</h3><div class="ds-grid two"><figure class="ds-sample"><div class="plate plate-light"><img src=".github/assets/brand/logos/mark-ink.png" alt="Feluqa ink sail emblem"></div><figcaption><a href=".github/assets/brand/logos/mark-ink.png">Ink emblem</a><span>For light surfaces and compact placements</span></figcaption></figure><figure class="ds-sample"><div class="plate plate-dark"><img src=".github/assets/brand/logos/mark-white.png" alt="Feluqa white sail emblem"></div><figcaption><a href=".github/assets/brand/logos/mark-white.png">White emblem</a><span>For dark surfaces and compact placements</span></figcaption></figure></div></section><section class="sec" id="color"><h2>Website palette</h2><div class="grid"><div><div style="height:64px;border-radius:8px;background:var(--feluqa-web-ink)"></div><p><code>#102f38</code> Lagoon ink</p></div><div><div style="height:64px;border-radius:8px;background:var(--feluqa-web-green)"></div><p><code>#174d46</code> Reed green</p></div><div><div style="height:64px;border-radius:8px;background:var(--feluqa-orange)"></div><p><code>#f53003</code> Sail orange</p></div><div><div style="height:64px;border-radius:8px;background:var(--feluqa-web-mist)"></div><p><code>#fbfdfb</code> Mist</p></div><div><div style="height:64px;border-radius:8px;background:var(--feluqa-web-night)"></div><p><code>#07151a</code> Night</p></div></div><h2>Core identity samples</h2><div class="ds-grid three"><figure class="ds-sample"><div class="swatch orange"></div><figcaption>Sail Orange <code>#F53003</code><span>Wordmark and expressive brand accents</span></figcaption></figure><figure class="ds-sample"><div class="swatch ink"></div><figcaption>Midnight Ink <code>#020049</code><span>Sail emblem and light-theme primary action</span></figcaption></figure><figure class="ds-sample"><div class="swatch paper"></div><figcaption>Sail Paper <code>#F9F9F9</code><span>Interior field of the color emblem</span></figcaption></figure></div><div class="ds-grid two typography"><div class="ds-sample panel"><p class="type-name heading-type">Manrope</p><p>Page and section headings</p></div><div class="ds-sample panel"><p class="type-name">Inter</p><p>Body text, labels, and controls</p></div></div><h2>Product tokens (tokens.css)</h2><div class="grid"><div><div style="height:40px;border-radius:8px;background:var(--feluqa-orange)"></div><p><code>#f53003</code><br>--feluqa-orange</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-ink)"></div><p><code>#020049</code><br>--feluqa-ink</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-paper)"></div><p><code>#f9f9f9</code><br>--feluqa-paper</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-surface)"></div><p><code>#f7f7fb</code><br>--feluqa-surface</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-panel)"></div><p><code>#ffffff</code><br>--feluqa-panel</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-text)"></div><p><code>#171630</code><br>--feluqa-text</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-muted)"></div><p><code>#55536b</code><br>--feluqa-muted</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-border)"></div><p><code>#d9d8e4</code><br>--feluqa-border</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-control-border)"></div><p><code>#817e97</code><br>--feluqa-control-border</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-link)"></div><p><code>#3f348c</code><br>--feluqa-link</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-ink)"></div><p><code>#020049</code><br>--feluqa-action</p></div><div><div style="height:40px;border-radius:8px;background:var(--feluqa-panel)"></div><p><code>#ffffff</code><br>--feluqa-on-action</p></div></div></section><section class="sec" id="imagery"><h2>Imagery</h2><p>Use layered landscapes, calm space, and restrained color. Keep text out of the artwork and provide useful alternative text. Match foreground text and overlays to the active theme.</p><div class="grid"><div><img class="scene" src=".github/assets/editorial/scenes/feluqa-world.png" alt="A sailboat and village in Feluqa's landscape"><p>Editorial landscape</p><a href=".github/assets/editorial/scenes/feluqa-world.png">Open image</a></div><div><img class="scene" src=".github/assets/editorial/artwork/geometric-marbling.png" alt="Feluqa geometric marbling artwork"><p>Brand artwork</p><a href=".github/assets/editorial/artwork/geometric-marbling.png">Open image</a></div></div></section><section class="sec" id="identity"><article><h1 id="identity-identity">Identity</h1>
-<p><a href=".github/design-system/README.md">Design system</a> / <a href="#design-system">Visual reference</a></p>
-<p>The horizontal Feluqa wordmark combines the sail emblem with the name.
-Use it in headers, documentation, and release material. Use the square
-emblem where the product name is already present, or where space is limited.</p>
-<table>
-<thead>
-<tr>
-<th>Variant</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href=".github/assets/brand/logos/wordmark-color.png">Color</a></td>
-<td>White and light neutral backgrounds</td>
-</tr>
-<tr>
-<td><a href=".github/assets/brand/logos/wordmark-ink.png">Ink</a></td>
-<td>Single-color print and light surfaces</td>
-</tr>
-<tr>
-<td><a href=".github/assets/brand/logos/wordmark-white.png">White</a></td>
-<td>Dark surfaces and single-color reverse applications</td>
-</tr>
-</tbody>
-</table>
-<p>Keep the wordmark at least 120 CSS pixels wide in the header. Use the emblem
-below that size and the <a href=".github/assets/brand/icons/favicon-32.png">favicon</a>
-for browser tabs. Surround the artwork with clear space of at least one
-quarter of the emblem's width. Preserve its aspect ratio. Use a flat
-background with sufficient contrast when the mark appears over photography.</p>
-<p>The checked-in wordmarks and emblems are PNG files. Use the matching wordmark for the background and the emblem when the product name is already present. The <a href=".github/assets/brand/social/feluqa-og.png">Open Graph card</a> is a 1200 x 630 PNG for Feluqa pages. Give other products their own sharing image.</p>
-<p>Use <a href=".github/assets/editorial/README.md">editorial assets</a> in stories, profiles, and
-marketing pages. Crop portraits around the subject's face at each breakpoint
-and provide alternative text that identifies the person when relevant.</p></article></section><section class="sec" id="foundations"><article><h1 id="foundations-foundations">Foundations</h1>
-<p><a href=".github/design-system/README.md">Design system</a> / <a href="#design-system">Visual reference</a></p>
-<h2 id="foundations-color">Color</h2>
-<table>
-<thead>
-<tr>
-<th>Identity color</th>
-<th>Value</th>
-<th>Role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Sail Orange</td>
-<td><code>#F53003</code></td>
-<td>Wordmark and expressive brand accents</td>
-</tr>
-<tr>
-<td>Midnight Ink</td>
-<td><code>#020049</code></td>
-<td>Sail emblem and light-theme primary action</td>
-</tr>
-<tr>
-<td>Sail Paper</td>
-<td><code>#F9F9F9</code></td>
-<td>The interior field of the color emblem</td>
-</tr>
-</tbody>
-</table>
-<p>Use <a href=".github/assets/brand/tokens.css">semantic tokens</a> in product components.
-Use <code>--feluqa-text</code> on <code>--feluqa-surface</code> or <code>--feluqa-panel</code>, and pair
-<code>--feluqa-action</code> with <code>--feluqa-on-action</code>. Orange works as a decorative
-accent. Use the semantic text, link, and status colors for information people
-need to read. Apply <code>data-theme="dark"</code> to the document element or an
-independent region to select the dark palette.</p>
-<h2 id="foundations-typography">Typography</h2>
-<p>Use Manrope for page headings and Inter for interface and body copy when
-the product provides those fonts. System fonts serve as fallbacks. The
-distribution includes no font binaries and makes no remote font requests.</p>
-<table>
-<thead>
-<tr>
-<th>Role</th>
-<th>Starting size</th>
-<th>Line height</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Page title</td>
-<td>2 rem</td>
-<td>1.15</td>
-</tr>
-<tr>
-<td>Section heading</td>
-<td>1.5 rem</td>
-<td>1.25</td>
-</tr>
-<tr>
-<td>Body and controls</td>
-<td>1 rem</td>
-<td>1.5</td>
-</tr>
-<tr>
-<td>Label and secondary text</td>
-<td>0.875 rem</td>
-<td>1.4</td>
-</tr>
-</tbody>
-</table>
-<p>Use a system monospace stack for code, identifiers, or fixed-width data.
-Keep prose around 65 characters per line. Allow translated labels to wrap.</p>
-<h2 id="foundations-spacing-and-layout">Spacing and layout</h2>
-<p>Use the 4 px spacing base through the CSS scale. Start with 16 px between
-related elements, 24 px for card padding, and 48 px between page sections.
-Allow grids to reduce to one column at narrow widths. Keep data tables in
-a separately scrollable region if their columns need more room. Use logical
-CSS properties so spacing works in both text directions.</p></article></section><section class="sec" id="components"><article><h1 id="components-components-and-accessibility">Components and accessibility</h1>
-<p><a href=".github/design-system/README.md">Design system</a> / <a href="#design-system">Visual reference</a></p>
-<p>Use these patterns when building product UI. Existing application components
-remain responsible for behavior and use their local theme integration.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th>Guidance</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Button</td>
-<td>Put one primary action in each action group. Label it with a clear verb. Keep the label legible when disabled or busy.</td>
-</tr>
-<tr>
-<td>Text field</td>
-<td>Use a persistent label. Connect hints and validation messages through <code>aria-describedby</code>. Set <code>aria-invalid</code> on invalid inputs.</td>
-</tr>
-<tr>
-<td>Status</td>
-<td>Pair the semantic color with a visible label such as “Pending” or “Payment failed”.</td>
-</tr>
-<tr>
-<td>Table</td>
-<td>Keep headers associated with cells. Give row actions accessible names and keep keyboard focus visible in scrollable regions.</td>
-</tr>
-<tr>
-<td>Notification</td>
-<td>Say what happened and what the user can do next. Announce new updates politely unless they require immediate attention.</td>
-</tr>
-<tr>
-<td>Dialog</td>
-<td>Move focus into the dialog when it opens. Restore focus to the trigger when it closes.</td>
-</tr>
-</tbody>
-</table>
-<p>Aim for WCAG AA contrast in the actual placement. Use 4.5:1 for normal text,
-3:1 for large text, and 3:1 for required control boundaries and focus indicators.
-Use the control-border token for inputs and the softer border token for
-decorative separators. Confirm contrast when overriding a token.</p>
-<p>Make controls usable by keyboard. Provide a visible focus outline, a touch
-target of at least 44 by 44 CSS pixels for primary actions, and equivalent
-feedback without motion when reduced motion is enabled. Keep layout and
-error messages readable at 200% zoom.</p></article><h2>Form examples in both themes</h2><p>These controls preview the same labels, hints, focus, and feedback in both theme palettes.</p><div class="ds-grid two"><div class="ds-sample panel" data-theme="light"><h3>Light form</h3><form class="example-form"><label for="light-name">Workspace name</label><input id="light-name" name="workspace" required autocomplete="off" aria-describedby="light-hint"><p id="light-hint">Use a name your team will recognize.</p><button class="ds-action" type="submit">Save example</button><p class="success" role="status"></p></form></div><div class="ds-sample panel" data-theme="dark"><h3>Dark form</h3><form class="example-form"><label for="dark-name">Workspace name</label><input id="dark-name" name="workspace" required autocomplete="off" aria-describedby="dark-hint"><p id="dark-hint">Use a name your team will recognize.</p><button class="ds-action" type="submit">Save example</button><p class="success" role="status"></p></form></div></div></section><section class="sec" id="integration"><article><h1 id="integration-product-integration">Product integration</h1>
-<p><a href=".github/design-system/README.md">Design system</a> / <a href="#design-system">Visual reference</a></p>
-<p>Copy a named preset from <a href=".github/assets/brand/manifest.json">assets/brand/manifest.json</a>
-into an application's <code>public/brand/</code> directory. Paths in each preset are
-relative to <code>assets/brand/</code>. Preserve their directory structure so all
-products can use the same URLs. A starter release can copy the <code>starter</code>
-preset at packaging time. Pin the source revision alongside the release
-inputs so builds are reproducible.</p>
-<table>
-<thead>
-<tr>
-<th>Preset</th>
-<th>Intended consumer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>starter</code></td>
-<td>Neutral defaults for a new application</td>
-</tr>
-<tr>
-<td><code>product</code></td>
-<td>Product surfaces that also need square emblem variants</td>
-</tr>
-<tr>
-<td><code>website</code></td>
-<td>Feluqa's website, with its own social image</td>
-</tr>
-</tbody>
-</table>
-<p>For example, after copying the descriptor's selected files:</p>
-<pre><code class="language-html">&lt;link rel=&quot;icon&quot; href=&quot;/brand/icons/favicon-32.png&quot; type=&quot;image/svg+xml&quot;&gt;
-&lt;link rel=&quot;icon&quot; href=&quot;/brand/icons/favicon-32.png&quot; type=&quot;image/png&quot; sizes=&quot;32x32&quot;&gt;
-&lt;link rel=&quot;apple-touch-icon&quot; href=&quot;/brand/icons/apple-touch-icon.png&quot;&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;/brand/tokens.css&quot;&gt;
-&lt;img src=&quot;/brand/logos/wordmark-color.png&quot; width=&quot;160&quot; alt=&quot;Feluqa&quot;&gt;
-</code></pre>
-<p>Each application owns its static routing and can replace the default branding
-with its own. Shared assets are served from the application's own <code>public</code>
-directory. The preset JSON is a copy allowlist. Editorial images, design guides,
-and working sources stay outside the presets.</p>
-<p>For a release, validate each declared path, copy the selected preset from the
-pinned checkout, and check the resulting favicon, header, and social preview.
-The <a href="#design-system">design system homepage</a> doubles as a visual comparison
-when updating the source revision.</p></article></section><footer class="ds-footer"><a href=".github/design-system/README.md">Design system guide</a><a href=".github/assets/brand/manifest.json">Asset presets</a></footer><script>(()=>{for(const form of document.querySelectorAll('.design-system-view .example-form')){const status=form.querySelector('[role="status"]');form.addEventListener('submit',event=>{event.preventDefault();status.textContent='Example complete. The preview stores no data.'});form.addEventListener('input',()=>{status.textContent=''})}})()</script></div></div><div class="view" id="doc-getting-started"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-getting-started-getting-started">Getting Started</h1>
-<h2 id="doc-getting-started-requirements">Requirements</h2>
-<ul>
-<li>Go 1.27.5</li>
-<li>Node.js <code>26.15.0</code>, selected from <code>.nvmrc</code>, for frontend work</li>
-<li>npm and the packages in <code>package-lock.json</code></li>
-</ul>
-<p>The Go application can run without rebuilding the frontend because the
-framework provides its bundled panel assets. Frontend development requires
-Node.js and npm.</p>
-<h2 id="doc-getting-started-create-and-start-the-web-application">Create and start the web application</h2>
-<p>Once the starter release is published, use the Feluqa application CLI:</p>
-<pre><code class="language-sh">feluqa new company-portal --web
-cd company-portal
-go mod tidy
-go run . key:generate
-go run . migrate
-go run .
-</code></pre>
-<p>Run the commands from the starter root. The key command creates <code>.env</code> from
-<code>.env.example</code>; keep the generated file out of version control. The local
-server listens at <code>http://localhost:8000</code>.</p>
-<h2 id="doc-getting-started-starter-routes">Starter routes</h2>
-<ul>
-<li><code>/</code> renders the embedded HTML site.</li>
-<li><code>/panel</code> opens the read-only demonstration panel.</li>
-<li><code>/api/welcome</code> returns the sample API response.</li>
-<li><code>/up</code> is the health route.</li>
-</ul>
-<p>Run <code>go run . app:about</code> to list these entry points from the application CLI.</p></article></div></div><div class="view" id="doc-application"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-application-application-structure-and-boot">Application Structure and Boot</h1>
-<p>The starter keeps application ownership visible in the module named <code>app</code>:</p>
-<table>
-<thead>
-<tr>
-<th>Directory</th>
-<th>Owns</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>bootstrap/</code></td>
-<td><code>feluqa.Options</code> and host registrations</td>
-</tr>
-<tr>
-<td><code>commands/</code></td>
-<td>Application console commands</td>
-</tr>
-<tr>
-<td><code>config/</code></td>
-<td>Application settings read at startup</td>
-</tr>
-<tr>
-<td><code>database/migrations/</code></td>
-<td>Application-owned migrations</td>
-</tr>
-<tr>
-<td><code>handlers/</code>, <code>routes/</code></td>
-<td>HTTP request behavior and routes</td>
-</tr>
-<tr>
-<td><code>panels/</code></td>
-<td>Panel and page definitions</td>
-</tr>
-<tr>
-<td><code>resources/</code></td>
-<td>HTML pages and frontend sources</td>
-</tr>
-</tbody>
-</table>
-<p><code>main.go</code> starts Feluqa with <code>feluqa.Run(bootstrap.Options())</code>. The bootstrap
-function returns <code>feluqa.Options</code>, registers packages through
-<code>feluqa.Package</code>, and lists app commands as <code>feluqa.Command</code> values. Feluqa
-installs its first-party providers. The starter selects SQLite through the
-Laravel Go database driver package and supplies its own migration list.</p>
-<p>Keep domain behavior with the feature that owns it. Add a separate package
-when it has a clear responsibility, such as <code>models</code>, <code>policies</code>, <code>jobs</code>, or
-<code>listeners</code>; do not create placeholder directories for unused features.</p>
-<p>The demo panel is public and read-only. Configure Feluqa authentication and
-permissions before adding private business pages or data.</p></article></div></div><div class="view" id="doc-cli"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-cli-console-only-starter">Console-only Starter</h1>
-<p>Use the CLI starter when the application needs scheduled work, automation,
-maintenance commands, or a console interface without the web panel:</p>
-<pre><code class="language-sh">feluqa new data-sync --cli
-cd data-sync
-go mod tidy
-go run . list
-</code></pre>
-<p>The generated app uses <code>feluqa.Run</code>, <code>feluqa.Options</code>, <code>feluqa.Command</code>, and
-<code>feluqa.com/console</code>. Laravel Go provides the parser and host runtime beneath
-the Feluqa API.</p>
-<p>Add a command in <code>commands/</code>:</p>
-<pre><code class="language-go">package commands
-
-import (
-    &quot;context&quot;
-    &quot;feluqa.com/console&quot;
-)
-
-type Sync struct{}
-
-func (Sync) Name() string        { return &quot;data:sync&quot; }
-func (Sync) Description() string { return &quot;Synchronize application data.&quot; }
-func (Sync) Run(ctx context.Context, out *console.Console) error {
-    out.Info(&quot;Synchronizing data&quot;)
-    return nil
-}
-</code></pre>
-<p>Register it in <code>commands.All()</code> and include the returned commands in
-<code>feluqa.Options.Commands</code> from <code>bootstrap.Options()</code>. Run it with
-<code>go run . data:sync</code>.</p></article></div></div><div class="view" id="doc-commands"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-commands-application-commands">Application Commands</h1>
-<p>Commands implement <code>feluqa.Command</code> and use <code>feluqa.com/console</code> for output,
-prompts, progress, and exit status. Register them in <code>bootstrap.Options()</code>.</p>
-<pre><code class="language-go">package commands
-
-import (
-    &quot;context&quot;
-    &quot;feluqa.com/console&quot;
-)
-
-type Status struct{}
-
-func (Status) Name() string        { return &quot;app:status&quot; }
-func (Status) Description() string { return &quot;Show application status.&quot; }
-func (Status) Run(_ context.Context, out *console.Console) error {
-    out.Success(&quot;Application is ready.&quot;)
-    return nil
-}
-</code></pre>
-<p>Register the command with the host:</p>
-<pre><code class="language-go">Commands: []feluqa.Command{commands.Status{}},
-</code></pre>
-<p>Run it from the application root with <code>go run . app:status</code>. Laravel Go
-provides command parsing and the runtime lifecycle behind the Feluqa API.</p></article></div></div><div class="view" id="doc-frontend"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-frontend-frontend-development">Frontend Development</h1>
-<p>The shared <code>@feluqa/frontend</code> package provides the React and Inertia runtime
-and Vite integration. Application-owned pages and styles belong in this
-starter's <code>resources/</code> tree.</p>
-<pre><code class="language-sh">npm ci
-npm run typecheck
-npm run build
-</code></pre>
-<p>Use the Node version in <code>.nvmrc</code>. Vite writes production assets to
-<code>public/build</code>. For live reload, run <code>npm run dev</code> and start Go with
-<code>FELUQA_DEV=1 go run .</code> in a second terminal.</p>
-<p>The checked-in lockfile pins the frontend package version. Keep it synchronized
-with the published frontend release; do not edit the lockfile by hand to refer
-to an unpublished npm version.</p></article></div></div><div class="view" id="doc-extensions"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-extensions-extensions">Extensions</h1>
-<p>Feluqa extensions are separate Go modules. An extension exports <code>New() sdk.Extension</code>,
-returns its Feluqa ID, and registers owned resources through <code>feluqa.Registrar</code>.
-The application selects an extension ID in its root <code>package.json</code>; the static
-generator writes the imports and registrations into the application source.</p>
-<p>See the standalone <a href="https://github.com/feluqa/x-monorepo/tree/main/examples/extension-demo">Feluqa Extension Demo</a>
-for a complete module and CLI command. From an application root:</p>
-<pre><code class="language-sh">go get feluqa.com/extension-demo@v0.1.0
-go generate ./...
-go run . billing:status
-</code></pre>
-<p>The extension's Feluqa ID is <code>billing</code>, so select it under the matching
-capability, for example <code>feluqa.crm</code>. Generated registration is static; no
-runtime module scanning is required.</p></article></div></div><div class="view" id="doc-panel"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-panel-feluqa-panel">Feluqa Panel</h1>
-<p>The panel packages compose Go pages and send a wire structure to the React
-renderer through Inertia. Page visits and form submissions use the Inertia
-protocol. Component lookups and server actions use JSON endpoints.</p>
-<p>See <a href="https://github.com/feluqa/x-monorepo/blob/main//forms/docs">React forms</a> for the conditions, nested data paths, and
-select lookups used by the quote workflow.</p></article></div></div><div class="view" id="doc-forms"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-forms-reactive-feluqa-forms">Reactive Feluqa forms</h1>
-<p>Feluqa forms keep the application's typed inputs on the server and render the
-field definitions in React. Hide a field with <code>HiddenIf</code>, enforce a requirement
-with <code>RequiredIf</code>, and drop an inapplicable value at submission with <code>OmitIf</code>.</p>
-<pre><code class="language-go">business := schemas.CondEq(&quot;customer_type&quot;, &quot;business&quot;)
-s.Text(&quot;company&quot;).
-    HiddenIf(schemas.CondNot(business)).
-    RequiredIf(business).
-    OmitIf(schemas.CondNot(business))
-</code></pre>
-<p>Within a repeater, a condition reads the current row. Prefix a field path
-with <code>/</code> to read from the root form. Use <code>LockedUsing</code> for a value that
-must come from the server's request context. An input being hidden or disabled
-is a presentation decision. Resolve access to the operation and its records
-through your application's authorization rules.</p>
-<p>A select can use <code>DependsOn</code> with <code>Search</code> to reload choices when another
-input changes. Keep the lookup scoped to the current actor and verify the
-chosen ID when saving. Text and number comparisons use JSON value types.</p></article></div></div><div class="view" id="doc-erp"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-erp-erp-quote-workflow">ERP quote workflow</h1>
-<p>The ERP quote workflow supports individual and business customers,
-tenant-scoped accounts, and line items. The host applies the quote storage
-schema and supplies the authenticated actor through the ERP plugin. The ERP
-operation handles input rules, authorization, transaction rollback, and
-idempotency. Audit and outbox records commit with the quote.</p>
-<p>The panel's new quote page is mounted at <code>quotes/new</code> within its configured
-prefix. The same operation validates calls from an enabled MCP surface.
-An agent needs approval from the host's trusted actor resolver. Account
-provisioning and outbox delivery belong to the host.</p></article></div></div><div class="view" id="doc-releases"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-releases-releases-and-deployment">Releases and Deployment</h1>
-<h2 id="doc-releases-framework-and-starter-versions">Framework and starter versions</h2>
-<p>The starter's Go module requires Feluqa Framework <code>v0.4.0</code>. The module path is
-<code>feluqa.com</code>; the application module remains <code>app</code>. Publish the framework tag
-before publishing a starter tag so <code>go mod tidy</code> can resolve the pinned API.</p>
-<p>The web starter's current npm lockfile pins the last published
-<code>@feluqa/frontend</code> version. Publish the compatible frontend package first,
-then update the starter's <code>package.json</code> and <code>package-lock.json</code> together
-before tagging the starter.</p>
-<p><code>feluqa new &lt;name&gt; --web</code> downloads the <code>feluqa-starter.zip</code> asset from a <code>starter/vX.Y.Z</code>
-release of <code>feluqa/x-monorepo</code>. The CLI release and starter release must therefore be
-coordinated.</p>
-<h2 id="doc-releases-deployment">Deployment</h2>
-<p>Build the application with <code>go build -o feluqa-app .</code>. Keep the <code>config/</code>
-directory beside the executable. Provide production values for <code>.env</code> or the
-configured environment, protect <code>APP_KEY</code>, and place the SQLite file and other
-writable application state in persistent storage.</p>
-<p>Build frontend assets with the pinned Node toolchain before deployment when
-using app-specific pages or styles. Do not deploy development credentials or
-<code>.env</code> files inside a public web root.</p></article></div></div><div class="view" id="doc-vision"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-vision-about-feluqa">About Feluqa</h1>
-<p>Feluqa is an open-source project for building, operating, and extending business
-software. Its long-term direction is a coherent family of self-hostable
-products: a framework, an ERP with CRM capabilities, a database and schema
-builder, and a visual application builder for internal tools.</p>
-<p>The goal is to make serious business software easier to shape around the way an
-organization works, while keeping its data and deployment under that
-organization's control. Feluqa should remain useful to developers who build
-custom applications and approachable to teams who need to compose their own
-tools. The products are intended to be free and open source. The current Go
-repository is licensed under the Eclipse Public License 2.0; see <a href="https://github.com/feluqa/x-monorepo/blob/main/src/framework/LICENSE">the framework license</a>.</p>
-<p>This document separates the current implementation from the product direction.
-The product vision is broader than what the code currently ships.</p>
-<h2 id="doc-vision-the-feluqa-name-and-domain">The Feluqa name and domain</h2>
-<p>Feluqa is the project and product-family name. The one public website is
-<a href="#docs">feluqa.com</a>. It is the canonical home for product
-information, documentation, downloads, and links to source repositories.
-Use the apex domain as the canonical URL; <code>www.feluqa.com</code> should redirect to
-it. A future Go vanity-import endpoint is a technical resolver, not a second
-website.</p>
-<p>The framework uses <code>feluqa.com</code> as its Go module path and
-<code>feluqa/x-monorepo</code> as its GitHub repository name. Package reference pages
-live at <code>feluqa.com/&lt;package&gt;/docs</code>. An application's Go imports use paths
-such as <code>feluqa.com/forms</code>, without the <code>/docs</code> suffix.</p>
-<h2 id="doc-vision-product-direction">Product direction</h2>
-<h3 id="doc-vision-feluqa-framework">Feluqa Framework</h3>
-<p>The framework provides the foundations for back offices, internal tools, and
-business applications: application wiring, authentication integration, forms,
-tables, actions, notifications, media, permissions, page composition, and a
-shared frontend contract. Packages should have clear ownership and dependency
-direction so applications can use the capabilities they need without making
-the framework a collection of unrelated features.</p>
-<p>The current Go framework is the primary implementation. It is built on Laravel
-for Go and uses Go's package and module system. The frontend is distributed as
-the separate npm package <code>@feluqa/frontend</code> and is designed to be shared by Go,
-Rust, and future Feluqa implementations that honor the same page and component
-contract.</p>
-<h3 id="doc-vision-feluqa-erp">Feluqa ERP</h3>
-<p>The ERP is the business application product. CRM belongs inside the ERP as its
-customer and relationship-management capability; the intended product map does
-not treat CRM as a separate top-level product or repository. Other ERP areas
-can be added as cohesive modules when their workflows and data contracts are
-understood.</p>
-<p>The ERP should be suitable for self-hosting and should let organizations keep
-control of their business data. It should support modular business workflows
-without requiring every installation to adopt one fixed, all-or-nothing
-application shape.</p>
-<h3 id="doc-vision-feluqa-database">Feluqa Database</h3>
-<p>The database product direction is a visual database and schema creator. A user
-should be able to describe entities, fields, relationships, validation, and
-access rules, inspect the resulting model, and evolve it through reviewable
-schema changes. The database product should use the framework's contracts
-where that creates real reuse, while remaining a distinct product concern from
-the ERP user interface.</p>
-<h3 id="doc-vision-feluqa-studio">Feluqa Studio</h3>
-<p>The visual application-builder direction is a tool for creating internal
-applications from data, forms, views, and workflows. It is in the broad family
-of tools such as Budibase and Retool, with self-hosting, source ownership, and
-the ability to extend applications in code as core design goals. The name
-"Studio" is a working product name, not a finalized repository or legal
-trademark decision.</p>
-<h2 id="doc-vision-repository-and-package-naming">Repository and package naming</h2>
-<p><code>feluqa/x-monorepo</code> contains the framework, frontend, starter, developer CLI,
-contributor CLI, ERP, website, documentation, and extension example. The Go
-framework keeps module path <code>feluqa.com</code>. The frontend is published as
-<code>@feluqa/frontend</code>. See the <a href="#doc-monorepo">monorepo guide</a>
-for package paths and release tags.</p>
-<h2 id="doc-vision-developer-experience-and-tooling">Developer experience and tooling</h2>
-<p>The standalone <code>feluqa.com/cli</code> module builds <code>feluqa</code> for application
-developers. <code>feluqa new &lt;project-name&gt;</code> downloads a web or console starter from a tagged release of the
-<code>starter/vX.Y.Z</code> release asset over HTTPS.</p>
-<p>The standalone <code>feluqa.com/framework-cli</code> module builds <code>feluqa-framework</code>
-for contributors. It owns architecture scans, manifests, dependency
-verification, and release recipes. Run BuildGuard against each production
-host target to enforce the boundary between runtime packages and tooling.</p>
-<h2 id="doc-vision-runtime-tracing">Runtime tracing</h2>
-<p>The framework should provide a small optional <code>trace</code> package that wraps the
-Go standard library's <code>runtime/trace</code> APIs. Its purpose is to make tasks,
-regions, and structured trace logs easy to add to framework and application
-operations, with a FlightRecorder wrapper available on supported Go versions.
-It should not introduce third-party dependencies, start recording during
-package initialization, or enable tracing automatically in production. The
-application explicitly controls recording and where trace data is written;
-the standard <code>go tool trace</code> can inspect the resulting trace. This is a
-framework observability package, not a developer-tooling package.</p>
-<h2 id="doc-vision-application-boot-configuration">Application boot configuration</h2>
-<p>An application should be able to see its enabled top-level features in its
-<code>main.go</code>. A named Go configuration is clearer than positional booleans, and
-keeping this decision out of <code>bootstrap/app.go</code> avoids scattering activation
-across bootstrap and configuration files.</p>
-<p>There is an important boundary: if the root <code>feluqa.Run</code> implementation imports
-concrete <code>site</code>, <code>panel</code>, <code>auth</code>, <code>media</code>, and <code>permissions</code> packages and
-constructs them behind boolean flags, those packages remain compile-time
-dependencies of the framework. A false flag can prevent registration, but
-cannot make those imports disappear from the dependency graph or binary.
-Likewise, <code>Panel</code> is a presentation and routing feature, not the same thing as
-CRM or ERP. Authentication, media, and permissions can be useful outside a
-panel and should not be unconditionally enabled or disabled by one panel flag.</p>
-<p>The preferred design is one explicit boot call in <code>main.go</code> that combines
-framework options with the feature providers the application chose. The root
-<code>Run</code> function should assemble generic Laravel package providers, not import
-and instantiate every concrete product feature. Site and panel providers can
-be included independently; providers own their migrations and services.
-Business modules such as CRM/ERP remain a separate explicit choice. If
-<code>Features{Site, Panel bool}</code> is retained for readability, its contract must say
-that flags govern registration only and must not imply compile-time removal or
-automatically pull in unrelated business packages.</p>
-<h2 id="doc-vision-erp-technical-direction">ERP technical direction</h2>
-<p>The ERP should begin with the data and transaction contract rather than with a
-large set of screens or an ORM that decides the model for every product.
-These are architectural goals to validate incrementally; they are not all
-implemented in the current repository.</p>
-<h3 id="doc-vision-identity-tenancy-and-authorization">Identity, tenancy, and authorization</h3>
-<p>The system needs explicit actors and scopes: people, service accounts, and
-agents acting in a tenant or workspace. Authorization should combine
-role-based access with contextual policy checks where required. Every
-operation should have a clear actor, tenant, requested capability, and audit
-context.</p>
-<h3 id="doc-vision-declarative-schema-registry">Declarative schema registry</h3>
-<p>A canonical schema format should describe entities, fields, relations,
-validation, indexes, access policies, and lifecycle hooks. The registry should
-be versioned, validated, and checksummed. Compilers can then derive database
-DDL, runtime types and validators, policy inputs, and audit behavior from the
-same source rather than maintaining competing definitions.</p>
-<p>Schema evolution should produce a reviewable migration plan. Applying a
-generated migration must be explicit, observable, and recoverable where the
-underlying database permits it.</p>
-<h3 id="doc-vision-transactional-writes-and-event-delivery">Transactional writes and event delivery</h3>
-<p>Business changes should be committed transactionally with the records that
-describe them. An outbox should record events in the same transaction, then
-publish them for integrations, synchronization, live updates, and analytics.
-An append-only audit history should identify the actor and tenant, operation,
-entity, correlation context, and relevant before/after digests. Idempotency
-keys should make retried requests safe, especially for automation and agents.</p>
-<h3 id="doc-vision-storage-backends">Storage backends</h3>
-<p>The intended backend choices include SQLite, PostgreSQL, and MySQL for
-transactional application data, with ClickHouse as an analytical destination
-for event-derived data, telemetry, and reporting. Backend support should be
-implemented and tested per capability rather than advertised as a universal
-SQL abstraction.</p>
-<p>SQLite is a useful option for local, edge, single-organization, and
-file-oriented deployments. PostgreSQL and MySQL provide server database
-options for concurrent deployments. ClickHouse is an analytical store, not a
-drop-in transactional replacement for those databases: feed it through the
-outbox or another explicit replication path instead of assuming ordinary
-relational update and constraint behavior.</p>
-<p>Storage routing should distinguish transactional workloads (OLTP) from
-analytical workloads (OLAP). Tenant-level isolation and storage placement
-should be explicit, configurable, and exportable.</p>
-<p>SQLite is a strong fit for local, edge, and smaller self-hosted installations.
-One deployment option is a database file per tenant or module, with foreign
-keys enabled and WAL mode where appropriate; SQLite still has a single-writer
-concurrency model that the application must respect. PostgreSQL and MySQL are
-server database options for higher-concurrency deployments. The design should
-not promise that all three have identical behavior just because they share a
-driver interface.</p>
-<h3 id="doc-vision-candidate-foundational-records">Candidate foundational records</h3>
-<p>The following record families are a starting point for design discussions,
-not a frozen schema or implemented migration set:</p>
-<table>
-<thead>
-<tr>
-<th>Record</th>
-<th>Purpose</th>
-<th>Example data</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tenants</code></td>
-<td>Organization, workspace, or cabinet boundary</td>
-<td>ID, slug, storage driver reference, status</td>
-</tr>
-<tr>
-<td><code>principals</code></td>
-<td>Human, service, or agent identity within a tenant</td>
-<td>ID, tenant, actor kind, scopes</td>
-</tr>
-<tr>
-<td><code>schema_versions</code></td>
-<td>Declared and compiled schema history</td>
-<td>Tenant, module, version, checksum, DDL digest</td>
-</tr>
-<tr>
-<td><code>entities</code> or generated tables</td>
-<td>Business records defined by the schema registry</td>
-<td>Tenant, schema version, data, selected indexed fields</td>
-</tr>
-<tr>
-<td><code>audit_log</code></td>
-<td>Append-only record of sensitive and business changes</td>
-<td>Tenant, actor, action, entity, before/after digests, timestamp</td>
-</tr>
-<tr>
-<td><code>outbox_events</code></td>
-<td>Durable events to publish after commit</td>
-<td>Tenant, topic, payload, publication state</td>
-</tr>
-<tr>
-<td><code>idempotency_keys</code></td>
-<td>Safe retries for HTTP, integrations, and agents</td>
-<td>Tenant, key, request digest, response, expiry</td>
-</tr>
-<tr>
-<td><code>journal_entries</code></td>
-<td>ERP accounting or commitment journal header</td>
-<td>Tenant, posting date, status, reference</td>
-</tr>
-<tr>
-<td><code>journal_lines</code></td>
-<td>Debit and credit lines belonging to an entry</td>
-<td>Entry, account code, debit, credit, currency</td>
-</tr>
-</tbody>
-</table>
-<p>These concepts may become generated domain tables or internal framework
-records after the schema and tenancy model are validated. The choice between
-JSON-backed records and generated relational tables should be made per query,
-integrity, indexing, and migration requirements rather than by a universal
-rule.</p>
-<h3 id="doc-vision-incremental-prototype">Incremental prototype</h3>
-<p>A practical first vertical slice is one CRM deals workflow and one simplified
-billing invoice workflow inside the ERP boundary. Compile the declarative
-schema to SQLite and PostgreSQL first, and produce a reviewable migration diff.
-Add audit records and idempotency before enabling agent writes. Start the agent
-with read and draft operations; require a person to review and validate a
-draft before posting an accounting or other sensitive change. This sequence
-tests the core data contract before investing in a broad set of screens.</p>
-<h3 id="doc-vision-agentic-first-operations">Agentic-first operations</h3>
-<p>Agents should use typed operations derived from the same schema and policy
-contracts as the application. They should not receive unrestricted SQL or
-implicit access to every tenant. Operations should support dry runs,
-idempotency, actor attribution, correlation IDs, and human approval for
-sensitive writes. Read, draft, and commit permissions should be separable so an
-agent can prepare work for review without silently posting it.</p>
-<h2 id="doc-vision-architecture-principles">Architecture principles</h2>
-<p>Feluqa's architecture is guided by separation of concerns, SOLID, and KISS:</p>
-<ul>
-<li><strong>Single Responsibility:</strong> each package, module, and service has a focused
-  reason to change.</li>
-<li><strong>Open for extension:</strong> new fields, actions, renderers, drivers, and product
-  modules use deliberate extension points.</li>
-<li><strong>Substitutability:</strong> implementations of a documented contract can be
-  exchanged without surprising callers.</li>
-<li><strong>Interface segregation:</strong> contracts expose only the operations a consumer
-  needs.</li>
-<li><strong>Dependency inversion:</strong> high-level product behavior depends on stable
-  contracts rather than transport or storage details.</li>
-<li><strong>Keep it simple:</strong> use direct ownership and avoid both god packages and
-  packages that exist only to reduce file counts.</li>
-</ul>
-<p>Dependency direction matters more than the number of directories. Lower-level
-contracts should not import application assembly or optional products. The
-framework assembles its packages; products build on framework APIs; shared
-frontend components follow a stable page and component contract. A package can
-have subdirectories when they clarify separate responsibilities, but a folder
-layout alone does not create a software boundary.</p>
-<h2 id="doc-vision-current-implementation">Current implementation</h2>
-<p>This repository is the Go implementation, currently at version <code>0.3.0</code> and
-using Go <code>1.27.5</code>. It targets Laravel for Go series <code>v0.3</code>. The exact Go
-requirements and Laravel compatibility are declared in <code>go.mod</code> and
-<code>feluqa.json</code>.</p>
-<p>The catalogued Go package areas are:</p>
-<table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Packages and role</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td><code>support</code> (shared low-level types and safety policies), <code>platform</code> (runtime OS and hardware inspection), <code>sdk</code> (extension contracts), <code>config</code> (configuration), <code>i18n</code> (localization), <code>permissions</code> (permission services), <code>frontend</code> (shared frontend build/runtime contract), <code>agents/skills</code> (embedded agent skills), <code>site</code> (simple HTML content sites)</td>
-</tr>
-<tr>
-<td>1</td>
-<td><code>schemas</code> (shared schema and condition values), <code>data</code> (queries and persistence drivers)</td>
-</tr>
-<tr>
-<td>2</td>
-<td><code>forms</code> (field schemas and validation), <code>tables</code> (table contracts), <code>actions</code> (action outcomes and handlers), <code>notifications</code> (notification contracts), <code>widgets</code> (dashboard values), <code>media</code> (uploads and library), <code>auth</code> (authentication flows)</td>
-</tr>
-<tr>
-<td>3</td>
-<td><code>mcp</code> (Model Context Protocol access to application resources)</td>
-</tr>
-<tr>
-<td>4</td>
-<td><code>panel</code> (application panel assembly and HTTP integration), <code>testkit</code> (application testing helpers)</td>
-</tr>
-<tr>
-<td>6</td>
-<td>Root <code>feluqa</code> package (application entry point and framework wiring)</td>
-</tr>
-</tbody>
-</table>
-<p>There are also an example billing extension and internal end-to-end test
-application; they are not product packages. The root package catalog and
-package manifests remain the source for the exact package list and metadata.</p>
-<p>The separate ERP checkout contains experimental ERP and CRM plugin skeletons. The product direction described above is a roadmap, not a claim
-that multi-tenant ERP, database compilation, multi-backend routing, or agentic
-write workflows already ship.</p>
-<h3 id="doc-vision-frontend-and-application-rendering">Frontend and application rendering</h3>
-<p><code>@feluqa/frontend</code> is the shared npm package. It provides the React and Inertia
-runtime integration, UI SDK integration, package-owned frontend discovery,
-Vite tooling, and shared components. Package and module frontend sources live
-with the Go concept that owns them and are assembled during the frontend
-package build. React is not mandatory for every Feluqa application: simple
-content sites can use their language's native templates. The Go <code>site</code> package
-uses <code>html/template</code>.</p>
-<p>The current frontend toolchain is defined by the repository manifests and
-version files. At the time this document was written, the repository pins
-Node.js <code>26.15.0</code> and npm <code>12.2.3</code>; React, TypeScript, Inertia, Vite, and
-Tailwind versions are maintained in <code>frontend/package.json</code> and its lockfile.
-These pins are implementation details and may change independently from Go
-module releases.</p>
-<p>The current public technology summary identifies Go <code>1.27</code>, React <code>19</code>,
-TypeScript <code>6</code>, Inertia.js <code>3</code>, Vite <code>8</code>, Tailwind CSS <code>4</code>, and npm <code>12.2.3</code>.
-The repository's Go modules currently declare Go <code>1.27.5</code>; the website's
-rounded Go version and the module's exact minimum are different forms of
-version display. Rust is under consideration for selected CRM-related
-components when measured performance or memory-safety needs justify it. Rust
-is not a required contributor skill and is not currently integrated into the
-Go application.</p>
-<h3 id="doc-vision-current-public-positioning">Current public positioning</h3>
-<p>The existing project website describes Feluqa as a Go-first framework with a
-shared React frontend and lists CRM as an optional module and ERP as a possible
-future product. That copy reflects the current early implementation, where
-the CRM and ERP modules are skeletons. As the ERP direction is implemented,
-public product language should make clear that CRM is part of ERP, while the
-framework remains the shared foundation. The product roadmap must not be
-presented as shipped capability.</p>
-<h2 id="doc-vision-contributors-and-development">Contributors and development</h2>
-<p>Feluqa is in active development and breaking changes are expected. Go is the
-primary implementation language. React and TypeScript are used for the shared
-frontend. Rust is exploratory for selected components only; it is not a
-currently integrated backend and is not required for contribution.</p>
-<p>Before changing a package, read its <code>README.md</code>, <code>package.json</code>, and relevant
-architecture documentation. Keep imports within the documented layer rules,
-add focused tests for behavior changes, and describe breaking changes. Use the separate <code>feluqa</code> CLI for contributor and release checks. See the <a href="#docs">project vision</a>, <a href="#docs">framework package development guide</a>, and <a href="#docs">framework release guide</a>.</p>
-<p>The public source repository is <code>feluqa/x-monorepo</code>. Contributions are
-made as GitHub pull requests against that repository's <code>main</code> branch. The
-project site and repository may evolve toward the product layout proposed
-above, but contributors should use the current repository and module paths
-until an announced migration is complete.</p>
-<h3 id="doc-vision-getting-started-with-the-current-go-implementation">Getting started with the current Go implementation</h3>
-<p>Install the current published Go module with:</p>
-<pre><code class="language-sh">go get feluqa.com@v0.3.0
-</code></pre>
-<p>The application entry point is <code>feluqa.Run</code>, with application options supplied
-by the host application's bootstrap package:</p>
-<pre><code class="language-go">package main
-
-import (
-    &quot;app/bootstrap&quot;
-    feluqa &quot;feluqa.com&quot;
-)
-
-func main() {
-    feluqa.Run(bootstrap.Options())
-}
-</code></pre>
-<p>Applications using the shared frontend install <code>@feluqa/frontend</code> and use its
-Vite plugin. The app's page directory remains app-owned:</p>
-<pre><code class="language-sh">npm install @feluqa/frontend
-</code></pre>
-<pre><code class="language-ts">import { defineConfig } from 'vite'
-import feluqa from '@feluqa/frontend/vite'
-
-export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages' })],
-})
-</code></pre>
-<p>The frontend build guide describes page discovery and backend asset serving.
-Simple sites can instead use the Go <code>site</code> package and <code>html/template</code> without
-React, Inertia, or the shared frontend runtime.</p>
-<h3 id="doc-vision-contributor-workflow-and-release-checks">Contributor workflow and release checks</h3>
-<p>Contributors should read the repository README and package instructions, check
-issues for related work, make a focused change, and explain behavior changes
-and breaking changes in their pull request. The current repository accepts
-pull requests against <code>main</code>. Go tests, frontend type checking, and frontend
-smoke checks are part of the documented review gate.</p>
-<p>Run these commands from the framework checkout:</p>
-<pre><code class="language-sh">feluqa-framework
-feluqa-framework recipe
-feluqa-framework recipe verify
-feluqa-framework recipe release:check
-feluqa-framework recipe release:publish --dry-run
-</code></pre>
-<p>The release check validates Go and frontend code, checks npm security data and
-the pinned Node/npm versions, builds the frontend in a scratch location, and
-regenerates the release timeline. Publishing also inspects the npm tarball and
-publishes <code>@feluqa/frontend</code>; <code>--dry-run</code> stops before publication. Generated
-timeline files live under <code>.feluqa/</code>. This repository does not have a website
-deployment command. Review <code>WARNINGS.md</code> and
-run <code>make security</code> before
-publishing; an unavailable advisory audit is treated as unverified and fails
-strict release mode. A clean audit is not proof that third-party code is
-benign.</p>
-<h2 id="doc-vision-founder-and-maintainer">Founder and maintainer</h2>
-<p>Feluqa is founder-led by Yassine El Moumen, Founder and Managing Director in
-Casablanca, Morocco. His work brings together operations, project delivery,
-training, consulting, and software engineering. Operational experience
-includes call-center project management, quality monitoring, training,
-recruitment, crisis management, and debt recovery with Club Med and Thomas
-Cook. He has implemented online training programs and worked on digital
-transformation, SEO, and web development.</p>
-<p>Other work includes structuring training programs and public tender responses
-for Sidi Bou Othmane projects, preparing fundraising pitch decks in
-hospitality and green hydrogen, and business intelligence projects for
-real-time fraud detection in external BPO training centers and mission
-dispatch optimization for a fleet of more than 150 trainers. His engineering
-background includes software engineering training, design of the Webkernel
-sovereign application platform, and server administration.</p>
-<p>He studied law at Universite Ibn Zohr without completing a bachelor's degree
-and received First Prize in Oratory at HEM Casablanca in 2018. He works in
-French, English, Arabic, and Darija, and reads and writes Spanish and Italian.
-Outside work, he writes short stories and essays, reads poetry and books,
-cycles alone, and enjoys meaningful conversations, discovering how things
-work, and solving problems. Numerimondes is linked to his professional work.</p>
-<p>His technical skills span Rust, PHP, Go, Bash, SQL, HTML, XML, CSS, Markdown,
-LaTeX, SVG, Git, VitePress, rsync, automation CLI tools, and CI/CD. Database
-experience includes SQLite, PostgreSQL, ClickHouse, MySQL, MariaDB, and
-MongoDB. His working environments include Debian and Arch Linux, Node.js,
-self-hosted systems, and air-gapped architectures.</p>
-<h2 id="doc-vision-license-and-availability">License and availability</h2>
-<p>The current Go repository is licensed under the Eclipse Public License 2.0.
-Review the repository license and any notices shipped with bundled assets.
-Feluqa's product intent is free and open source, with self-hosting as a core
-goal. This does not imply that a hosted service, support plan, or commercial
-offering is currently available; those would be separate product decisions.</p></article></div></div><div class="view" id="doc-monorepo"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-monorepo-feluqa-monorepo">Feluqa monorepo</h1>
-<p>All active source lives in <a href="https://github.com/feluqa/x-monorepo">feluqa/x-monorepo</a>.
-Go modules, the npm frontend, applications, and release artifacts retain
-independent versions. Work in each module directory with <code>GOWORK=off</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Release</th>
-<th>Source directory</th>
-<th>Tag or artifact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Go framework (<code>feluqa.com</code>)</td>
-<td><code>src/framework/</code></td>
-<td><code>src/framework/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>Developer CLI (<code>feluqa.com/cli</code>)</td>
-<td><code>products/cli/main/</code></td>
-<td><code>products/cli/main/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>Contributor CLI (<code>feluqa.com/framework-cli</code>)</td>
-<td><code>products/cli/dev/</code></td>
-<td><code>products/cli/dev/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>ERP (<code>feluqa.com/erp</code>)</td>
-<td><code>products/erp/</code></td>
-<td><code>products/erp/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>Website (<code>feluqa.com/website</code>)</td>
-<td><code>sites/www.feluqa.com/</code></td>
-<td><code>sites/www.feluqa.com/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>Extension demo (<code>feluqa.com/extension-demo</code>)</td>
-<td><code>examples/extension-demo/</code></td>
-<td><code>examples/extension-demo/vX.Y.Z</code></td>
-</tr>
-<tr>
-<td>Application starter</td>
-<td><code>src/starter/</code></td>
-<td><code>starter/vX.Y.Z</code>, with <code>feluqa-starter.zip</code></td>
-</tr>
-<tr>
-<td>React frontend</td>
-<td><code>src/framework/frontend/</code></td>
-<td><code>@feluqa/frontend</code> on npm</td>
-</tr>
-<tr>
-<td>Documentation</td>
-<td><code>docs/</code></td>
-<td>Versioned content deployed with the website</td>
-</tr>
-</tbody>
-</table>
-<p>Product CLI sources are grouped under <code>products/cli/</code>. Each CLI has its own
-Go module, and the contributor CLI stays outside application dependency
-graphs. First-party sites live under <code>sites/</code> and use their public hostnames.
-Repository-level GitHub configuration lives at <code>.github/</code>.</p>
-<p>A release unit declares its primary Git destination in <code>feluqa.repo</code> and any
-secondary Git destinations in <code>feluqa.mirrors</code>.
-The source path comes from the location of its manifest. Run
-<code>feluqa-framework repo:list</code> to inspect the declarations. Contributions go
-to the monorepo. Split destinations are intended for read-only releases.</p>
-<p>The website serves four-field <code>go-import</code> metadata for the Go modules. The
-fourth field maps the public module path to the correct directory. Go 1.25 and
-later understand that metadata. Feluqa requires a newer Go version already.</p>
-<p>A starter release packages only the tracked files under <code>src/starter/</code> at the
-verified revision. The CLI looks up the newest published stable starter release
-and downloads its ZIP asset. It selects the web template or the
-<code>templates/cli/</code> contents before extraction. Framework and product releases
-can coexist in the same GitHub release list.</p>
-<p>Run publication checks against a clean checkout with the configured origin.
-Publishing is a separate operation from preparing or verifying the worktree.</p></article></div></div><div class="view" id="doc-package-manifests"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-package-manifests-feluqa-package-manifests">Feluqa package manifests</h1>
-<p>Feluqa repositories use <code>package.json</code> as the shared discovery manifest for the
-Feluqa ecosystem. It gives the website, documentation index, command-line
-tools, and architecture tooling one machine-readable place to discover a
-repository or catalogued package.</p>
-<p>This use of <code>package.json</code> does not make every repository an npm package.
-Repositories that are not published to npm set <code>private</code> to <code>true</code>; the
-manifest still provides their identity and metadata.</p>
-<h2 id="doc-package-manifests-example">Example</h2>
-<pre><code class="language-json">{
-  &quot;name&quot;: &quot;@feluqa/forms&quot;,
-  &quot;description&quot;: &quot;Field options, validation, form schemas and data decoding.&quot;,
-  &quot;license&quot;: &quot;EPL-2.0&quot;,
-  &quot;private&quot;: true,
-  &quot;homepage&quot;: &quot;https://feluqa.com/forms/docs&quot;,
-  &quot;feluqa&quot;: {
-    &quot;$schema&quot;: &quot;https://feluqa.com/schema/package.json&quot;,
-    &quot;id&quot;: &quot;forms&quot;,
-    &quot;type&quot;: {
-      &quot;kind&quot;: &quot;package&quot;,
-      &quot;target&quot;: &quot;server&quot;,
-      &quot;category&quot;: &quot;core&quot;,
-      &quot;layer&quot;: 2
-    },
-    &quot;name&quot;: &quot;Forms&quot;,
-    &quot;description&quot;: &quot;Field options, validation, form schemas and data decoding.&quot;,
-    &quot;icon&quot;: &quot;lucide:text-cursor-input&quot;,
-    &quot;status&quot;: &quot;beta&quot;,
-    &quot;since&quot;: &quot;0.3.0&quot;,
-    &quot;dependsOn&quot;: []
-  }
-}
-</code></pre>
-<p>The schema validates the content of the <code>feluqa</code> object and is defined by
-<a href="https://github.com/feluqa/x-monorepo/blob/main/docs/schema/feluqa-package.schema.json"><code>../schema/feluqa-package.schema.json</code></a>.</p>
-<h2 id="doc-package-manifests-sources-of-truth">Sources of truth</h2>
-<p>Keep each kind of information in its owning format:</p>
-<table>
-<thead>
-<tr>
-<th>Information</th>
-<th>Source of truth</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Go module path, Go version, Go module dependencies</td>
-<td><code>go.mod</code> and <code>go.sum</code></td>
-</tr>
-<tr>
-<td>npm package version, npm dependencies, scripts, exports and publish settings</td>
-<td>npm fields in <code>package.json</code></td>
-</tr>
-<tr>
-<td>Feluqa catalog identity, kind, display name, status and package relationships</td>
-<td><code>package.json</code> under <code>feluqa</code></td>
-</tr>
-<tr>
-<td>Git destinations of a split release</td>
-<td><code>feluqa.repo</code> and optional <code>feluqa.mirrors</code></td>
-</tr>
-<tr>
-<td>Product direction and repository policy</td>
-<td>Feluqa documentation</td>
-</tr>
-</tbody>
-</table>
-<p>Do not copy Go dependencies into <code>feluqa.dependsOn</code>. That field names Feluqa
-catalog entries and expresses product or architecture relationships. Go's
-compiler and <code>go.mod</code> remain authoritative for actual Go imports. Similarly,
-<code>feluqa.dependsOn</code> is not an npm dependency list.</p>
-<p>The root standard fields keep their normal ecosystem meaning. In particular,
-<code>name</code>, <code>description</code>, <code>license</code>, <code>repository</code>, <code>homepage</code>, and <code>private</code> stay
-at the top level. Do not duplicate <code>version</code> or <code>license</code> inside <code>feluqa</code>.
-<code>since</code> means the Feluqa release that introduced the catalog item; it is not
-the current repository or npm release version.</p>
-<h2 id="doc-package-manifests-catalog-fields">Catalog fields</h2>
-<p>Every discoverable Feluqa unit has a stable <code>feluqa.id</code>, <code>feluqa.type</code>,
-<code>feluqa.name</code>, and <code>feluqa.status</code>. The <code>feluqa.type</code> object groups <code>kind</code>,
-<code>target</code>, <code>category</code>, optional <code>layer</code>, and optional <code>tags</code>. <code>kind</code> describes the
-structural nature of the unit, <code>target</code> describes where it runs, and
-<code>category</code> describes its ecosystem or business role. Optional <code>tags</code> add
-specific facets without creating a new enum value for every combination.</p>
-<p>Use the small structural kind vocabulary:</p>
-<table>
-<thead>
-<tr>
-<th>Kind</th>
-<th>Use</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>framework</code></td>
-<td>The framework root itself</td>
-</tr>
-<tr>
-<td><code>package</code></td>
-<td>A reusable package, including framework packages and extensions</td>
-</tr>
-<tr>
-<td><code>app</code></td>
-<td>A hosted or end-user application</td>
-</tr>
-<tr>
-<td><code>cli</code></td>
-<td>A command-line tool, for app developers or contributors</td>
-</tr>
-<tr>
-<td><code>starter</code></td>
-<td>A scaffold used to create another project</td>
-</tr>
-</tbody>
-</table>
-<p>Targets are <code>web</code>, <code>desktop</code>, <code>mobile</code>, <code>server</code>, and <code>cross-platform</code>. They
-describe runtime destinations, not business areas. The field is optional for
-things without a single runtime target, such as documentation and starters.</p>
-<p>Categories are <code>core</code>, <code>product</code>, <code>erp</code>, and <code>documentation</code>. The Feluqa
-website is an <code>app</code> with target <code>web</code> and category <code>core</code>. ERP is an <code>app</code>
-with category <code>erp</code>; CRM and ERP extensions are <code>package</code> entries in category
-<code>erp</code>. An ERP extension adds the <code>extension</code> tag. The shared frontend is a
-<code>package</code>, target <code>web</code>, category <code>core</code>. Framework root is kind <code>framework</code>;
-each separately catalogued unit inside it is kind <code>package</code>.</p>
-<p>The standard npm root <code>type</code> field is separate from <code>feluqa.type</code>; when
-present it must be <code>commonjs</code> or <code>module</code>. The current frontend and application
-starter use <code>module</code>. Go-only repositories omit the npm root <code>type</code> field.</p>
-<p>Use <code>stable</code>, <code>beta</code>, <code>experimental</code>, or <code>planned</code> for <code>status</code>.
-<code>feluqa.type.layer</code> is the declared position in a layered architecture, on a
-scale from 0 to 6. Framework catalog owners declare a layer, and their Go
-subpackages inherit it. Catalog entries outside a layered architecture omit
-it. An explicit 0 is a foundation layer. Omitting the field leaves the
-entry unclassified by layer. Kind, target, and category describe separate
-properties and cannot determine import direction. The catalog publishes
-the declared value under <code>type.layer</code>. <code>dependsOn</code> contains stable
-Feluqa IDs, not directory paths. <code>provides</code> describes capabilities an
-extension contributes to the ecosystem.</p>
-<p>The SDK exposes <code>sdk.PackageKind</code>, <code>sdk.Target</code>, <code>sdk.Category</code>, and <code>sdk.PackageLayer</code> in
-<code>feluqa.com/sdk</code>, grouped by <code>sdk.PackageType</code>. The enum types
-provide <code>Parse...</code>, <code>Valid</code>, and <code>All...</code> functions. <code>PackageLayer.Valid</code>
-checks the numeric range. The contributor CLI
-validates these values and carries the grouped type into its generated
-catalog. The JSON Schema mirrors the same vocabularies for non-Go consumers.</p>
-<h2 id="doc-package-manifests-discovery-and-ownership">Discovery and ownership</h2>
-<p>One manifest describes one catalog entry. A Go subpackage without its own
-catalog identity inherits the nearest owning manifest. Add a nested manifest
-only when that directory is independently named, documented, or governed by
-architecture rules. This keeps a large Go module from duplicating its root
-metadata in every directory.</p>
-<p>Declare the primary split destination in <code>feluqa.repo</code> as an object with
-<code>type: "git"</code> and a full <code>url</code>. List optional secondary destinations in
-<code>feluqa.mirrors</code>, each with the same shape. The objects accept HTTPS or SSH
-URLs and can point to GitHub, GitLab, Gitea, or another Git host. Supply
-authentication separately using your Git configuration or SSH agent.</p>
-<p>Example Feluqa fields with illustrative mirrors:</p>
-<pre><code class="language-json">{
-  &quot;repo&quot;: {
-    &quot;type&quot;: &quot;git&quot;,
-    &quot;url&quot;: &quot;https://github.com/feluqa/www.feluqa.com&quot;
-  },
-  &quot;mirrors&quot;: [
-    {&quot;type&quot;: &quot;git&quot;, &quot;url&quot;: &quot;https://gitlab.com/feluqa/www.feluqa.com&quot;},
-    {&quot;type&quot;: &quot;git&quot;, &quot;url&quot;: &quot;ssh://git@git.example.org/feluqa/www.feluqa.com.git&quot;}
-  ]
-}
-</code></pre>
-<p>Contributor tools derive the source directory from the manifest's location.
-Nested packages shipped with the parent leave the field absent. The starter
-ZIP is released through the monorepo and leaves the field absent as well.</p>
-<p>Use <code>feluqa-framework repo:list</code> to see each discovered source path,
-destination role, and Git URL. npm's optional root <code>repository</code> is used for the
-published frontend package to link to its source. Feluqa tools use
-<code>feluqa.repo</code> and <code>feluqa.mirrors</code> for split destinations.</p>
-<p>The website and tooling should discover entries by reading these manifests,
-not by maintaining parallel package lists. They can then build package pages,
-documentation links, dependency maps, release views, and CLI discovery from
-the same data. A generated index is a cache or build artifact, never a second
-hand-maintained source of truth.</p>
-<h2 id="doc-package-manifests-private-and-publishable-repositories">Private and publishable repositories</h2>
-<p><code>private: true</code> prevents npm publication. It does not mean the repository is
-secret, internal-only, or excluded from the Feluqa catalog. A future Go module
-or GitHub repository can have this manifest without becoming an npm package.
-Only the frontend package currently uses npm publication fields such as
-<code>version</code>, <code>exports</code>, and <code>publishConfig</code>.</p>
-<h2 id="doc-package-manifests-adding-a-repository-or-package">Adding a repository or package</h2>
-<ol>
-<li>Add the standard npm fields and Feluqa metadata to its <code>package.json</code>.</li>
-<li>Choose a stable ID and a kind from the ecosystem vocabulary.</li>
-<li>Declare only genuine Feluqa-level relationships in <code>dependsOn</code>.</li>
-<li>Declare <code>feluqa.repo</code> if the unit has a split destination.</li>
-<li>Validate the <code>feluqa</code> object against the published schema and run the
-   applicable architecture and release checks.</li>
-</ol>
-<p>The framework currently checks its catalog manifests as part of its
-architecture test. The standalone schema is intended to let the site,
-contributor CLI, and future repositories validate the same contract without
-depending on framework internals.</p></article></div></div><div class="view" id="doc-framework-roadmap"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-vision">Vision and architecture</a><a href="#doc-monorepo">Monorepo</a><a href="#doc-package-manifests">Package manifests</a><a href="#doc-framework-roadmap">Roadmap</a></aside><article><h1 id="doc-framework-roadmap-feluqa-framework-remaining-work">Feluqa Framework: Remaining Work</h1>
-<p>This is the active follow-up plan for the framework as of 2026-12-11. It is based on
-<a href="#doc-vision">product vision</a>, which is the product direction and the authority for product
-boundaries. It lists work still to do; completed restructuring steps are intentionally omitted.</p>
-<h2 id="doc-framework-roadmap-working-rules-for-the-remaining-work">Working rules for the remaining work</h2>
-<ul>
-<li>Give each Go package one cohesive owner and reason to change. Follow dependency direction and
-  avoid packages created only to reduce file counts or directories.</li>
-<li>Break cycles by moving behavior to its lower-level owner or defining a narrow contract there.
-  Never copy implementations, add compatibility aliases, or add façade shims to simulate ownership.</li>
-<li>Let package roots own their optional commands, routes, migrations, models, and frontend sources.
-  Add subdirectories only when they make a real boundary clearer. Catalogued package roots own
-  their npm <code>package.json</code> and nested <code>feluqa</code> metadata; nested Go packages inherit that metadata.</li>
-<li>Keep <code>go.mod</code> and <code>go.sum</code> as the only source of Go module identity and versions. Extension
-  selection belongs in Feluqa metadata; generated, explicit Go imports provide compile-time
-  registration. Do not use package <code>init()</code> side effects or imply that <code>go get</code> activates code.</li>
-<li>Keep shared frontend runtime/build code in <code>@feluqa/frontend</code> and feature UI beside its owning
-  Go package or product module. Build inputs and the Inertia contract must be explicit and
-  versioned; do not depend on scanning an unrelated framework checkout at release time.</li>
-<li>Keep tests beside the behavior they verify; put full host/HTTP acceptance tests under
-  <code>internal/e2e</code>. Enforce ownership and import direction with architecture checks, not arbitrary
-  source-file limits.</li>
-</ul>
-<h2 id="doc-framework-roadmap-1-correct-application-feature-registration">1. Correct application feature registration</h2>
-<p>The root <code>feluqa.Run</code> currently imports and registers <code>auth</code>, <code>media</code>, and <code>permissions</code> itself.
-That conflicts with the product vision: the root runner should not pull every concrete feature into every
-application, and authentication, media, permissions, site, and panel have independent lifecycles.</p>
-<ul>
-<li>Keep <code>feluqa.Run</code> focused on framework-wide setup and delegation to Laravel for Go.</li>
-<li>Make applications opt into feature providers through the named <code>feluqa.Options</code> package list.</li>
-<li>Ensure each provider owns its migrations, services, routes, commands, and other lifecycle
-  contributions. Do not make a <code>Panel</code> switch silently enable auth, media, or permissions.</li>
-<li>Update the web and console starters, examples, and application documentation to show explicit,
-  readable provider selection in the application entry point.</li>
-<li>Add host-level acceptance coverage for site-only, panel-only, and combined configurations, plus
-  the absence of feature-owned routes and migrations when the provider is omitted.</li>
-</ul>
-<p><strong>Acceptance:</strong> <code>feluqa.Run</code> has no imports of optional feature packages; each supported starter
-configuration builds and starts with only the providers it selected; package and architecture gates
-pass.</p>
-<h2 id="doc-framework-roadmap-2-enforce-the-production-and-tooling-boundary">2. Enforce the production and tooling boundary</h2>
-<p>The framework CLI is a contributor tool. It must remain outside application builds and the framework
-runtime dependency graph, as required by the DX isolation rule in the project direction.</p>
-<ul>
-<li>Implement and maintain BuildGuard in the standalone <code>feluqa.com/framework-cli</code> module.</li>
-<li>Check the dependency graph of each designated production host target for <code>dx</code>, <code>devtools</code>,
-  <code>tooling</code>, and <code>setup</code> packages, including tagged DX-only packages.</li>
-<li>Reject reachable runtime code that invokes local package managers or installs development
-  toolchains.</li>
-<li>Check that DX-only dependencies do not enter the framework's <code>go.mod</code> and that files in tagged
-  DX directories carry the required build constraint.</li>
-<li>Run BuildGuard as a named step in contributor verification and release preflight recipes.</li>
-<li>Keep the checker and its dependencies out of framework production packages and binaries.</li>
-</ul>
-<p><strong>Acceptance:</strong> a clean host graph passes; fixtures for each prohibited boundary fail; building the
-framework does not compile or import framework-cli code.</p>
-<h2 id="doc-framework-roadmap-3-complete-the-v0-4-0-release-line">3. Complete the v0.4.0 release line</h2>
-<p>The framework and npm metadata are prepared for v0.4.0, but the release must be verified and
-published as a coordinated, reviewable release.</p>
-<ul>
-<li>Run the current Go build, vet, full tests, architecture checks, generator freshness checks,
-  frontend checks, renderer coverage, bundle checks, manifest generation, and strict security
-  preflight against the current worktree.</li>
-<li>Confirm the <code>@feluqa/frontend</code> v0.4.0 artifact is built from declared sources and agrees with the
-  Inertia contract; do not rely on framework checkout discovery during a detached package build.</li>
-<li>Publish the framework module and frontend package only after their release checks pass. Record
-  the resulting versions and source tags in the release timeline.</li>
-<li>Update the web starter, console starter, application CLI, framework CLI, and extension demo to
-  consume the published framework/frontend versions, then verify them without local <code>replace</code>
-  directives.</li>
-<li>Keep unverified registry or maintainer metadata explicitly reported; do not represent unknown
-  supply-chain data as a clean result.</li>
-</ul>
-<p><strong>Acceptance:</strong> a fresh checkout can resolve and build each released module from its public version;
-release manifests, tags, npm package metadata, and the timeline agree.</p>
-<h2 id="doc-framework-roadmap-4-add-the-optional-standard-library-tracing-package">4. Add the optional standard-library tracing package</h2>
-<p>the product vision calls for a small <code>feluqa.com/trace</code> package around <code>runtime/trace</code>.</p>
-<ul>
-<li>Expose explicit wrappers for tasks, regions, structured logs, and starting/stopping a trace to a
-  caller-provided writer.</li>
-<li>Provide a <code>runtime/trace.FlightRecorder</code> wrapper where the supported Go version permits it.</li>
-<li>Keep tracing opt-in: no recording, file creation, or environment probing from <code>init()</code> or normal
-  framework startup.</li>
-<li>Use only the Go standard library and document concurrency and lifecycle requirements.</li>
-<li>Add tests for wrapper behavior and error paths without making framework startup depend on tracing.</li>
-</ul>
-<p><strong>Acceptance:</strong> consumers can add tracing explicitly and inspect captured data with <code>go tool trace</code>;
-normal applications incur no automatic trace recording or third-party dependency.</p>
-<h2 id="doc-framework-roadmap-5-establish-one-versioned-documentation-source">5. Establish one versioned documentation source</h2>
-<p>Product documentation lives in the monorepo under <code>docs/</code>. The framework source and
-starter must link to that documentation rather than create competing copies.</p>
-<ul>
-<li>Keep <code>docs/</code> as the canonical source for versioned framework and package guides.</li>
-<li>Publish framework guides at <code>feluqa.com/&lt;package&gt;/docs</code>, including the matching API/release
-  version and the <code>@feluqa/frontend</code> contract where relevant.</li>
-<li>Replace stale <code>v0.3</code> examples and release assumptions with the v0.4 API where v0.4 is the target;
-  retain old version guides only when they describe an actually supported release.</li>
-<li>Update framework and starter links to the canonical site routes, and verify those routes resolve
-  to the corresponding versioned docs.</li>
-<li>Keep the product vision as the product-wide source for repository names, product boundaries, and
-  roadmap claims. Describe ERP, database creator, and Studio capabilities as future work until their
-  own repositories ship them.</li>
-</ul>
-<p><strong>Acceptance:</strong> there is one authoritative versioned guide per supported release; framework, CLI,
-frontend, and starter docs link to the correct package and version pages; roadmap text does not claim
-unshipped product capabilities.</p>
-<h2 id="doc-framework-roadmap-6-keep-framework-contracts-ready-for-separate-products">6. Keep framework contracts ready for separate products</h2>
-<p>The framework is the shared foundation. ERP (including CRM), the database/schema creator, and Studio
-have separate product responsibilities in the product vision; their business logic does not belong in the
-framework merely because it could reuse a framework package.</p>
-<ul>
-<li>Document and stabilize only the framework contracts those products actually need: package
-  lifecycle registration, typed schemas, data access, authorization, audit context, and frontend
-  component/page contracts.</li>
-<li>Validate each proposed contract with a concrete consumer in its owning product repository before
-  adding generic abstractions to the framework.</li>
-<li>Keep ERP tenancy, business entities, accounting workflows, database compilation, and Studio's
-  visual editor in their respective product plans until a demonstrated shared framework requirement
-  exists.</li>
-<li>Preserve the supported dependency direction: products depend on framework contracts; framework
-  packages do not import product modules.</li>
-</ul>
-<p><strong>Acceptance:</strong> every new shared API has a real product consumer and tests at the package boundary;
-no product-specific implementation leaks into the framework dependency graph.</p>
-<h2 id="doc-framework-roadmap-7-final-review-for-this-plan">7. Final review for this plan</h2>
-<ul>
-<li>Run the verification required by the release and BuildGuard sections after all code changes.</li>
-<li>Re-scan package ownership, import direction, exported APIs, generated files, and production/tooling
-  separation.</li>
-<li>Update <code>RESTRUCTURE_LOG.md</code> with completed work and concrete remaining blockers. Keep this file
-  focused on actionable work and the working rules above.</li>
-</ul></article></div></div></main>
-<footer class="wrap"><p>© 2026 Feluqa · <a href="https://numerimondes.com">Numerimondes</a></p><a href="https://github.com/feluqa/framework">GitHub repository</a></footer><script>function theme(){const d=document.documentElement.dataset;d.theme=d.theme==='dark'?'light':'dark';try{localStorage.theme=d.theme}catch(e){}const b=document.querySelector('[data-theme-toggle]');if(b){const next=d.theme==='dark'?'light':'dark';b.textContent=next==='dark'?'Dark theme':'Light theme';b.setAttribute('aria-label','Switch to '+next+' theme')}}function tab(b,k){[...b.parentNode.children].forEach(x=>x.setAttribute('aria-selected',x==b));document.querySelectorAll('.tp').forEach((p,i)=>p.hidden=i!=k)}
-function route(){let h=location.hash.slice(1)||'home';if(h=='docs')h='doc-getting-started';const el=document.getElementById(h),v=el&&el.closest('.view')||document.getElementById('home');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x==v));document.querySelectorAll('.side a,nav a').forEach(a=>{const y=a.hash.slice(1);y==v.id||y=='docs'&&v.id.startsWith('doc-')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});el&&el!=v?el.scrollIntoView():scrollTo(0,0)}
-addEventListener('hashchange',route);route();{const d=document.documentElement.dataset.theme||'light',b=document.querySelector('[data-theme-toggle]');if(b){const next=d==='dark'?'light':'dark';b.textContent=next==='dark'?'Dark theme':'Light theme';b.setAttribute('aria-label','Switch to '+next+' theme')}}</script></body></html>
+			const NAV_ITEMS = [
+				["Documentation", "doc-getting-started"],
+				["Packages", "packages"],
+				["About", "about"],
+				["Contribute", "contribute"],
+				["Design system", "design-system"],
+			];
+			function renderHeader() {
+				const links = NAV_ITEMS.map(([label, route]) => `<a href="#${route}" data-route="${route}">${label}</a>`).join("");
+				return `<header><nav class="wrap"><a class="logo" href="#home" aria-label="Feluqa home"><img class="l" src=".github/assets/brand/logos/wordmark-color.png" alt="Feluqa"><img class="d" src=".github/assets/brand/logos/wordmark-white.png" alt="Feluqa"></a>${links}<button data-theme-toggle type="button" onclick="theme()" aria-label="Switch theme">Theme</button></nav></header>`;
+			}
+			function renderFooter() {
+				return `<footer id="site-footer"><div class="wrap site-footer-inner"><p>© 2026 Feluqa · <a href="https://numerimondes.com">Numerimondes</a></p><a href="https://github.com/feluqa/framework">GitHub repository</a></div></footer>`;
+			}
+			function currentRoute() {
+				const route = location.hash.slice(1) || "home";
+				return route === "docs" ? "doc-getting-started" : route;
+			}
+			let routeRequest = 0;
+			async function route() {
+				const routeName = currentRoute();
+				const file = pagePath(routeName);
+				const app = document.getElementById("app");
+				if (!routeName.startsWith("doc-") && routeName !== "home" && app.querySelector(`#${CSS.escape(routeName)}`)) {
+					app.querySelector(`#${CSS.escape(routeName)}`).scrollIntoView();
+					return;
+				}
+				const request = ++routeRequest;
+				app.setAttribute("aria-busy", "true");
+				try {
+					const response = await fetch(file, { headers: { Accept: "text/html" } });
+					if (!response.ok) {
+						const anchor = document.getElementById(routeName);
+						if (anchor) { anchor.scrollIntoView(); return; }
+						throw new Error(`Page request failed (${response.status}).`);
+					}
+					const html = await response.text();
+					if (request !== routeRequest) return;
+					app.innerHTML = html;
+					const view = app.querySelector(".view");
+					if (view) view.classList.add("on");
+					const heading = view?.querySelector("h1");
+					document.title = `${heading?.textContent.trim() || "Feluqa"} | Feluqa`;
+					document.querySelectorAll("nav [data-route]").forEach((link) => {
+						if (
+							link.dataset.route === routeName ||
+							(routeName.startsWith("doc-") && link.dataset.route === "doc-getting-started")
+						)
+							link.setAttribute("aria-current", "page");
+						else link.removeAttribute("aria-current");
+					});
+					mountPage(app);
+					const target = location.hash.slice(1);
+					if (target !== routeName && target !== "docs") document.getElementById(target)?.scrollIntoView();
+					else window.scrollTo(0, 0);
+				} catch (error) {
+					if (request === routeRequest)
+						app.innerHTML = `<section class="wrap sec"><h1>Page unavailable</h1><p>${error.message}</p></section>`;
+				} finally {
+					if (request === routeRequest) app.removeAttribute("aria-busy");
+				}
+			}
+			function mountPage(root) {
+				const input = root.querySelector("[data-package-search] input");
+				if (input) {
+					const cards = [...root.querySelectorAll("[data-package-card]")];
+					const status = root.querySelector(".package-filter-status");
+					const count = root.querySelector("[data-package-count]");
+					const empty = root.querySelector("[data-package-empty]");
+					let layer = "all";
+					const apply = () => {
+						const query = input.value.trim().toLocaleLowerCase();
+						let visible = 0;
+						for (const card of cards) {
+							const shown =
+								(layer === "all" || card.dataset.packageLayer === layer) &&
+								(!query || card.dataset.searchText.includes(query));
+							card.closest("li").hidden = !shown;
+							if (shown) visible++;
+						}
+						status.textContent = `Showing ${visible} package${visible === 1 ? "" : "s"}`;
+						count.textContent =
+							query || layer !== "all"
+								? `${visible} package${visible === 1 ? " found" : "s found"}`
+								: `${cards.length} packages`;
+						empty.hidden = visible !== 0;
+					};
+					input.addEventListener("input", apply);
+					root.querySelectorAll("[data-layer-filter]").forEach((button) =>
+						button.addEventListener("click", () => {
+							layer = button.dataset.layerFilter;
+							root.querySelectorAll("[data-layer-filter]").forEach((item) => {
+								item.classList.toggle("is-active", item === button);
+								item.setAttribute("aria-pressed", String(item === button));
+							});
+							apply();
+						}),
+					);
+				}
+				root.querySelectorAll(".design-system-view .example-form").forEach((form) => {
+					const status = form.querySelector('[role="status"]');
+					form.addEventListener("submit", (event) => {
+						event.preventDefault();
+						status.textContent = "Example complete. The preview stores no data.";
+					});
+					form.addEventListener("input", () => {
+						status.textContent = "";
+					});
+				});
+			}
+			function theme() {
+				const root = document.documentElement;
+				root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+				try {
+					localStorage.theme = root.dataset.theme;
+				} catch (_) {}
+				const button = document.querySelector("[data-theme-toggle]");
+				const next = root.dataset.theme === "dark" ? "light" : "dark";
+				button.textContent = next === "dark" ? "Dark theme" : "Light theme";
+				button.setAttribute("aria-label", `Switch to ${next} theme`);
+			}
+			function tab(button, selected) {
+				[...button.parentNode.children].forEach((item, index) => item.setAttribute("aria-selected", String(item === button)));
+				document.querySelectorAll(".tp").forEach((panel, index) => (panel.hidden = index !== selected));
+			}
+			document.getElementById("site-header").innerHTML = renderHeader();
+			document.getElementById("site-footer").outerHTML = renderFooter();
+			addEventListener("hashchange", route);
+			route();
+			const themeButton = document.querySelector("[data-theme-toggle]");
+			const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+			themeButton.textContent = nextTheme === "dark" ? "Dark theme" : "Light theme";
+			themeButton.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
+		</script>
+	</body>
+</html>

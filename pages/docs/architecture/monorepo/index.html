@@ -1,0 +1,79 @@
+<div class="view" id="doc-architecture/monorepo"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-architecture/vision">Vision and architecture</a><a href="#doc-architecture/monorepo">Monorepo</a><a href="#doc-architecture/package-manifests">Package manifests</a><a href="#doc-architecture/framework-roadmap">Roadmap</a></aside><article><h1 id="doc-monorepo-feluqa-monorepo">Feluqa monorepo</h1>
+<p>All active source lives in <a href="https://github.com/feluqa/x-monorepo">feluqa/x-monorepo</a>.
+Go modules, the npm frontend, applications, and release artifacts retain
+independent versions. Work in each module directory with <code>GOWORK=off</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Source directory</th>
+<th>Tag or artifact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go framework (<code>feluqa.com</code>)</td>
+<td><code>src/framework/</code></td>
+<td><code>src/framework/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>Developer CLI (<code>feluqa.com/cli</code>)</td>
+<td><code>products/cli/main/</code></td>
+<td><code>products/cli/main/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>Contributor CLI (<code>feluqa.com/framework-cli</code>)</td>
+<td><code>products/cli/dev/</code></td>
+<td><code>products/cli/dev/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>ERP (<code>feluqa.com/erp</code>)</td>
+<td><code>products/erp/</code></td>
+<td><code>products/erp/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>Website (<code>feluqa.com/website</code>)</td>
+<td><code>sites/www.feluqa.com/</code></td>
+<td><code>sites/www.feluqa.com/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>Extension demo (<code>feluqa.com/extension-demo</code>)</td>
+<td><code>examples/extension-demo/</code></td>
+<td><code>examples/extension-demo/vX.Y.Z</code></td>
+</tr>
+<tr>
+<td>Application starter</td>
+<td><code>src/starter/</code></td>
+<td><code>starter/vX.Y.Z</code>, with <code>feluqa-starter.zip</code></td>
+</tr>
+<tr>
+<td>React frontend</td>
+<td><code>src/framework/frontend/</code></td>
+<td><code>@feluqa/frontend</code> on npm</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td><code>docs/</code></td>
+<td>Versioned content deployed with the website</td>
+</tr>
+</tbody>
+</table>
+<p>Product CLI sources are grouped under <code>products/cli/</code>. Each CLI has its own
+Go module, and the contributor CLI stays outside application dependency
+graphs. First-party sites live under <code>sites/</code> and use their public hostnames.
+Repository-level GitHub configuration lives at <code>.github/</code>.</p>
+<p>A release unit declares its primary Git destination in <code>feluqa.repo</code> and any
+secondary Git destinations in <code>feluqa.mirrors</code>.
+The source path comes from the location of its manifest. Run
+<code>feluqa-framework repo:list</code> to inspect the declarations. Contributions go
+to the monorepo. Split destinations are intended for read-only releases.</p>
+<p>The website serves four-field <code>go-import</code> metadata for the Go modules. The
+fourth field maps the public module path to the correct directory. Go 1.25 and
+later understand that metadata. Feluqa requires a newer Go version already.</p>
+<p>A starter release packages only the tracked files under <code>src/starter/</code> at the
+verified revision. The CLI looks up the newest published stable starter release
+and downloads its ZIP asset. It selects the web template or the
+<code>templates/cli/</code> contents before extraction. Framework and product releases
+can coexist in the same GitHub release list.</p>
+<p>Run publication checks against a clean checkout with the configured origin.
+Publishing is a separate operation from preparing or verifying the worktree.</p></article></div></div>

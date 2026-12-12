@@ -1,0 +1,24 @@
+<div class="view" id="doc-commands"><div class="wrap doc"><aside class="side"><a href="#doc-getting-started">Getting started</a><a href="#doc-application">Application</a><a href="#doc-cli">CLI</a><a href="#doc-commands">Commands</a><a href="#doc-frontend">Frontend</a><a href="#doc-extensions">Extensions</a><a href="#doc-panel">Panel</a><a href="#doc-forms">Forms</a><a href="#doc-erp">ERP</a><a href="#doc-releases">Releases</a><a href="#doc-architecture/vision">Vision and architecture</a><a href="#doc-architecture/monorepo">Monorepo</a><a href="#doc-architecture/package-manifests">Package manifests</a><a href="#doc-architecture/framework-roadmap">Roadmap</a></aside><article><h1 id="doc-commands-application-commands">Application Commands</h1>
+<p>Commands implement <code>feluqa.Command</code> and use <code>feluqa.com/console</code> for output,
+prompts, progress, and exit status. Register them in <code>bootstrap.Options()</code>.</p>
+<pre><code class="language-go">package commands
+
+import (
+    &quot;context&quot;
+    &quot;feluqa.com/console&quot;
+)
+
+type Status struct{}
+
+func (Status) Name() string        { return &quot;app:status&quot; }
+func (Status) Description() string { return &quot;Show application status.&quot; }
+func (Status) Run(_ context.Context, out *console.Console) error {
+    out.Success(&quot;Application is ready.&quot;)
+    return nil
+}
+</code></pre>
+<p>Register the command with the host:</p>
+<pre><code class="language-go">Commands: []feluqa.Command{commands.Status{}},
+</code></pre>
+<p>Run it from the application root with <code>go run . app:status</code>. Laravel Go
+provides command parsing and the runtime lifecycle behind the Feluqa API.</p></article></div></div>

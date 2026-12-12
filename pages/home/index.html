@@ -1,0 +1,41 @@
+<div class="view" id="home"><div class="wrap frame"><section class="sec center"><h1>A platform for business software, evolving across products and languages.</h1><p>A high-performance platform for building business applications. Feluqa spans its simple site and CRM, with ERP as a possible future product. Go remains the primary implementation, React powers the shared frontend, and Rust is under consideration for selected CRM components where it brings a clear benefit.</p><span class="cmd">go get feluqa.com@latest<button onclick="navigator.clipboard.writeText('go get feluqa.com@latest');this.textContent='Copied'">Copy</button></span><br><a class="btn main" href="#docs">Browse documentation</a> <a class="btn" href="https://github.com/feluqa/framework">View source</a><img class="scene day" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="A sailboat on a mountain lake"><img class="scene night" src=".github/assets/editorial/scenes/feluqa-world.png" width="1600" height="900" alt="A sailboat on a mountain lake"></section>    <section class="wrap content" aria-labelledby="ecosystem-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">A growing ecosystem</span>
+          <h2 id="ecosystem-title">A good place to start. Plenty of room to build.</h2>
+        </div>
+        <p>Build your own business applications today. Explore the product family as it grows.</p>
+      </div>
+      <div class="products">
+        <article class="product">
+          <span class="number">01 · FRAMEWORK</span>
+          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M8 8h8M8 12h3M8 16h6"/></svg></span>
+          <h3>Build with Feluqa</h3>
+          <p>A Go framework for back offices, internal tools, and business applications.</p>
+          <a href="https://feluqa.com/framework">Meet the framework <span aria-hidden="true">-></span></a>
+        </article>
+        <article class="product">
+          <span class="number">02 · BUSINESS PLATFORM</span>
+          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M4 20V9l8-5 8 5v11H4Z"/><path d="M9 20v-6h6v6M8 10h.01M16 10h.01"/></svg></span>
+          <h3>Feluqa ERP</h3>
+          <p>A self-hostable business platform, with customer relationships built into the ERP.</p>
+          <a href="https://feluqa.com/erp">Explore ERP <span aria-hidden="true">-></span></a>
+        </article>
+        <article class="product">
+          <span class="number">03 · DEVELOPER TOOLS</span>
+          <span class="product-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></span>
+          <h3>Start with the CLI</h3>
+          <p>Create a web or console application, then make it your own.</p>
+          <a href="https://feluqa.com/cli">Discover the CLI <span aria-hidden="true">-></span></a>
+        </article>
+      </div>
+    </section>
+
+<section class="sec split"><div><h2>Start from one command</h2><p>The starter keeps your application in a module you own. It requires Go 1.27.5; Node.js is only needed for frontend work.</p><a href="#doc-getting-started">Read Getting Started</a></div><div><div class="tabs"><button aria-selected="true" onclick="tab(this,0)">Web app</button> <button aria-selected="false" onclick="tab(this,1)">Boot</button> <button aria-selected="false" onclick="tab(this,2)">From source</button> </div><pre class="tp"><code>feluqa new company-portal --web
+cd company-portal
+go mod tidy
+go run . key:generate
+go run . migrate
+go run .</code></pre><pre class="tp" hidden><code>// main.go
+feluqa.Run(bootstrap.Options())</code></pre><pre class="tp" hidden><code>git clone https://github.com/feluqa/framework.git</code></pre></div></section>
+</div></div>
