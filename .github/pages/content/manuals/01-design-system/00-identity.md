@@ -1,6 +1,6 @@
 ---
 title: "Identity and logo"
-manual-title: "Feluqa design system"
+manual-title: "Design system"
 manual-description: "Identity, visual foundations, accessible components, and product integration."
 manual-icon: ../../../../assets/brand/logos/mark-ink.png
 manual-route: docs/design-system/{page}

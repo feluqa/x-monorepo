@@ -1,6 +1,6 @@
 ---
 title: "Getting started"
-manual-title: "Feluqa documentation"
+manual-title: "Framework"
 manual-description: "Application and framework documentation for Feluqa."
 manual-icon: ../../../../assets/brand/logos/mark-ink.png
 manual-route: docs/{page}
