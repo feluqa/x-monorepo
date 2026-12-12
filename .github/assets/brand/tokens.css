@@ -36,6 +36,30 @@
   --feluqa-success: #116044;
   --feluqa-warning: #754a02;
   --feluqa-danger: #a52624;
+  --feluqa-site-surface: #fbfdfb;
+  --feluqa-site-panel: #ffffff;
+  --feluqa-site-soft: #eff6f2;
+  --feluqa-site-text: #102f38;
+  --feluqa-site-muted: #526b6e;
+  --feluqa-site-border: #dce7e2;
+  --feluqa-site-accent: #f53003;
+  --feluqa-site-action: #174d46;
+  --feluqa-site-focus: #7a3c19;
+  --feluqa-site-code: #0c232b;
+  --feluqa-site-code-text: #dceee8;
+  --feluqa-site-product-1: #ffffff;
+  --feluqa-site-product-2: #f7f4e8;
+  --feluqa-site-product-3: #eef7f5;
+  --feluqa-site-product-text: #102f38;
+  --feluqa-site-product-muted: #526b6e;
+  --feluqa-site-product-icon-1: #d9eee4;
+  --feluqa-site-product-icon-2: #f2dfb0;
+  --feluqa-site-product-icon-3: #d5e8ed;
+  --feluqa-site-product-icon-text-1: #174d46;
+  --feluqa-site-product-icon-text-2: #765833;
+  --feluqa-site-product-icon-text-3: #356578;
+  --feluqa-site-callout: #e9f1e7;
+  --feluqa-site-callout-panel: #ffffff;
 }
 
 [data-theme="dark"] {
@@ -53,4 +77,28 @@
   --feluqa-success: #85dbb2;
   --feluqa-warning: #ffd083;
   --feluqa-danger: #ffaca5;
+  --feluqa-site-surface: #07151a;
+  --feluqa-site-panel: #0c2027;
+  --feluqa-site-soft: #0a1b21;
+  --feluqa-site-text: #e8f2ef;
+  --feluqa-site-muted: #b2c4c3;
+  --feluqa-site-border: #1d363d;
+  --feluqa-site-accent: #ff7656;
+  --feluqa-site-action: #2a7565;
+  --feluqa-site-focus: #ffd083;
+  --feluqa-site-code: #041014;
+  --feluqa-site-code-text: #dceee8;
+  --feluqa-site-product-1: #0c2027;
+  --feluqa-site-product-2: #17272a;
+  --feluqa-site-product-3: #10272f;
+  --feluqa-site-product-text: #e8f2ef;
+  --feluqa-site-product-muted: #b2c4c3;
+  --feluqa-site-product-icon-1: #173d35;
+  --feluqa-site-product-icon-2: #4a3925;
+  --feluqa-site-product-icon-3: #203d49;
+  --feluqa-site-product-icon-text-1: #b7ead7;
+  --feluqa-site-product-icon-text-2: #f2d5a0;
+  --feluqa-site-product-icon-text-3: #b5dbe8;
+  --feluqa-site-callout: #0d2823;
+  --feluqa-site-callout-panel: #102c27;
 }

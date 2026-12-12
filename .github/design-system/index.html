@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Feluqa visual identity, product design tokens, and interface patterns.">
   <title>Feluqa Design System</title>
-  <link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/brand/icons/favicon-32.png">
   <link rel="stylesheet" href="../assets/brand/tokens.css">
   <link rel="stylesheet" href="preview.css">
 </head>
@@ -14,7 +14,7 @@
   <header class="masthead">
     <div class="masthead-inner">
       <a class="home" href="./index.html">
-        <img src="../assets/brand/logos/mark-color.svg" width="32" height="32" alt="">
+        <img src="../assets/brand/logos/mark-ink.png" width="32" height="32" alt="">
         Feluqa Design System
       </a>
       <nav aria-label="Sections">
@@ -34,7 +34,7 @@
         <p>Identity, tokens, and interface patterns for Feluqa websites and products.</p>
         <a class="action" href="guides/integration.md">Use the assets</a>
       </div>
-      <img src="../assets/brand/logos/mark-white.svg" width="200" height="200" alt="">
+      <img src="../assets/brand/logos/mark-white.png" width="200" height="200" alt="">
     </section>
 
     <section id="identity" aria-labelledby="identity-title">
@@ -44,16 +44,16 @@
       </div>
       <div class="grid three">
         <figure class="sample">
-          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-color.svg" alt="Feluqa color wordmark"></div>
-          <figcaption><a href="../assets/brand/logos/wordmark-color.svg">Color wordmark</a><span>For light surfaces</span></figcaption>
+          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-color.png" alt="Feluqa color wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-color.png">Color wordmark</a><span>For light surfaces</span></figcaption>
         </figure>
         <figure class="sample">
-          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-ink.svg" alt="Feluqa ink wordmark"></div>
-          <figcaption><a href="../assets/brand/logos/wordmark-ink.svg">Ink wordmark</a><span>For single-color reproduction</span></figcaption>
+          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-ink.png" alt="Feluqa ink wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-ink.png">Ink wordmark</a><span>For single-color reproduction</span></figcaption>
         </figure>
         <figure class="sample">
-          <div class="plate plate-dark"><img src="../assets/brand/logos/wordmark-white.svg" alt="Feluqa white wordmark"></div>
-          <figcaption><a href="../assets/brand/logos/wordmark-white.svg">White wordmark</a><span>For dark surfaces</span></figcaption>
+          <div class="plate plate-dark"><img src="../assets/brand/logos/wordmark-white.png" alt="Feluqa white wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-white.png">White wordmark</a><span>For dark surfaces</span></figcaption>
         </figure>
       </div>
     </section>
@@ -123,7 +123,8 @@
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       theme.setAttribute('aria-pressed', String(dark));
     }
-    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    let savedTheme = ''; try { savedTheme = localStorage.getItem('theme') || ''; } catch {}
+    setTheme(savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches);
     theme.addEventListener('click', () => setTheme(theme.getAttribute('aria-pressed') !== 'true'));
     for (const form of document.querySelectorAll('.example-form')) {
       const status = form.querySelector('[role="status"]');
