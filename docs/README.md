@@ -1,28 +1,32 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa Documentation
 
-This repository is the versioned documentation source for [feluqa.com](https://feluqa.com/).
-Public package documentation follows the `feluqa.com/<package>/docs` route.
+**Learn to build and maintain applications with Feluqa.**
 
-## Project
+The guides cover application boot, routes, databases, panels, extensions, and
+frontend builds. Choose the documentation that matches your framework version.
 
-- [Feluqa vision](prologue/vision.en.md): product direction, repository boundaries, and
-  current implementation context.
+[Read the published docs](https://feluqa.com/docs) | [Browse v0.4.0](v0.4.0/README.md)
 
-## Contributors
+## Project and contributor guides
 
-- [Framework roadmap](contributing/framework-roadmap.en.md): remaining framework work,
-  implementation constraints, and acceptance criteria.
-- [Package manifests](contributing/package-manifests.en.md): the shared `package.json`
-  contract for repository and package discovery across Feluqa.
+- [Feluqa vision](prologue/vision.en.md) describes the product direction.
+- [Framework roadmap](contributing/framework-roadmap.en.md) lists engineering
+  work and acceptance criteria.
+- [Package manifests](contributing/package-manifests.en.md) explains the
+  metadata used by the catalog and release tools.
+- [Feluqa package schema](schema/feluqa-package.schema.json) defines the
+  `feluqa` object in `package.json`.
 
-## Machine-readable contracts
+## Contributing
 
-- [Feluqa package schema](schema/feluqa-package.schema.json): JSON Schema for ecosystem
-  package manifests.
+Place application instructions in the guide for the relevant version. Package
+articles live under `v<version>/packages/<package-id>.md` and are published at
+`feluqa.com/<package-id>/docs`.
 
-## Application guides
+## Need help?
 
-- [v0.4.0](v0.4.0/README.md): application guides for the matching Feluqa API line.
-
-Keep product direction in the vision document, active framework work in the contributor
-roadmap, and application instructions in the matching version guide.
+[Report a documentation issue](https://github.com/feluqa/docs/issues/new).

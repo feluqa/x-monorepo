@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src=".github/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa
 
 Feluqa is a Go framework and product ecosystem maintained in
@@ -14,7 +18,7 @@ Feluqa is a Go framework and product ecosystem maintained in
 | [docs](docs/) | Versioned documentation |
 | [examples](examples/) | Application and extension examples |
 | [other](other/) | Experiments outside the distribution tree |
-| [.github](.github/) | Repository-wide GitHub configuration and assets |
+| [.github](.github/) | Shared branding and GitHub organization files |
 
 Each Go module builds independently with `GOWORK=off`. The framework and
 frontend release separately. Contributor CLI packages stay outside production
@@ -22,3 +26,8 @@ application dependency graphs.
 
 See [the release map](docs/contributing/monorepo.en.md) for tag names, Go module
 paths, and the starter artifact.
+
+Split destinations are declared in `feluqa.repo` and optional
+`feluqa.mirrors`. Run `feluqa-framework repo:list` to see each destination and
+its source path. The split READMEs describe their own projects, with shared
+branding supplied by the `feluqa/.github` repository.

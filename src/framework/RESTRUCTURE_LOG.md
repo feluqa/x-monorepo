@@ -402,3 +402,7 @@ optional secondary destinations in `feluqa.mirrors`. The
 contributor CLI derives the source directory from each manifest. The schema
 served by the website describes the nested Feluqa object. The package
 published to npm retains its standard npm repository metadata.
+
+Split repository READMEs describe each project independently. They reference
+the shared wordmark from the Feluqa GitHub organization repository. Its split
+destination is declared in the organization files' manifest.

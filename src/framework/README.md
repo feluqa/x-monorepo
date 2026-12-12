@@ -1,24 +1,28 @@
-# Feluqa
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
 
-Feluqa is an open-source framework for building back offices, internal tools, and business
-applications. Go is the primary implementation. A shared Inertia and React frontend package is
-designed to support this and future Feluqa implementations while each backend keeps its own
-runtime and integration.
+# Feluqa Framework
 
-See the [Feluqa project vision](https://feluqa.com/prologue/vision) and [framework roadmap](https://feluqa.com/contributing/framework-roadmap) for product boundaries and remaining engineering work.
+**Feluqa is an open-source Go framework for building back offices, internal
+tools, and self-hosted business applications.**
 
-This repository contains the Go implementation, built on Laravel for Go. Feluqa's frontend is
-published separately as [`@feluqa/frontend`](https://www.npmjs.com/package/@feluqa/frontend). It
-provides the shared Inertia page and component contract; Rust and other backend implementations
-remain future or exploratory work until they are integrated.
+Build a record browser, a customer portal, or an operational dashboard with
+packages that share the same application lifecycle. Laravel for Go provides
+the runtime, and the React and Inertia frontend renders Feluqa's panel UI.
 
-Feluqa Go `v0.4.x` targets Laravel for Go `v0.3.x`. Their exact versions are tracked independently
-in Go modules; `feluqa.json` declares the supported Laravel for Go series.
+- **Panels and permissions** organize application pages and control access.
+- **Forms and tables** collect, validate, search, and present business records.
+- **Actions and notifications** run workflows and report their outcomes.
+- **Widgets and media** display metrics and manage uploaded files.
+- **MCP integration** exposes configured application capabilities to agents.
 
-Package documentation is published at `feluqa.com/<package>/docs`, such as
-[Feluqa Forms](https://feluqa.com/forms/docs).
+[Get started](https://feluqa.com/docs) | [Application CLI](https://github.com/feluqa/cli) | [Extension demo](https://github.com/feluqa/extension-demo)
 
-## Install the Go implementation
+Feluqa `v0.4.x` targets Laravel for Go `v0.3.x`. See
+[`feluqa.json`](feluqa.json) for the supported Laravel for Go series.
+
+## Install the framework
 
 ```sh
 go get feluqa.com@v0.4.0
@@ -58,23 +62,10 @@ export default defineConfig({
 See [the frontend build guide](docs/frontend-build.md) for Vite, module page discovery, and
 backend asset serving.
 
-For an independently versioned extension example, see the [Feluqa Extension Demo](https://github.com/feluqa/x-monorepo/tree/main/examples/extension-demo).
-
 ## Simple sites
 
 Simple content sites can render HTML with their language's native template system. The Go `site`
 package uses `html/template` and does not require React or the shared frontend package.
-
-## Packages
-
-The Go implementation is organized by concept: `panel`, `auth`, `forms`, `tables`, `actions`,
-`schemas`, `data`, `notifications`, `widgets`, `media`, `mcp`, `platform`, and `support` packages.
-`platform` detects runtime and hardware details for server and desktop apps. ERP is maintained separately and owns the experimental CRM plugin.
-
-## License
-
-Feluqa is licensed under the Eclipse Public License 2.0. See [LICENSE](LICENSE). Bundled icon
-assets may carry their own upstream terms.
 
 ## Dependency security
 
@@ -87,7 +78,7 @@ strict check. A clean advisory audit does not prove that third-party code is ben
 
 ## Contributor recipes
 
-Install the separate `feluqa-framework` contributor CLI and run these commands from the framework root:
+Install the [contributor CLI](https://github.com/feluqa/framework-cli) and run these commands from the framework root:
 
 ```sh
 feluqa-framework
@@ -103,4 +94,16 @@ directory, and regenerates the release timeline. If versions differ, it reports 
 active versions and exits; select the required versions with your Node version manager, then rerun.
 `recipe release:publish` repeats those checks, inspects the npm tarball, then publishes
 `@feluqa/frontend`. Use `recipe release:publish --dry-run` to stop before publication. Generated timeline
-files are written to `.feluqa/`; this repository has no website deployment command.
+files are written to `.feluqa/`.
+
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/framework/issues/new).
+
+## License
+
+[Eclipse Public License 2.0](LICENSE).

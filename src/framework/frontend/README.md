@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # @feluqa/frontend
 
 The shared React and Inertia frontend for Feluqa implementations in Go, Rust, and other
@@ -71,4 +75,4 @@ npm publish --access public
 ```
 
 The Inertia contract version is independent of the npm and framework release numbers. For release steps, see
-[`../docs/releasing.md`](../docs/releasing.md).
+[the framework release guide](https://github.com/feluqa/framework/blob/main/docs/releasing.md).

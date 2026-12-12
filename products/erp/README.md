@@ -1,8 +1,18 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa ERP
 
-Feluqa ERP is the business application built on the Feluqa framework. CRM
-lives in `modules/crm`. The first available workflow is a quote with account
+**Feluqa ERP is a self-hostable platform for business workflows with CRM built
+on the Feluqa framework.**
+
+The first implemented workflow creates and edits customer quotes with account
 selection, business customer details, and repeatable line items.
+
+[ERP documentation](https://feluqa.com/erp/docs) | [Feluqa Framework](https://github.com/feluqa/framework)
+
+## Integrate the quote workflow
 
 Hosts provide a SQLite connection through `quotes.NewStore`, run
 `Store.Migrate`, and supply the authenticated actor and tenant to
@@ -18,6 +28,17 @@ and operation. The host's delivery process can publish committed events from
 the outbox. The SQLite workflow test covers ownership, rollback, replay, and
 idempotency conflicts.
 
-The quote page requires the framework APIs from the actualization release.
-Use the corresponding framework release when building the product as an
-independent module.
+Run `go test ./...` to verify the package against the framework version
+declared in [`go.mod`](go.mod).
+
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/erp/issues/new).
+
+## License
+
+[Eclipse Public License 2.0](LICENSE).

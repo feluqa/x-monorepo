@@ -1,8 +1,13 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa Extension Demo
 
-A small, standalone Go module showing how to build a Feluqa extension. The
-example contributes a `billing:status` command through Feluqa's package
-lifecycle and is discovered by the static extension generator.
+**Learn how to register a Feluqa extension in a host application.**
+
+The example adds a `billing:status` command through the package lifecycle and
+shows how the extension generator produces its static registry.
 
 ## Requirements
 
@@ -50,9 +55,14 @@ and console APIs. No runtime module discovery is required.
 - `package.json` declares the extension ID and its CRM capability.
 - `go.mod` is the source of the module path and framework version.
 
-The code is intentionally small. Treat it as a starting example, not as a
-billing implementation.
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/extension-demo/issues/new).
 
 ## License
 
-This example is licensed under the Eclipse Public License 2.0. See [LICENSE](LICENSE).
+[Eclipse Public License 2.0](LICENSE).

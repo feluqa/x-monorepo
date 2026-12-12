@@ -1,0 +1,20 @@
+{
+  "name": "@feluqa/github",
+  "description": "Shared Feluqa brand assets and GitHub organization files.",
+  "private": true,
+  "homepage": "https://feluqa.com/",
+  "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/.github"
+    },
+    "id": "github",
+    "type": {
+      "kind": "package",
+      "category": "core"
+    },
+    "name": "Feluqa GitHub",
+    "status": "beta"
+  }
+}

@@ -1,19 +1,40 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa CLI
 
-Build the application CLI with `go build -o feluqa .` and place the binary
-on your PATH. Then run:
+**Create web and console applications with one command.**
+
+`feluqa new` downloads the latest stable Feluqa starter release and prepares the
+selected template. Choose a web application with pages and routes or a console
+application with bootstrapping and commands.
+
+## Install
+
+Clone the [CLI repository](https://github.com/feluqa/cli) and run
+`go build -o feluqa .` from its root. Put the resulting binary on your `PATH`.
+See [getting started](https://feluqa.com/docs/v0.4.0/getting-started.md) for the
+Go and application requirements.
+
+## Create an application
 
 ```sh
 feluqa new my-site --web
 feluqa new my-tool --cli
 ```
 
-Web is the default. Both modes download the latest stable `feluqa-starter.zip` release
-asset from `feluqa/x-monorepo`. They create standalone applications, not ERP modules.
-The console variant uses `templates/cli` from that release and contains only
-application bootstrapping and console commands. ERP modules, including CRM,
-belong to the ERP product in `products/erp/`.
+The web template is the default. Run `feluqa new --help` for the available
+options, then follow the README generated with the application.
 
-This is a Feluqa application using `feluqa.Run`, `feluqa.Options`, and `feluqa.Command`; Laravel Go powers the runtime underneath. The entry point is
-`main.go`, `bootstrap/app.go` wires the app, and `commands/` contains its
-console commands. Run `feluqa new --help` for the command options.
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/cli/issues/new).
+
+## License
+
+[Eclipse Public License 2.0](LICENSE).

@@ -1,48 +1,68 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa Framework CLI
 
-`feluqa-framework` runs contributor and release workflows for the Feluqa
-framework. The application CLI lives in the separate `feluqa.com/cli` module.
+**Verify Feluqa projects, inspect their architecture, and prepare releases.**
 
-Build with `go build -o feluqa-framework .` and place the binary on your PATH. Run
-maintenance commands from the framework checkout:
+`feluqa-framework` runs contributor workflows. For creating applications, use
+the [Feluqa CLI](https://github.com/feluqa/cli).
+
+## Install
+
+Clone this repository and run `go build -o feluqa-framework .` from its root.
+Put the resulting binary on your `PATH`.
+
+## Verify a framework checkout
+
+Run the following from the root of the framework checkout:
 
 ```sh
 feluqa-framework architecture:scan
 feluqa-framework manifest:build
-feluqa-framework repo:list
 feluqa-framework recipe verify
 feluqa-framework recipe release:check
 feluqa-framework recipe release:publish --dry-run
-FELUQA_STARTER_ROOT=../starter \
-  feluqa-framework recipe starter:publish --version v0.1.0 --dry-run
 ```
 
-## Production dependency check
+Run `feluqa-framework recipe` to list workflows. Run
+`feluqa-framework repo:list` in a Git checkout to see the release destinations
+declared by its package manifests.
 
-Run BuildGuard from the application module against the same Go target and
-build flags used for production:
+## Check a production build
+
+Run the dependency guard from the application directory with the build flags
+and target used in production. For an application whose main package is at
+the module root, run:
 
 ```sh
-feluqa-framework buildguard ./cmd/host
+feluqa-framework buildguard .
 ```
 
-Use `feluqa-framework buildguard .` for an application whose main package is
-at the module root. The command checks the host module requirements, resolved
-package graph, and direct calls to development executables in reachable Go
-source. It cannot infer executable names assembled at runtime. Run the check
-for each production build configuration. The framework's `make check`,
-`verify`, and release preflight run the guard on the framework package.
+Use `./cmd/host` as the target if the application entry point lives there.
+The guard checks the module requirements, the resolved dependency graph, and
+direct calls to development executables.
 
-`main.go` boots Feluqa, `bootstrap/app.go` registers `feluqa.Options`,
-and `commands/` contains native `feluqa.Command` implementations. Commands use
-`feluqa.com/console`, whose console types alias Laravel Go types directly.
+## Verify a starter release
 
-Set `FELUQA_FRAMEWORK_ROOT` to a framework checkout when running the manifest integration test.
+```sh
+feluqa-framework recipe starter:publish --starter-root /path/to/starter \
+  --version v0.1.0 --dry-run
+```
 
-## Publish the application starter
+Use `--dry-run` for the release checks. See the
+[framework release guide](https://github.com/feluqa/framework/blob/main/docs/releasing.md)
+for the release process.
 
-The `starter:publish` recipe verifies the web and console starters, checks the
-clean `main` checkout and GitHub release prerequisites, then creates a stable
-GitHub release for `feluqa/x-monorepo` under `starter/vX.Y.Z`. Set `FELUQA_STARTER_ROOT` to the starter
-checkout and pass `--version vMAJOR.MINOR.PATCH`. Use `--dry-run` to run all
-preflight steps without creating the release.
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/framework-cli/issues/new).
+
+## License
+
+[Eclipse Public License 2.0](LICENSE).

@@ -1,17 +1,36 @@
+<p align="center">
+  <a href="https://feluqa.com/"><img src="https://raw.githubusercontent.com/feluqa/.github/main/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+</p>
+
 # Feluqa Website
 
-This application serves the package catalog, versioned documentation, and Go
-module discovery metadata for feluqa.com. Build the catalog with
-`feluqa-framework manifest:build` from the framework checkout. Supply the
-generated manifest and the versioned docs content as deployment inputs. The website maps Go imports
-to module directories in the same monorepo.
+**The application behind [feluqa.com](https://feluqa.com/).**
+
+It serves the package catalog, versioned documentation, and Go module
+discovery metadata for the Feluqa ecosystem.
+
+## Run locally
+
+Generate a catalog with `feluqa-framework manifest:build` in a
+[framework checkout](https://github.com/feluqa/framework). Supply that
+catalog and a [documentation checkout](https://github.com/feluqa/docs) to
+the website:
 
 ```sh
-go run . -catalog /path/to/manifest.json -docs /path/to/docs \
-  -packages /path/to/frontend/package.json,/path/to/erp/package.json
+go run . -catalog /path/to/manifest.json -docs /path/to/docs
 ```
 
-Contributors can add package documentation in the docs repository under
-`v<version>/packages/<package-id>.md`. Package catalog entries have a
-`/<package-id>/docs` page, with a link to the versioned framework guide when
-a dedicated article is unavailable.
+The server listens on `127.0.0.1:8080` by default. Use `-listen` to change
+the address and `-packages` to add a comma-separated list of package manifests
+to the catalog.
+
+Package documentation is served at `/<package-id>/docs`. Its source belongs
+under `v<version>/packages/<package-id>.md` in the documentation repository.
+
+## Contributing
+
+Read the [contributor guides](https://github.com/feluqa/docs/tree/main/contributing).
+
+## Need help?
+
+[Report a bug or request a feature](https://github.com/feluqa/www.feluqa.com/issues/new).
