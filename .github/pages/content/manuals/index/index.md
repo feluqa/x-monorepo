@@ -20,4 +20,5 @@ pages:
   monorepo: monorepo.en.md
   package-manifests: package-manifests.en.md
   framework-roadmap: framework-roadmap.en.md
+  contributing: contributing.md
 ---

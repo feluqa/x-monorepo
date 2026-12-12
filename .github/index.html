@@ -3,7 +3,7 @@
 	<head>
 		<base href="./" />
 		<script>
-			const routeSuffix = /(?<=\/)(?:docs(?:\/[^/]+){0,2}|about|packages|contribute)\/?$/;
+			const routeSuffix = /(?<=\/)(?:docs(?:\/[^/]+){0,2}|about|packages)\/?$/;
 			const sitePath = location.pathname.replace(/[^/]+\.html$/, "").replace(routeSuffix, "");
 			const siteBase = new URL(sitePath.endsWith("/") ? sitePath : sitePath + "/", location.origin);
 			document.querySelector("base").href = siteBase;
@@ -67,6 +67,6 @@
 		<div id="site-header"></div>
 		<main id="app" tabindex="-1" aria-live="polite"></main>
 		<div id="site-footer"></div>
-		<script type="module" src="pages/assets/router.mjs?v=11"></script>
+		<script type="module" src="pages/assets/router.mjs?v=13"></script>
 	</body>
 </html>
