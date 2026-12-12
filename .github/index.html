@@ -9,7 +9,7 @@
 			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
 		/>
 		<link rel="canonical" href="https://feluqa.com/" />
-		<link rel="stylesheet" href=".github/assets/brand/tokens.css" />
+		<link rel="stylesheet" href="assets/brand/tokens.css" />
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content="Feluqa: a platform for business software" />
 		<meta
@@ -17,9 +17,9 @@
 			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
 		/>
 		<meta property="og:url" content="https://feluqa.com/" />
-		<meta property="og:image" content="https://feluqa.com/.github/assets/brand/social/feluqa-og.png" />
+		<meta property="og:image" content="https://feluqa.com/assets/brand/social/feluqa-og.png" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<link rel="icon" href=".github/assets/brand/icons/favicon-32.png" />
+		<link rel="icon" href="assets/brand/icons/favicon-32.png" />
 		<link
 			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;600&family=JetBrains+Mono&family=Manrope:wght@700;800&display=swap"
 			rel="stylesheet"
@@ -1036,7 +1036,7 @@
 				"@type": "Organization",
 				"name": "Feluqa",
 				"url": "https://feluqa.com/",
-				"logo": "https://feluqa.com/.github/assets/brand/logos/wordmark-color.png",
+				"logo": "https://feluqa.com/assets/brand/logos/wordmark-color.png",
 				"sameAs": ["https://github.com/feluqa"],
 				"founder": {
 					"@type": "Person",
@@ -1045,151 +1045,10 @@
 			}
 		</script>
 	</head>
-	<body class="site-shell">
+	<body class="site-shell" data-docs-root="../docs/">
 		<div id="site-header"></div>
 		<main id="app" tabindex="-1" aria-live="polite"></main>
 		<div id="site-footer"></div>
-		<script>
-			function pagePath(route) {
-				const docsPrefix = "doc-";
-				const isDocumentation = route.startsWith(docsPrefix);
-				const path = isDocumentation ? `docs/${route.slice(docsPrefix.length)}` : route;
-				return `pages/${path}/index.html`;
-			}
-
-			const NAV_ITEMS = [
-				["Documentation", "doc-getting-started"],
-				["Packages", "packages"],
-				["About", "about"],
-				["Contribute", "contribute"],
-				["Design system", "design-system"],
-			];
-			function renderHeader() {
-				const links = NAV_ITEMS.map(([label, route]) => `<a href="#${route}" data-route="${route}">${label}</a>`).join("");
-				return `<header><nav class="wrap"><a class="logo" href="#home" aria-label="Feluqa home"><img class="l" src=".github/assets/brand/logos/wordmark-color.png" alt="Feluqa"><img class="d" src=".github/assets/brand/logos/wordmark-white.png" alt="Feluqa"></a>${links}<button data-theme-toggle type="button" onclick="theme()" aria-label="Switch theme">Theme</button></nav></header>`;
-			}
-			function renderFooter() {
-				return `<footer id="site-footer"><div class="wrap site-footer-inner"><p>© 2026 Feluqa · <a href="https://numerimondes.com">Numerimondes</a></p><a href="https://github.com/feluqa/framework">GitHub repository</a></div></footer>`;
-			}
-			function currentRoute() {
-				const route = location.hash.slice(1) || "home";
-				return route === "docs" ? "doc-getting-started" : route;
-			}
-			let routeRequest = 0;
-			async function route() {
-				const routeName = currentRoute();
-				const file = pagePath(routeName);
-				const app = document.getElementById("app");
-				if (!routeName.startsWith("doc-") && routeName !== "home" && app.querySelector(`#${CSS.escape(routeName)}`)) {
-					app.querySelector(`#${CSS.escape(routeName)}`).scrollIntoView();
-					return;
-				}
-				const request = ++routeRequest;
-				app.setAttribute("aria-busy", "true");
-				try {
-					const response = await fetch(file, { headers: { Accept: "text/html" } });
-					if (!response.ok) {
-						const anchor = document.getElementById(routeName);
-						if (anchor) { anchor.scrollIntoView(); return; }
-						throw new Error(`Page request failed (${response.status}).`);
-					}
-					const html = await response.text();
-					if (request !== routeRequest) return;
-					app.innerHTML = html;
-					const view = app.querySelector(".view");
-					if (view) view.classList.add("on");
-					const heading = view?.querySelector("h1");
-					document.title = `${heading?.textContent.trim() || "Feluqa"} | Feluqa`;
-					document.querySelectorAll("nav [data-route]").forEach((link) => {
-						if (
-							link.dataset.route === routeName ||
-							(routeName.startsWith("doc-") && link.dataset.route === "doc-getting-started")
-						)
-							link.setAttribute("aria-current", "page");
-						else link.removeAttribute("aria-current");
-					});
-					mountPage(app);
-					const target = location.hash.slice(1);
-					if (target !== routeName && target !== "docs") document.getElementById(target)?.scrollIntoView();
-					else window.scrollTo(0, 0);
-				} catch (error) {
-					if (request === routeRequest)
-						app.innerHTML = `<section class="wrap sec"><h1>Page unavailable</h1><p>${error.message}</p></section>`;
-				} finally {
-					if (request === routeRequest) app.removeAttribute("aria-busy");
-				}
-			}
-			function mountPage(root) {
-				const input = root.querySelector("[data-package-search] input");
-				if (input) {
-					const cards = [...root.querySelectorAll("[data-package-card]")];
-					const status = root.querySelector(".package-filter-status");
-					const count = root.querySelector("[data-package-count]");
-					const empty = root.querySelector("[data-package-empty]");
-					let layer = "all";
-					const apply = () => {
-						const query = input.value.trim().toLocaleLowerCase();
-						let visible = 0;
-						for (const card of cards) {
-							const shown =
-								(layer === "all" || card.dataset.packageLayer === layer) &&
-								(!query || card.dataset.searchText.includes(query));
-							card.closest("li").hidden = !shown;
-							if (shown) visible++;
-						}
-						status.textContent = `Showing ${visible} package${visible === 1 ? "" : "s"}`;
-						count.textContent =
-							query || layer !== "all"
-								? `${visible} package${visible === 1 ? " found" : "s found"}`
-								: `${cards.length} packages`;
-						empty.hidden = visible !== 0;
-					};
-					input.addEventListener("input", apply);
-					root.querySelectorAll("[data-layer-filter]").forEach((button) =>
-						button.addEventListener("click", () => {
-							layer = button.dataset.layerFilter;
-							root.querySelectorAll("[data-layer-filter]").forEach((item) => {
-								item.classList.toggle("is-active", item === button);
-								item.setAttribute("aria-pressed", String(item === button));
-							});
-							apply();
-						}),
-					);
-				}
-				root.querySelectorAll(".design-system-view .example-form").forEach((form) => {
-					const status = form.querySelector('[role="status"]');
-					form.addEventListener("submit", (event) => {
-						event.preventDefault();
-						status.textContent = "Example complete. The preview stores no data.";
-					});
-					form.addEventListener("input", () => {
-						status.textContent = "";
-					});
-				});
-			}
-			function theme() {
-				const root = document.documentElement;
-				root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-				try {
-					localStorage.theme = root.dataset.theme;
-				} catch (_) {}
-				const button = document.querySelector("[data-theme-toggle]");
-				const next = root.dataset.theme === "dark" ? "light" : "dark";
-				button.textContent = next === "dark" ? "Dark theme" : "Light theme";
-				button.setAttribute("aria-label", `Switch to ${next} theme`);
-			}
-			function tab(button, selected) {
-				[...button.parentNode.children].forEach((item, index) => item.setAttribute("aria-selected", String(item === button)));
-				document.querySelectorAll(".tp").forEach((panel, index) => (panel.hidden = index !== selected));
-			}
-			document.getElementById("site-header").innerHTML = renderHeader();
-			document.getElementById("site-footer").outerHTML = renderFooter();
-			addEventListener("hashchange", route);
-			route();
-			const themeButton = document.querySelector("[data-theme-toggle]");
-			const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-			themeButton.textContent = nextTheme === "dark" ? "Dark theme" : "Light theme";
-			themeButton.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
-		</script>
+		<script type="module" src="pages/assets/router.mjs"></script>
 	</body>
 </html>

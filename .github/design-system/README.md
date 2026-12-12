@@ -2,7 +2,7 @@
 
 This directory contains Feluqa's identity and interface guidance for the monorepo and product sites.
 
-The visual reference is integrated into the [monorepo homepage](../../index.html#design-system). It uses the shared tokens in [assets/brand/tokens.css](../assets/brand/tokens.css), with interactive examples for light and dark themes.
+The visual reference is integrated into the [monorepo homepage](../index.html#design-system). It uses the shared tokens in [assets/brand/tokens.css](../assets/brand/tokens.css), with interactive examples for light and dark themes.
 
 | Guide | Covers |
 | --- | --- |

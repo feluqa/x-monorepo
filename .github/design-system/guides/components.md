@@ -1,6 +1,6 @@
 # Components and accessibility
 
-[Design system](../README.md) / [Visual reference](../index.html#components)
+[Design system](../README.md) / [Visual reference](../../index.html#design-system#components)
 
 Use these patterns when building product UI. Existing application components
 remain responsible for behavior and use their local theme integration.

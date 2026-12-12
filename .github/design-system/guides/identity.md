@@ -1,6 +1,6 @@
 # Identity
 
-[Design system](../README.md) / [Integrated visual reference](../../../index.html#design-system)
+[Design system](../README.md) / [Integrated visual reference](../../index.html#design-system)
 
 The horizontal Feluqa wordmark combines the sail emblem with the name. Use it in headers, documentation, and release material. Use the square emblem where the product name is already present, or where space is limited.
 

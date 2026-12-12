@@ -1,6 +1,6 @@
 # Foundations
 
-[Design system](../README.md) / [Visual reference](../index.html#foundations)
+[Design system](../README.md) / [Visual reference](../../index.html#design-system#foundations)
 
 ## Color
 
