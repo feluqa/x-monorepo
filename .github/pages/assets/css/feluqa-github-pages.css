@@ -1647,3 +1647,16 @@ body.site-shell .doc>[data-manual-content]{padding-inline:clamp(2rem,3.5vw,3rem)
 body.site-shell{--site-content-width:min(calc(100% - 3rem),1320px)}
 body.site-shell .wrap,body.site-shell .doc{width:var(--site-content-width)}
 @media(max-width:820px){body.site-shell{--site-content-width:min(calc(100% - 1.5rem),1320px)}}
+
+/* Keep the site navigation on one compact, consistent row. */
+body.site-shell nav{min-height:52px;padding-block:.25rem;gap:.4rem .7rem}
+body.site-shell .logo img{height:21px}
+body.site-shell .nav-links{gap:.7rem}
+body.site-shell .nav-links a{font-size:.78rem;line-height:1.2}
+body.site-shell nav>button{padding:.34rem .62rem;font-size:.74rem;line-height:1.2}
+@media(max-width:820px){
+  body.site-shell nav{min-height:48px;padding-block:.2rem;gap:.35rem}
+  body.site-shell .logo img{height:19px}
+  body.site-shell .nav-links{gap:0}
+  body.site-shell nav>button{padding:.3rem .5rem;font-size:.7rem}
+}
