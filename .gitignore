@@ -1,0 +1,10 @@
+**/node_modules/
+**/.cache/
+**/.tmp/
+**/public/build/
+**/.env
+**/.env.*
+!**/.env.example
+/go.work
+/go.work.sum
+/src/framework/platform.zip

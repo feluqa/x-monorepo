@@ -1,0 +1,26 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/panel",
+  "description": "Panel assembly, routing, HTTP handlers and Inertia integration.",
+  "private": true,
+  "feluqa": {
+    "id": "panel",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core",
+      "layer": 4
+    },
+    "icon": "lucide:panels-top-left",
+    "status": "beta",
+    "since": "0.3.0",
+    "dependsOn": [],
+    "name": "Panel"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "src/framework/panel"
+  },
+  "homepage": "https://feluqa.com/panel/docs"
+}

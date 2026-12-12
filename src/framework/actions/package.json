@@ -1,0 +1,26 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/actions",
+  "description": "Server action outcomes, handlers and client effects.",
+  "private": true,
+  "feluqa": {
+    "id": "actions",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core",
+      "layer": 2
+    },
+    "icon": "lucide:zap",
+    "status": "beta",
+    "since": "0.3.0",
+    "dependsOn": [],
+    "name": "Actions"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "src/framework/actions"
+  },
+  "homepage": "https://feluqa.com/actions/docs"
+}

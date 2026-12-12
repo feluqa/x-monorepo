@@ -63,25 +63,12 @@ The local Filament Go package declares Laravel Go `v0.2.0`; Feluqa declares `v0.
 
 ## Repository and release map
 
-```text
-feluqa-home/
-  framework/       feluqa/framework - Go module feluqa.com and @feluqa/frontend
-  erp/             feluqa/erp - ERP product, including CRM
-  www.feluqa.com/  proposed feluqa/website - website application for feluqa.com
-  docs/            feluqa/docs - versioned documentation and guides
-  feluqa/          feluqa/feluqa - starter templates for web and CLI apps
-  cli/             feluqa/cli - developer CLI, including feluqa new
-  framework-cli/   feluqa/framework-cli - contributor and release workflows
-  extension-demo/  feluqa/extension-demo - ERP extension example
-```
-
-- **Framework.** Preserve the ownership of Go packages and their adjacent frontend sources declared in `frontend/sources.json`. Keep React runtime, npm packaging, Inertia payload definitions, and conformance in the same repository. A standalone frontend repository can be reconsidered if it acquires independent consumers and release ownership that justify separate coordination.
-- **Products.** Keep CRM in ERP. Treat Database and Studio as product capabilities or modules while their ownership is shared. Give them separate repositories when they have independent users, deployment requirements, and release cycles. The starter scaffolds general Feluqa applications. The extension demo shows the ERP extension contract.
-- **Website and docs.** The website deploys to `feluqa.com` and renders versioned docs from the docs repository. Give each package a catalog entry and a `/<package>/docs` route. Display status and version from package manifests and release data. Keep website deployment independent of library publication. The website is an app in ecosystem metadata.
-- **Metadata and distribution.** Keep `package.json` as the ecosystem manifest even for Go and docs repositories. Use `feluqa.type.kind`, `target`, and `category` for classification. Reserve the npm top-level `type` for its Node meaning. Generate and validate the catalog through the SDK and contributor tooling.
-- **CLI and DX isolation.** The app CLI scaffolds from tagged `feluqa/feluqa` releases. The contributor CLI owns build, conformance, package, and release workflows. Keep tool dependencies in its module. Verify the production host dependency graph excludes DX code and that production builds do not invoke local setup commands.
-- **Module delivery.** Verify the vanity import mapping and fetch tagged dependencies from independent checkouts. Release tasks must succeed without a shared Go workspace, symlinks, vendored local replacements hidden from consumers, or the private reference application. Test using the same release inputs a host receives.
-- **Release sequence.** Verify and tag the framework and package the matching npm artifact. Validate the starter using those published versions, then tag the starter and verify the CLI download against that tag. Publish docs and refresh the site catalog from release metadata. Deploy products on their own schedules.
+The source repository is `github.com/feluqa/x-monorepo`. Framework, starter,
+CLI, contributor CLI, ERP, website, docs, and the extension example live in
+that checkout. See the [monorepo guide](docs/contributing/monorepo.en.md) for
+module directories, release tag prefixes, and the starter asset. Go modules
+remain independent, the frontend ships through npm, and products own their
+deployment schedules.
 
 ## Implementation sequence
 

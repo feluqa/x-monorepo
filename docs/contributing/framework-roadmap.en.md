@@ -98,10 +98,10 @@ normal applications incur no automatic trace recording or third-party dependency
 
 ## 5. Establish one versioned documentation source
 
-Product documentation belongs to the separate `feluqa/docs` repository. The framework source and
+Product documentation lives in the monorepo under `docs/`. The framework source and
 starter must link to that documentation rather than create competing copies.
 
-- Make `feluqa/docs` the canonical source for versioned framework and package guides.
+- Keep `docs/` as the canonical source for versioned framework and package guides.
 - Publish framework guides at `feluqa.com/<package>/docs`, including the matching API/release
   version and the `@feluqa/frontend` contract where relevant.
 - Replace stale `v0.3` examples and release assumptions with the v0.4 API where v0.4 is the target;

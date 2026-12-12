@@ -6,7 +6,8 @@
   "homepage": "https://feluqa.com/docs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/feluqa/docs.git"
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "docs"
   },
   "feluqa": {
     "id": "docs",

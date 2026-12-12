@@ -1,0 +1,26 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/schemas",
+  "description": "Declarative conditions and shared page schema values.",
+  "private": true,
+  "feluqa": {
+    "id": "schemas",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core",
+      "layer": 1
+    },
+    "icon": "lucide:workflow",
+    "status": "beta",
+    "since": "0.3.0",
+    "dependsOn": [],
+    "name": "Schemas"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "src/framework/schemas"
+  },
+  "homepage": "https://feluqa.com/schemas/docs"
+}

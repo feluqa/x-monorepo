@@ -20,8 +20,8 @@ manifest still provides their identity and metadata.
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/feluqa/framework.git",
-    "directory": "forms"
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "src/framework/forms"
   },
   "homepage": "https://feluqa.com/forms/docs",
   "feluqa": {

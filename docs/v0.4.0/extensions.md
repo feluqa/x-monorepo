@@ -5,7 +5,7 @@ returns its Feluqa ID, and registers owned resources through `feluqa.Registrar`.
 The application selects an extension ID in its root `package.json`; the static
 generator writes the imports and registrations into the application source.
 
-See the standalone [Feluqa Extension Demo](https://github.com/feluqa/extension-demo)
+See the standalone [Feluqa Extension Demo](https://github.com/feluqa/x-monorepo/tree/main/examples/extension-demo)
 for a complete module and CLI command. From an application root:
 
 ```sh

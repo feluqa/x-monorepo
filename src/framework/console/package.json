@@ -1,0 +1,26 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/console",
+  "description": "Feluqa import path for the Laravel Go console API.",
+  "private": true,
+  "feluqa": {
+    "id": "console",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core",
+      "layer": 0
+    },
+    "icon": "lucide:terminal",
+    "status": "beta",
+    "since": "0.4.0",
+    "dependsOn": [],
+    "name": "Console"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/x-monorepo.git",
+    "directory": "src/framework/console"
+  },
+  "homepage": "https://feluqa.com/console/docs"
+}

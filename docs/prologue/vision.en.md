@@ -10,7 +10,7 @@ organization works, while keeping its data and deployment under that
 organization's control. Feluqa should remain useful to developers who build
 custom applications and approachable to teams who need to compose their own
 tools. The products are intended to be free and open source. The current Go
-repository is licensed under the Eclipse Public License 2.0; see [the framework license](https://github.com/feluqa/framework/blob/main/LICENSE).
+repository is licensed under the Eclipse Public License 2.0; see [the framework license](https://github.com/feluqa/x-monorepo/blob/main/src/framework/LICENSE).
 
 This document separates the current implementation from the product direction.
 The product vision is broader than what the code currently ships.
@@ -25,7 +25,7 @@ it. A future Go vanity-import endpoint is a technical resolver, not a second
 website.
 
 The framework uses `feluqa.com` as its Go module path and
-`feluqa/framework` as its GitHub repository name. Package reference pages
+`feluqa/x-monorepo` as its GitHub repository name. Package reference pages
 live at `feluqa.com/<package>/docs`. An application's Go imports use paths
 such as `feluqa.com/forms`, without the `/docs` suffix.
 
@@ -79,50 +79,17 @@ trademark decision.
 
 ## Repository and package naming
 
-Repositories should represent products or independently released foundations,
-not individual features. Go packages inside a repository should represent
-cohesive concepts and obey clear import boundaries. A proposed GitHub
-organization layout is:
-
-| Repository | Responsibility | Status |
-| --- | --- | --- |
-| `feluqa/framework` | Framework source, Go packages, and framework documentation | Repository name for the framework |
-| `feluqa/cli` | Installable application CLI | Local standalone Go module |
-| `feluqa/framework-cli` | Framework contributor, verification, and release commands | Local standalone Go module |
-| `feluqa/feluqa` | Versioned application scaffold downloaded by `feluqa new <project-name>` | Local starter; a stable remote release is required |
-| `feluqa/docs` | Versioned documentation source for feluqa.com | Local documentation repository |
-| `feluqa/erp` | ERP application and its CRM and other business modules | Experimental ERP and CRM skeletons in the separate ERP directory |
-| `feluqa/database` | Visual schema and database-design product, if it becomes independently releasable | Future proposal |
-| `feluqa/studio` | Visual internal-application builder, if it becomes independently releasable | Future proposal |
-| `@feluqa/frontend` | Shared React, Inertia, UI SDK, and Vite tooling | Existing published npm package |
-
-These names describe the local layout and proposed remote destinations.
-The framework should be split from a product only when the product has its own
-release lifecycle, documentation, deployment needs, and contributor workflow.
-Until then, a well-bounded module in the framework repository is simpler than
-prematurely distributing code across repositories.
-
-CRM remains an ERP capability even if its source is organized in an ERP module
-or its own package. A package boundary is not automatically a separate product
-or repository. Likewise, the database creator and Studio should share
-framework contracts where useful without being forced into the ERP repository
-if their product and release cycles differ.
-
-The public Go module paths are `feluqa.com`, `feluqa.com/cli`, `feluqa.com/framework-cli`, and
-`feluqa.com/erp`. The frontend uses the npm package `@feluqa/frontend`
-and has a documentation page at `feluqa.com/frontend/docs`.
-
-Each repository and independently catalogued package uses `package.json` as
-its machine-readable Feluqa discovery manifest. This includes documentation
-and Go-only tools; `private: true` means the manifest is not publishable to
-npm, not that it is absent from the ecosystem catalog. The shared contract is
-defined in [the package manifest guide](../contributing/package-manifests.en.md).
+`feluqa/x-monorepo` contains the framework, frontend, starter, developer CLI,
+contributor CLI, ERP, website, documentation, and extension example. The Go
+framework keeps module path `feluqa.com`. The frontend is published as
+`@feluqa/frontend`. See the [monorepo guide](../contributing/monorepo.en.md)
+for package paths and release tags.
 
 ## Developer experience and tooling
 
 The standalone `feluqa.com/cli` module builds `feluqa` for application
 developers. `feluqa new <project-name>` downloads a web or console starter from a tagged release of the
-`feluqa/feluqa` starter over HTTPS.
+`starter/vX.Y.Z` release asset over HTTPS.
 
 The standalone `feluqa.com/framework-cli` module builds `feluqa-framework`
 for contributors. It owns architecture scans, manifests, dependency
@@ -369,7 +336,7 @@ Before changing a package, read its `README.md`, `package.json`, and relevant
 architecture documentation. Keep imports within the documented layer rules,
 add focused tests for behavior changes, and describe breaking changes. Use the separate `feluqa` CLI for contributor and release checks. See the [project vision](https://feluqa.com/prologue/vision), [framework package development guide](https://feluqa.com/framework/docs/package-development), and [framework release guide](https://feluqa.com/framework/docs/releasing).
 
-The public Go source repository is `feluqa/framework`. Contributions are
+The public source repository is `feluqa/x-monorepo`. Contributions are
 made as GitHub pull requests against that repository's `main` branch. The
 project site and repository may evolve toward the product layout proposed
 above, but contributors should use the current repository and module paths
