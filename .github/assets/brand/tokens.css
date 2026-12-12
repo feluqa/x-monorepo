@@ -3,6 +3,10 @@
   --feluqa-orange: #f53003;
   --feluqa-ink: #020049;
   --feluqa-paper: #f9f9f9;
+  --feluqa-web-ink: #102f38;
+  --feluqa-web-green: #174d46;
+  --feluqa-web-mist: #fbfdfb;
+  --feluqa-web-night: #07151a;
   --feluqa-font-sans: "Inter", system-ui, sans-serif;
   --feluqa-font-heading: "Manrope", var(--feluqa-font-sans);
   --feluqa-font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;

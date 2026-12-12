@@ -7,9 +7,8 @@
 Shared identity and organization files for Feluqa.
 
 - [Design system](design-system/README.md) for identity, UI foundations, and usage guides.
-- [Visual reference](design-system/index.html) for logo variants, colors, and component examples.
+- [Integrated visual reference](../index.html#design-system) for logo variants, tokens, and component examples.
 - [Product assets](assets/brand/) and [copy presets](assets/brand/manifest.json) for application releases.
 - [Editorial imagery](assets/editorial/) for stories, profiles, and marketing pages.
 
-The [product integration guide](design-system/guides/integration.md) explains
-how to copy a preset into an application's public directory.
+The [product integration guide](design-system/guides/integration.md) explains how to copy a preset into an application's public directory.

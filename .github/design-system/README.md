@@ -1,11 +1,8 @@
 # Feluqa design system
 
-This is the reference for Feluqa's identity and the shared visual defaults
-products can copy into their own projects.
+This directory contains Feluqa's identity and interface guidance for the monorepo and product sites.
 
-[Open the visual reference](index.html) for logo variants, color swatches,
-type, and examples of controls in light and dark themes. The page also works
-from a local checkout without a server.
+The visual reference is integrated into the [monorepo homepage](../../index.html#design-system). It uses the shared tokens in [assets/brand/tokens.css](../assets/brand/tokens.css), with interactive examples for light and dark themes.
 
 | Guide | Covers |
 | --- | --- |
@@ -14,7 +11,4 @@ from a local checkout without a server.
 | [Components and accessibility](guides/components.md) | Control states, forms, tables, and feedback |
 | [Product integration](guides/integration.md) | Copy presets for starters, products, and the website |
 
-The ready-to-copy files live in [assets/brand](../assets/brand/). Editorial
-photography and artwork live in [assets/editorial](../assets/editorial/).
-The [source directory](source/) preserves the incoming logo artwork and the
-editable social card.
+The ready-to-copy files live in [assets/brand](../assets/brand/). Editorial photography and artwork live in [assets/editorial](../assets/editorial/). The [source directory](source/) preserves the incoming logo artwork.

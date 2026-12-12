@@ -1,5 +1,3 @@
 # Design sources
 
-The incoming PNG exports are preserved in `original-identity/`.
-The editable Open Graph artwork is [social-card.svg](social-card.svg).
-Re-export it at 1200 x 630 when replacing the published PNG.
+The incoming PNG exports are preserved in `original-identity/`. The published Open Graph card is a PNG at `../../assets/brand/social/feluqa-og.png`. The original source files for generating that card are not in this directory.
