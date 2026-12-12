@@ -1,10 +1,15 @@
 <p align="center">
-  <a href="https://feluqa.com/"><img src="assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+  <a href="https://feluqa.com/"><img src="assets/brand/logos/wordmark-color.png" alt="Feluqa" width="420"></a>
 </p>
 
 # Feluqa on GitHub
 
-**Shared branding and organization files for the Feluqa projects.**
+Shared identity and organization files for Feluqa.
 
-The Feluqa wordmark and other project images live in [`assets/img/`](assets/img/).
-Find the framework, tools, and product documentation on [feluqa.com](https://feluqa.com/).
+- [Design system](design-system/README.md) for identity, UI foundations, and usage guides.
+- [Visual reference](design-system/index.html) for logo variants, colors, and component examples.
+- [Product assets](assets/brand/) and [copy presets](assets/brand/manifest.json) for application releases.
+- [Editorial imagery](assets/editorial/) for stories, profiles, and marketing pages.
+
+The [product integration guide](design-system/guides/integration.md) explains
+how to copy a preset into an application's public directory.

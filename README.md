@@ -1,8 +1,7 @@
 <p align="center">
-  <a href="https://feluqa.com/"><img src=".github/assets/img/feluqa.png" alt="Feluqa" width="420"></a>
+  <a href="https://feluqa.com/"><img src=".github/assets/brand/logos/wordmark-color.png" alt="Feluqa" width="420"></a>
 </p>
 
-# Feluqa
 
 Feluqa is a Go framework and product ecosystem maintained in
 [feluqa/x-monorepo](https://github.com/feluqa/x-monorepo).

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Feluqa visual identity, product design tokens, and interface patterns.">
+  <title>Feluqa Design System</title>
+  <link rel="icon" href="../assets/brand/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/brand/tokens.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="home" href="./index.html">
+        <img src="../assets/brand/logos/mark-color.svg" width="32" height="32" alt="">
+        Feluqa Design System
+      </a>
+      <nav aria-label="Sections">
+        <a href="#identity">Identity</a>
+        <a href="#foundations">Foundations</a>
+        <a href="#components">Components</a>
+        <a href="guides/integration.md">Integration</a>
+      </nav>
+      <button class="theme-button" id="theme" type="button" aria-pressed="false">Dark theme</button>
+    </div>
+  </header>
+
+  <main id="content" class="layout">
+    <section class="hero" aria-labelledby="title">
+      <div>
+        <h1 id="title">Design with Feluqa.</h1>
+        <p>Identity, tokens, and interface patterns for Feluqa websites and products.</p>
+        <a class="action" href="guides/integration.md">Use the assets</a>
+      </div>
+      <img src="../assets/brand/logos/mark-white.svg" width="200" height="200" alt="">
+    </section>
+
+    <section id="identity" aria-labelledby="identity-title">
+      <div class="section-title">
+        <h2 id="identity-title">Identity</h2>
+        <a href="guides/identity.md">Logo guidelines</a>
+      </div>
+      <div class="grid three">
+        <figure class="sample">
+          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-color.svg" alt="Feluqa color wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-color.svg">Color wordmark</a><span>For light surfaces</span></figcaption>
+        </figure>
+        <figure class="sample">
+          <div class="plate plate-light"><img src="../assets/brand/logos/wordmark-ink.svg" alt="Feluqa ink wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-ink.svg">Ink wordmark</a><span>For single-color reproduction</span></figcaption>
+        </figure>
+        <figure class="sample">
+          <div class="plate plate-dark"><img src="../assets/brand/logos/wordmark-white.svg" alt="Feluqa white wordmark"></div>
+          <figcaption><a href="../assets/brand/logos/wordmark-white.svg">White wordmark</a><span>For dark surfaces</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="foundations" aria-labelledby="foundations-title">
+      <div class="section-title">
+        <h2 id="foundations-title">Foundations</h2>
+        <a href="guides/foundations.md">Foundations guide</a>
+      </div>
+      <div class="grid three">
+        <figure class="sample">
+          <div class="swatch orange"></div>
+          <figcaption>Sail Orange <code>#F53003</code></figcaption>
+        </figure>
+        <figure class="sample">
+          <div class="swatch ink"></div>
+          <figcaption>Midnight Ink <code>#020049</code></figcaption>
+        </figure>
+        <figure class="sample">
+          <div class="swatch paper"></div>
+          <figcaption>Sail Paper <code>#F9F9F9</code></figcaption>
+        </figure>
+      </div>
+      <div class="grid two typography">
+        <div class="sample panel"><p class="type-name heading-type">Manrope</p><p>Page and section headings</p></div>
+        <div class="sample panel"><p class="type-name">Inter</p><p>Body text, labels, and controls</p></div>
+      </div>
+    </section>
+
+    <section id="components" aria-labelledby="components-title">
+      <div class="section-title">
+        <h2 id="components-title">Components</h2>
+        <a href="guides/components.md">Component guidelines</a>
+      </div>
+      <div class="grid two">
+        <div class="sample panel" data-theme="light">
+          <h3>Light form</h3>
+          <form class="example-form">
+            <label for="light-name">Workspace name</label>
+            <input id="light-name" name="workspace" required autocomplete="off" aria-describedby="light-hint">
+            <p id="light-hint">Use a name your team will recognize.</p>
+            <button class="action" type="submit">Save example</button>
+            <p class="success" role="status"></p>
+          </form>
+        </div>
+        <div class="sample panel" data-theme="dark">
+          <h3>Dark form</h3>
+          <form class="example-form">
+            <label for="dark-name">Workspace name</label>
+            <input id="dark-name" name="workspace" required autocomplete="off" aria-describedby="dark-hint">
+            <p id="dark-hint">Use a name your team will recognize.</p>
+            <button class="action" type="submit">Save example</button>
+            <p class="success" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="layout footer">
+    <a href="README.md">Design system guide</a>
+    <a href="../assets/brand/manifest.json">Asset presets</a>
+  </footer>
+  <script>
+    const theme = document.querySelector('#theme');
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      theme.setAttribute('aria-pressed', String(dark));
+    }
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    theme.addEventListener('click', () => setTheme(theme.getAttribute('aria-pressed') !== 'true'));
+    for (const form of document.querySelectorAll('.example-form')) {
+      const status = form.querySelector('[role="status"]');
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        status.textContent = 'Example complete. The preview stores no data.';
+      });
+      form.addEventListener('input', () => { status.textContent = ''; });
+    }
+  </script>
+</body>
+</html>
