@@ -1617,3 +1617,17 @@ body.site-shell .nav-links{gap:.9rem}
 .identity-logo-light{background:var(--feluqa-paper);color:var(--feluqa-ink)}
 .identity-logo-dark{background:var(--feluqa-ink);color:var(--feluqa-paper)}
 .identity-logo-dark figcaption{color:var(--feluqa-paper)}
+
+.document-toc{display:grid;gap:.35rem;margin-top:.8rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.document-toc[hidden]{display:none}
+.document-toc>p{margin:0 0 .15rem;color:var(--ink);font-size:.76rem;font-weight:600}
+.document-toc-links{display:grid;gap:.08rem}
+.document-toc-links a{padding:.24rem .5rem;border-left:1px solid var(--line);color:var(--muted);font-size:.76rem;line-height:1.35;text-decoration:none}
+.document-toc-links a:hover{border-color:var(--accent);color:var(--accent)}
+.document-toc-links .is-subheading{padding-left:1rem;font-size:.73rem}
+
+/* Three-column documentation layout with a right-side page outline */
+body.site-shell .doc{grid-template-columns:190px minmax(0,1fr) 170px;gap:1.5rem}
+.document-toc-column{position:sticky;top:82px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+@media(max-width:1000px){body.site-shell .doc{grid-template-columns:180px minmax(0,1fr);gap:1.25rem}.document-toc-column{grid-column:2;position:static;max-height:none}}
+@media(max-width:820px){body.site-shell .doc{grid-template-columns:minmax(0,1fr);gap:1rem}.document-toc-column{grid-column:1;grid-row:3}}
