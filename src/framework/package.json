@@ -6,7 +6,10 @@
   "homepage": "https://feluqa.com/framework/docs",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "repo": "feluqa/framework",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/framework"
+    },
     "id": "feluqa",
     "type": {
       "kind": "framework",

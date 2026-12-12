@@ -203,10 +203,10 @@ type goPackage struct {
 	Module     *struct{ Path string }
 }
 type ownerMetadata struct {
-	Dir         string
-	ID          string
-	Type        sdk.PackageType
-	Repo        sdk.PackageRepo
+	Dir  string
+	ID   string
+	Type sdk.PackageType
+	sdk.PackageRepositories
 	Name        string
 	NPMName     string
 	Description any

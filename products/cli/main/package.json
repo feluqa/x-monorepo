@@ -6,7 +6,10 @@
   "homepage": "https://feluqa.com/cli/docs",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "repo": "feluqa/cli",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/cli"
+    },
     "id": "cli",
     "type": {
       "kind": "cli",

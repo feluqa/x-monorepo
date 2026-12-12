@@ -49,7 +49,7 @@ Keep each kind of information in its owning format:
 | Go module path, Go version, Go module dependencies | `go.mod` and `go.sum` |
 | npm package version, npm dependencies, scripts, exports and publish settings | npm fields in `package.json` |
 | Feluqa catalog identity, kind, display name, status and package relationships | `package.json` under `feluqa` |
-| GitHub destination of a split release | `feluqa.repo` in the release unit manifest |
+| Git destinations of a split release | `feluqa.repo` and optional `feluqa.mirrors` |
 | Product direction and repository policy | Feluqa documentation |
 
 Do not copy Go dependencies into `feluqa.dependsOn`. That field names Feluqa
@@ -123,16 +123,35 @@ only when that directory is independently named, documented, or governed by
 architecture rules. This keeps a large Go module from duplicating its root
 metadata in every directory.
 
-Set `feluqa.repo` to a GitHub `owner/name` on the manifest that owns a split
-release. For example, ERP declares `"repo": "feluqa/erp"` inside `feluqa`.
+Declare the primary split destination in `feluqa.repo` as an object with
+`type: "git"` and a full `url`. List optional secondary destinations in
+`feluqa.mirrors`, each with the same shape. The objects accept HTTPS or SSH
+URLs and can point to GitHub, GitLab, Gitea, or another Git host. Supply
+authentication separately using your Git configuration or SSH agent.
+
+Example Feluqa fields with illustrative mirrors:
+
+```json
+{
+  "repo": {
+    "type": "git",
+    "url": "https://github.com/feluqa/www.feluqa.com"
+  },
+  "mirrors": [
+    {"type": "git", "url": "https://gitlab.com/feluqa/www.feluqa.com"},
+    {"type": "git", "url": "ssh://git@git.example.org/feluqa/www.feluqa.com.git"}
+  ]
+}
+```
+
 Contributor tools derive the source directory from the manifest's location.
 Nested packages shipped with the parent leave the field absent. The starter
 ZIP is released through the monorepo and leaves the field absent as well.
 
-Use `feluqa-framework repo:list` to see all declared destinations and their
-discovered source paths. npm's optional root `repository` is used for the
+Use `feluqa-framework repo:list` to see each discovered source path,
+destination role, and Git URL. npm's optional root `repository` is used for the
 published frontend package to link to its source. Feluqa tools use
-`feluqa.repo` for split destinations.
+`feluqa.repo` and `feluqa.mirrors` for split destinations.
 
 The website and tooling should discover entries by reading these manifests,
 not by maintaining parallel package lists. They can then build package pages,

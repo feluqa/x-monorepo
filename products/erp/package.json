@@ -4,7 +4,10 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "repo": "feluqa/erp",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/erp"
+    },
     "id": "modules/erp",
     "type": {
       "kind": "app",

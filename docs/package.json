@@ -5,7 +5,10 @@
   "homepage": "https://feluqa.com/docs",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "repo": "feluqa/docs",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/docs"
+    },
     "id": "docs",
     "type": {
       "kind": "package",

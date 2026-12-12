@@ -397,7 +397,8 @@ internal/e2e/panel/                                 # HTTP/host acceptance tests
 
 ## Monorepo release metadata
 
-Split release units declare their destination in `feluqa.repo`. The
+Split release units declare a primary Git destination in `feluqa.repo` and
+optional secondary destinations in `feluqa.mirrors`. The
 contributor CLI derives the source directory from each manifest. The schema
 served by the website describes the nested Feluqa object. The package
 published to npm retains its standard npm repository metadata.

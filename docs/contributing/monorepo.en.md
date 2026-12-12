@@ -21,7 +21,8 @@ Go module, and the contributor CLI stays outside application dependency
 graphs. First-party sites live under `sites/` and use their public hostnames.
 Repository-level GitHub configuration lives at `.github/`.
 
-A release unit declares its optional split destination in `feluqa.repo`.
+A release unit declares its primary Git destination in `feluqa.repo` and any
+secondary Git destinations in `feluqa.mirrors`.
 The source path comes from the location of its manifest. Run
 `feluqa-framework repo:list` to inspect the declarations. Contributions go
 to the monorepo. Split destinations are intended for read-only releases.

@@ -20,7 +20,7 @@ type repoList struct {
 
 func (*repoList) Name() string { return "repo:list" }
 func (*repoList) Description() string {
-	return "List split repository destinations declared in the monorepo."
+	return "List primary and mirror Git destinations for monorepo releases."
 }
 func (cmd *repoList) Flags(flags *flag.FlagSet) {
 	flags.StringVar(&cmd.root, "root", ".", "Path within the monorepo")
@@ -64,24 +64,30 @@ func (cmd *repoList) Run(ctx context.Context, out *console.Console) error {
 			return err
 		}
 		var metadata struct {
-			Feluqa struct {
-				Repo sdk.PackageRepo
-			}
+			Feluqa sdk.PackageRepositories
 		}
 		if err := json.Unmarshal(data, &metadata); err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
-		repo := string(metadata.Feluqa.Repo)
-		if repo == "" {
+		if err := metadata.Feluqa.Validate(); err != nil {
+			return fmt.Errorf("%s: %w", file, err)
+		}
+		if metadata.Feluqa.Repo.URL == "" {
 			continue
 		}
-		key := strings.ToLower(repo)
 		dir := filepath.ToSlash(filepath.Dir(file))
-		if previous, exists := destinations[key]; exists {
-			return fmt.Errorf("split destination %s is declared by both %s and %s", repo, previous, dir)
+		repos := append([]sdk.PackageRepo{metadata.Feluqa.Repo}, metadata.Feluqa.Mirrors...)
+		for i, repo := range repos {
+			if previous, exists := destinations[repo.URL]; exists {
+				return fmt.Errorf("split destination %s is declared by both %s and %s", repo.URL, previous, dir)
+			}
+			destinations[repo.URL] = dir
+			role := "mirror"
+			if i == 0 {
+				role = "primary"
+			}
+			rows = append(rows, dir+"\t"+role+"\t"+repo.URL+"\n")
 		}
-		destinations[key] = dir
-		rows = append(rows, dir+"\t"+repo+"\n")
 	}
 	for _, row := range rows {
 		if _, err := fmt.Fprint(out.Stdout(), row); err != nil {

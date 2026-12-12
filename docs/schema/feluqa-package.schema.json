@@ -7,11 +7,12 @@
   "required": ["id", "type", "name", "status"],
   "properties": {
     "$schema": {"const": "https://feluqa.com/schema/package.json"},
-    "repo": {
-      "description": "Destination GitHub repository for split releases, as owner/name.",
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$",
-      "not": {"pattern": "/(\\.|\\.\\.|[^/]*\\.git)$"}
+    "repo": {"$ref": "#/$defs/gitRepository"},
+    "mirrors": {
+      "description": "Secondary Git destinations for the same split release.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/gitRepository"},
+      "uniqueItems": true
     },
     "id": {
       "type": "string",
@@ -60,6 +61,19 @@
       "type": "array",
       "items": {"type": "string", "minLength": 1},
       "uniqueItems": true
+    }
+  },
+  "if": {"required": ["mirrors"], "properties": {"mirrors": {"minItems": 1}}},
+  "then": {"required": ["repo"]},
+  "$defs": {
+    "gitRepository": {
+      "type": "object",
+      "required": ["type", "url"],
+      "properties": {
+        "type": {"const": "git"},
+        "url": {"type": "string", "format": "uri", "pattern": "^(https|ssh)://[^/?#\\s]+/[^?#\\s]+$"}
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

@@ -1,11 +1,6 @@
 package sdk
 
-import (
-	"encoding/json"
-	"fmt"
-	"regexp"
-	"strings"
-)
+import "fmt"
 
 // PackageKind describes the structural role of a Feluqa repository or unit.
 // Its JSON representation is the value of feluqa.type.kind in package.json.
@@ -157,33 +152,4 @@ func (packageType PackageType) Valid() bool {
 		return false
 	}
 	return packageType.Layer == nil || packageType.Layer.Valid()
-}
-
-// PackageRepo is the GitHub split destination of a Feluqa release unit.
-// Its JSON representation is an owner/name string in feluqa.repo.
-type PackageRepo string
-
-var packageRepoPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+$`)
-
-// Valid reports whether repo names a GitHub repository in owner/name form.
-func (repo PackageRepo) Valid() bool {
-	value := string(repo)
-	if !packageRepoPattern.MatchString(value) {
-		return false
-	}
-	_, name, _ := strings.Cut(value, "/")
-	return name != "." && name != ".." && !strings.HasSuffix(name, ".git")
-}
-
-// UnmarshalJSON validates declared destinations when reading package manifests.
-func (repo *PackageRepo) UnmarshalJSON(data []byte) error {
-	var value string
-	if err := json.Unmarshal(data, &value); err != nil {
-		return err
-	}
-	if !PackageRepo(value).Valid() {
-		return fmt.Errorf("invalid feluqa.repo %q, expected owner/name", value)
-	}
-	*repo = PackageRepo(value)
-	return nil
 }

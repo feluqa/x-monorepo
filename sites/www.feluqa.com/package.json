@@ -5,7 +5,10 @@
   "homepage": "https://feluqa.com",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "repo": "feluqa/www.feluqa.com",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/www.feluqa.com"
+    },
     "id": "website",
     "type": { "kind": "app", "target": "web", "category": "core" },
     "name": "Feluqa Website",
