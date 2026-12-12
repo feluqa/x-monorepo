@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feluqa.com/schema/package.json",
+  "title": "Feluqa package metadata",
+  "description": "The feluqa object within a package.json manifest.",
+  "type": "object",
+  "required": ["id", "type", "name", "status"],
+  "properties": {
+    "$schema": {"const": "https://feluqa.com/schema/package.json"},
+    "repo": {"$ref": "#/$defs/gitRepository"},
+    "mirrors": {
+      "description": "Secondary Git destinations for the same split release.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/gitRepository"},
+      "uniqueItems": true
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+    },
+    "type": {
+      "type": "object",
+      "required": ["kind", "category"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["framework", "package", "app", "cli", "starter"]
+        },
+        "target": {
+          "type": "string",
+          "enum": ["web", "desktop", "mobile", "server", "cross-platform"]
+        },
+        "category": {
+          "type": "string",
+          "enum": ["core", "product", "erp", "documentation"]
+        },
+        "layer": {"type": "integer", "minimum": 0, "maximum": 6},
+        "tags": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "name": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "icon": {"type": "string", "minLength": 1},
+    "status": {
+      "type": "string",
+      "enum": ["stable", "beta", "experimental", "planned"]
+    },
+    "since": {"type": "string", "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "dependsOn": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._/-]*$"},
+      "uniqueItems": true
+    },
+    "provides": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "if": {"required": ["mirrors"], "properties": {"mirrors": {"minItems": 1}}},
+  "then": {"required": ["repo"]},
+  "$defs": {
+    "gitRepository": {
+      "type": "object",
+      "required": ["type", "url"],
+      "properties": {
+        "type": {"const": "git"},
+        "url": {"type": "string", "format": "uri", "pattern": "^(https|ssh)://[^/?#\\s]+/[^?#\\s]+$"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
