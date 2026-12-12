@@ -1,0 +1,24 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/docs",
+  "description": "Versioned documentation and contributor guidance for Feluqa.",
+  "private": true,
+  "homepage": "https://feluqa.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/docs.git"
+  },
+  "feluqa": {
+    "id": "docs",
+    "type": {
+      "kind": "package",
+      "category": "documentation"
+    },
+    "name": "Feluqa Documentation",
+    "description": "Versioned product, package, and contributor documentation.",
+    "icon": "lucide:book-open-text",
+    "status": "beta",
+    "since": "0.4.0",
+    "dependsOn": []
+  }
+}

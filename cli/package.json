@@ -1,0 +1,28 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/cli",
+  "description": "Command-line tools for creating and managing Feluqa applications.",
+  "license": "EPL-2.0",
+  "private": true,
+  "homepage": "https://feluqa.com/cli/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/cli.git"
+  },
+  "feluqa": {
+    "id": "cli",
+    "type": {
+      "kind": "cli",
+      "target": "cross-platform",
+      "category": "core"
+    },
+    "name": "Feluqa CLI",
+    "description": "Create web and console applications from Feluqa starters.",
+    "icon": "lucide:terminal",
+    "status": "beta",
+    "since": "0.4.0",
+    "dependsOn": [
+      "feluqa"
+    ]
+  }
+}

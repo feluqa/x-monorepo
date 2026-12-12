@@ -1,0 +1,17 @@
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/website",
+  "description": "The Feluqa website, package catalog, and versioned documentation.",
+  "private": true,
+  "homepage": "https://feluqa.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/website.git"
+  },
+  "feluqa": {
+    "id": "website",
+    "type": { "kind": "app", "target": "web", "category": "product" },
+    "name": "Feluqa Website",
+    "status": "experimental"
+  }
+}

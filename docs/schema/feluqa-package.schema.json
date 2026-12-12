@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://feluqa.com/schema/package.json",
+  "title": "Feluqa ecosystem package manifest",
+  "description": "The standard package.json fields plus Feluqa catalog metadata.",
+  "type": "object",
+  "required": ["name", "description", "feluqa"],
+  "properties": {
+    "$schema": {"type": "string", "format": "uri"},
+    "name": {"type": "string", "minLength": 1},
+    "description": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "minLength": 1},
+    "type": {"enum": ["commonjs", "module"]},
+    "license": {"type": "string", "minLength": 1},
+    "private": {"type": "boolean"},
+    "homepage": {"type": "string", "format": "uri-reference"},
+    "repository": {
+      "oneOf": [
+        {"type": "string", "minLength": 1},
+        {
+          "type": "object",
+          "required": ["type", "url"],
+          "properties": {
+            "type": {"type": "string", "minLength": 1},
+            "url": {"type": "string", "format": "uri"},
+            "directory": {"type": "string", "minLength": 1}
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "feluqa": {
+      "type": "object",
+      "required": ["id", "type", "name", "status"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9][a-z0-9._/-]*$"
+        },
+        "type": {
+          "type": "object",
+          "required": ["kind", "category"],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": ["framework", "package", "app", "cli", "starter"]
+            },
+            "target": {
+              "type": "string",
+              "enum": ["web", "desktop", "mobile", "server", "cross-platform"]
+            },
+            "category": {
+              "type": "string",
+              "enum": ["core", "product", "erp", "documentation"]
+            },
+            "layer": {"type": "integer", "minimum": 0, "maximum": 6},
+            "tags": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "uniqueItems": true
+            }
+          },
+          "additionalProperties": false
+        },
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "icon": {"type": "string", "minLength": 1},
+        "status": {
+          "type": "string",
+          "enum": ["stable", "beta", "experimental", "planned"]
+        },
+        "since": {"type": "string", "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "dependsOn": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._/-]*$"},
+          "uniqueItems": true
+        },
+        "provides": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1},
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}

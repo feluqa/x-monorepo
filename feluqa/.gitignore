@@ -1,0 +1,8 @@
+/.env
+/app
+/app.exe
+/storage/*
+!/storage/.gitkeep
+
+/node_modules/
+/public/build/

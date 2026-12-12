@@ -1,0 +1,164 @@
+# Feluqa package manifests
+
+Feluqa repositories use `package.json` as the shared discovery manifest for the
+Feluqa ecosystem. It gives the website, documentation index, command-line
+tools, and architecture tooling one machine-readable place to discover a
+repository or catalogued package.
+
+This use of `package.json` does not make every repository an npm package.
+Repositories that are not published to npm set `private` to `true`; the
+manifest still provides their identity and metadata.
+
+## Example
+
+```json
+{
+  "$schema": "https://feluqa.com/schema/package.json",
+  "name": "@feluqa/forms",
+  "description": "Field options, validation, form schemas and data decoding.",
+  "license": "EPL-2.0",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/feluqa/framework.git",
+    "directory": "forms"
+  },
+  "homepage": "https://feluqa.com/forms/docs",
+  "feluqa": {
+    "id": "forms",
+    "type": {
+      "kind": "package",
+      "target": "server",
+      "category": "core",
+      "layer": 2
+    },
+    "name": "Forms",
+    "description": "Field options, validation, form schemas and data decoding.",
+    "icon": "lucide:text-cursor-input",
+    "status": "beta",
+    "since": "0.3.0",
+    "dependsOn": []
+  }
+}
+```
+
+The complete machine-readable shape is defined by
+[`../schema/feluqa-package.schema.json`](../schema/feluqa-package.schema.json).
+
+## Sources of truth
+
+Keep each kind of information in its owning format:
+
+| Information | Source of truth |
+| --- | --- |
+| Go module path, Go version, Go module dependencies | `go.mod` and `go.sum` |
+| npm package version, npm dependencies, scripts, exports and publish settings | npm fields in `package.json` |
+| Feluqa catalog identity, kind, display name, status and package relationships | `package.json` under `feluqa` |
+| Product direction and repository policy | Feluqa documentation |
+
+Do not copy Go dependencies into `feluqa.dependsOn`. That field names Feluqa
+catalog entries and expresses product or architecture relationships. Go's
+compiler and `go.mod` remain authoritative for actual Go imports. Similarly,
+`feluqa.dependsOn` is not an npm dependency list.
+
+The root standard fields keep their normal ecosystem meaning. In particular,
+`name`, `description`, `license`, `repository`, `homepage`, and `private` stay
+at the top level. Do not duplicate `version` or `license` inside `feluqa`.
+`since` means the Feluqa release that introduced the catalog item; it is not
+the current repository or npm release version.
+
+## Catalog fields
+
+Every discoverable Feluqa unit has a stable `feluqa.id`, `feluqa.type`,
+`feluqa.name`, and `feluqa.status`. The `feluqa.type` object groups `kind`,
+`target`, `category`, optional `layer`, and optional `tags`. `kind` describes the
+structural nature of the unit, `target` describes where it runs, and
+`category` describes its ecosystem or business role. Optional `tags` add
+specific facets without creating a new enum value for every combination.
+
+Use the small structural kind vocabulary:
+
+| Kind | Use |
+| --- | --- |
+| `framework` | The framework root itself |
+| `package` | A reusable package, including framework packages and extensions |
+| `app` | A hosted or end-user application |
+| `cli` | A command-line tool, for app developers or contributors |
+| `starter` | A scaffold used to create another project |
+
+Targets are `web`, `desktop`, `mobile`, `server`, and `cross-platform`. They
+describe runtime destinations, not business areas. The field is optional for
+things without a single runtime target, such as documentation and starters.
+
+Categories are `core`, `product`, `erp`, and `documentation`. The Feluqa
+website is an `app` with target `web` and category `product`. ERP is an `app`
+with category `erp`; CRM and ERP extensions are `package` entries in category
+`erp`. An ERP extension adds the `extension` tag. The shared frontend is a
+`package`, target `web`, category `core`. Framework root is kind `framework`;
+each separately catalogued unit inside it is kind `package`.
+
+The standard npm root `type` field is separate from `feluqa.type`; when
+present it must be `commonjs` or `module`. The current frontend and application
+starter use `module`. Go-only repositories omit the npm root `type` field.
+
+Use `stable`, `beta`, `experimental`, or `planned` for `status`.
+`feluqa.type.layer` is the declared position in a layered architecture, on a
+scale from 0 to 6. Framework catalog owners declare a layer, and their Go
+subpackages inherit it. Catalog entries outside a layered architecture omit
+it. An explicit 0 is a foundation layer. Omitting the field leaves the
+entry unclassified by layer. Kind, target, and category describe separate
+properties and cannot determine import direction. The catalog publishes
+the declared value under `type.layer`. `dependsOn` contains stable
+Feluqa IDs, not directory paths. `provides` describes capabilities an
+extension contributes to the ecosystem.
+
+The SDK exposes `sdk.PackageKind`, `sdk.Target`, `sdk.Category`, and `sdk.PackageLayer` in
+`feluqa.com/sdk`, grouped by `sdk.PackageType`. The enum types
+provide `Parse...`, `Valid`, and `All...` functions. `PackageLayer.Valid`
+checks the numeric range. The contributor CLI
+validates these values and carries the grouped type into its generated
+catalog. The JSON Schema mirrors the same vocabularies for non-Go consumers.
+
+## Discovery and ownership
+
+One manifest describes one catalog entry. A Go subpackage without its own
+catalog identity inherits the nearest owning manifest. Add a nested manifest
+only when that directory is independently named, documented, or governed by
+architecture rules. This keeps a large Go module from duplicating its root
+metadata in every directory.
+
+Repository manifests identify repositories; nested manifests identify
+packages or product modules within them. A repository can therefore contain
+multiple catalog entries without pretending each entry is a separate Git
+repository or Go module. `repository.directory` points to the source directory
+when the catalog entry lives below the repository root.
+
+The website and tooling should discover entries by reading these manifests,
+not by maintaining parallel package lists. They can then build package pages,
+documentation links, dependency maps, release views, and CLI discovery from
+the same data. A generated index is a cache or build artifact, never a second
+hand-maintained source of truth.
+
+## Private and publishable repositories
+
+`private: true` prevents npm publication. It does not mean the repository is
+secret, internal-only, or excluded from the Feluqa catalog. A future Go module
+or GitHub repository can have this manifest without becoming an npm package.
+Only the frontend package currently uses npm publication fields such as
+`version`, `exports`, and `publishConfig`.
+
+## Adding a repository or package
+
+1. Add the standard npm fields and Feluqa metadata to its `package.json`.
+2. Choose a stable ID and a kind from the ecosystem vocabulary.
+3. Declare only genuine Feluqa-level relationships in `dependsOn`.
+4. Keep repository and package-manager details in their own standard fields.
+5. Add the repository to the workspace index and documentation when it is part
+   of the active workspace.
+6. Validate the manifest against the published schema and run the repository's
+   architecture and release checks.
+
+The framework currently checks its catalog manifests as part of its
+architecture test. The standalone schema is intended to let the site,
+contributor CLI, and future repositories validate the same contract without
+depending on framework internals.

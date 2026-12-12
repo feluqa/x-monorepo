@@ -1,0 +1,8 @@
+[build]
+cmd = "go build -o ./storage/framework/air/app ."
+entrypoint = ["./storage/framework/air/app"]
+include_ext = ["go", "html", "json"]
+exclude_dir = ["node_modules", "public", "storage", "vendor"]
+
+[misc]
+clean_on_exit = true
