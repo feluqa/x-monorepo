@@ -1,0 +1,33 @@
+{
+  "manuals": [
+    {
+      "directory": "00-index",
+      "pages": [
+        "00-getting-started.md",
+        "01-application.md",
+        "02-cli.md",
+        "03-commands.md",
+        "04-frontend.md",
+        "05-extensions.md",
+        "06-packages/00-panel.md",
+        "06-packages/01-forms.md",
+        "06-packages/02-erp.md",
+        "07-releases.md",
+        "08-vision.md",
+        "09-monorepo.md",
+        "10-package-manifests.md",
+        "11-framework-roadmap.md",
+        "12-contributing.md"
+      ]
+    },
+    {
+      "directory": "01-design-system",
+      "pages": [
+        "00-identity.md",
+        "01-foundations.md",
+        "02-components.md",
+        "03-integration.md"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,10 @@
 ---
 title: "Getting started"
-description: "- Go 1.27.5"
+manual-title: "Feluqa documentation"
+manual-description: "Application and framework documentation for Feluqa."
+manual-icon: ../../../../assets/brand/logos/mark-ink.png
+manual-route: docs/{page}
+description: "Start a Feluqa application and prepare the Go and frontend toolchains."
 ---
 ## Requirements
 

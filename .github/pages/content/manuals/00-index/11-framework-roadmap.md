@@ -1,6 +1,6 @@
 ---
 title: "Framework roadmap"
-description: "This is the active follow-up plan for the framework as of 2026-12-11. It is based on"
+description: "Review the current framework work and planned implementation steps."
 ---
 This is the active follow-up plan for the framework as of 2026-12-11. It is based on
 [product vision](../prologue/vision.en.md), which is the product direction and the authority for product

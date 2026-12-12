@@ -1,6 +1,6 @@
 ---
 title: "Commands"
-description: "Commands implement `feluqa.Command` and use `feluqa.com/console` for output,"
+description: "Register application commands through the Feluqa console API."
 ---
 Commands implement `feluqa.Command` and use `feluqa.com/console` for output,
 prompts, progress, and exit status. Register them in `bootstrap.Options()`.

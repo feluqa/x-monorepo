@@ -1594,3 +1594,26 @@ body.site-shell ::-webkit-scrollbar-track-piece {
     transition: none;
   }
 }
+
+html,body{min-height:100%}
+body.site-shell{min-height:100vh;display:flex;flex-direction:column}
+body.site-shell #site-header{flex:none}
+body.site-shell #app{flex:1 0 auto;width:100%;min-height:0}
+body.site-shell #site-footer{flex:none;margin-top:auto}
+
+/* Compact navigation */
+body.site-shell nav{min-height:62px;gap:.35rem .9rem;font-size:.82rem}
+body.site-shell .nav-links{gap:.9rem}
+@media(max-width:820px){body.site-shell nav{min-height:54px;gap:.45rem}}
+
+/* Logo examples in the design-system manual */
+.identity-logo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.25rem 0 2rem}
+.identity-logo-card{display:flex;min-height:150px;flex-direction:column;justify-content:center;gap:.8rem;margin:0;padding:1.1rem;border:1px solid var(--line);border-radius:8px}
+.identity-logo-card a{display:grid;min-height:82px;place-items:center}
+.identity-logo-card img{width:auto;max-width:100%;max-height:84px;object-fit:contain}
+.identity-mark-grid .identity-logo-card img{max-height:150px}
+.identity-asset-grid .identity-logo-card img{max-height:170px}
+.identity-logo-card figcaption{font-size:.82rem;line-height:1.45}
+.identity-logo-light{background:var(--feluqa-paper);color:var(--feluqa-ink)}
+.identity-logo-dark{background:var(--feluqa-ink);color:var(--feluqa-paper)}
+.identity-logo-dark figcaption{color:var(--feluqa-paper)}

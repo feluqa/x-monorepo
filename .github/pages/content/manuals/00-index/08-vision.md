@@ -1,6 +1,6 @@
 ---
 title: "Vision and architecture"
-description: "Feluqa is an open-source project for building, operating, and extending business"
+description: "Learn the goals and architectural direction behind Feluqa."
 ---
 Feluqa is an open-source project for building, operating, and extending business
 software. Its long-term direction is a coherent family of self-hostable

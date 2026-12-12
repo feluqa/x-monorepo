@@ -1,6 +1,6 @@
 ---
 title: "Application"
-description: "The starter keeps application ownership visible in the module named `app`:"
+description: "Configure application boot, features, packages, and runtime services."
 ---
 The starter keeps application ownership visible in the module named `app`:
 

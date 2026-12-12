@@ -1,6 +1,6 @@
 ---
 title: "Package manifests"
-description: "Feluqa repositories use `package.json` as the shared discovery manifest for the"
+description: "Describe Feluqa projects and repositories with package manifests."
 ---
 Feluqa repositories use `package.json` as the shared discovery manifest for the
 Feluqa ecosystem. It gives the website, documentation index, command-line

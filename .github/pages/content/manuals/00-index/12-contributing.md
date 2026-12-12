@@ -1,6 +1,6 @@
 ---
 title: "Contributing"
-description: "How to contribute code, run checks, and prepare changes to Feluqa."
+description: "Contribute code, run project checks, and prepare pull requests."
 ---
 
 # Contributing

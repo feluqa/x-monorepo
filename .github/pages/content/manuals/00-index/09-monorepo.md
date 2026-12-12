@@ -1,6 +1,6 @@
 ---
 title: "Monorepo"
-description: "All active source lives in [feluqa/x-monorepo](https://github.com/feluqa/x-monorepo)."
+description: "Understand the source layout and package boundaries in Feluqa."
 ---
 All active source lives in [feluqa/x-monorepo](https://github.com/feluqa/x-monorepo).
 Go modules, the npm frontend, applications, and release artifacts retain

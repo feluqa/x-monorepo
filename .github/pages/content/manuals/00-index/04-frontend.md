@@ -1,6 +1,6 @@
 ---
 title: "Frontend"
-description: "The shared `@feluqa/frontend` package provides the React and Inertia runtime"
+description: "Build application pages with the shared React and Inertia frontend."
 ---
 The shared `@feluqa/frontend` package provides the React and Inertia runtime
 and Vite integration. Application-owned pages and styles belong in this
