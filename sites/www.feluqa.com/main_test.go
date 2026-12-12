@@ -25,8 +25,9 @@ func TestCatalogAndVersionedDocs(t *testing.T) {
 		{"/docs/v0.4.0/", "User guide", 200},
 		{"/docs/v0.3.0/", "404", 404},
 		{"/forms?go-get=1", "feluqa.com git https://github.com/feluqa/x-monorepo src/framework", 200},
-		{"/cli/commands?go-get=1", "feluqa.com/cli git https://github.com/feluqa/x-monorepo products/cli", 200},
-		{"/website?go-get=1", "feluqa.com/website git https://github.com/feluqa/x-monorepo products/www.feluqa.com", 200},
+		{"/cli/commands?go-get=1", "feluqa.com/cli git https://github.com/feluqa/x-monorepo products/cli/main", 200},
+		{"/framework-cli?go-get=1", "feluqa.com/framework-cli git https://github.com/feluqa/x-monorepo products/cli/dev", 200},
+		{"/website?go-get=1", "feluqa.com/website git https://github.com/feluqa/x-monorepo sites/www.feluqa.com", 200},
 		{"/schema/package.json", `{"type":"object"}`, 200},
 	} {
 		w := httptest.NewRecorder()

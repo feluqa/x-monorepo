@@ -1,17 +1,13 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/website",
   "description": "The Feluqa website, package catalog, and versioned documentation.",
   "private": true,
   "homepage": "https://feluqa.com",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "products/www.feluqa.com"
-  },
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": "feluqa/www.feluqa.com",
     "id": "website",
-    "type": { "kind": "app", "target": "web", "category": "product" },
+    "type": { "kind": "app", "target": "web", "category": "core" },
     "name": "Feluqa Website",
     "status": "experimental"
   }

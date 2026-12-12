@@ -1,15 +1,11 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/docs",
   "description": "Versioned documentation and contributor guidance for Feluqa.",
   "private": true,
   "homepage": "https://feluqa.com/docs",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "docs"
-  },
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": "feluqa/docs",
     "id": "docs",
     "type": {
       "kind": "package",

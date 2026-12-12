@@ -1,16 +1,11 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "feluqa-app",
   "description": "Starter application for Feluqa's feluqa new command.",
   "license": "EPL-2.0",
   "homepage": "https://feluqa.com/starter/docs",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/starter"
-  },
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "starter",
     "type": {
       "kind": "starter",

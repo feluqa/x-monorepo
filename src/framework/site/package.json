@@ -1,9 +1,9 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/site",
   "description": "HTML templates and static pages served by a Feluqa application.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "site",
     "type": {
       "kind": "package",
@@ -16,11 +16,6 @@
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Site"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/framework/site"
   },
   "homepage": "https://feluqa.com/site/docs"
 }

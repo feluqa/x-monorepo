@@ -1,9 +1,9 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/config",
   "description": "Application configuration loading and validation.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "config",
     "type": {
       "kind": "package",
@@ -16,11 +16,6 @@
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Configuration"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/framework/config"
   },
   "homepage": "https://feluqa.com/config/docs"
 }

@@ -1,7 +1,7 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/frontend",
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "frontend",
     "type": {
       "kind": "package",

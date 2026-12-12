@@ -36,7 +36,7 @@ func main() {
 	addr := flag.String("listen", "127.0.0.1:8080", "HTTP listen address")
 	release := flag.String("catalog", "", "generated Feluqa manifest.json")
 	docsDir := flag.String("docs", "", "versioned docs directory")
-	extra := flag.String("packages", "", "comma-separated paths to product package manifests")
+	extra := flag.String("packages", "", "comma-separated paths to Feluqa package manifests")
 	flag.Parse()
 	if *release == "" || *docsDir == "" {
 		log.Fatal("provide -catalog and -docs")
@@ -211,10 +211,14 @@ func serveImport(w http.ResponseWriter, route string) {
 	prefix, directory := "feluqa.com", "src/framework"
 	first, _, _ := strings.Cut(route, "/")
 	switch first {
-	case "cli", "framework-cli", "erp":
-		prefix, directory = prefix+"/"+first, "products/"+first
+	case "cli":
+		prefix, directory = prefix+"/"+first, "products/cli/main"
+	case "framework-cli":
+		prefix, directory = prefix+"/"+first, "products/cli/dev"
+	case "erp":
+		prefix, directory = prefix+"/"+first, "products/erp"
 	case "website":
-		prefix, directory = prefix+"/"+first, "products/www.feluqa.com"
+		prefix, directory = prefix+"/"+first, "sites/www.feluqa.com"
 	case "extension-demo":
 		prefix, directory = prefix+"/"+first, "examples/extension-demo"
 	}

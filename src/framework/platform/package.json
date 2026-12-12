@@ -1,9 +1,9 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/platform",
   "description": "Cross-platform system, hardware, memory, and standard directory inspection.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "platform",
     "type": {
       "kind": "package",
@@ -16,11 +16,6 @@
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Platform"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/framework/platform"
   },
   "homepage": "https://feluqa.com/platform/docs"
 }

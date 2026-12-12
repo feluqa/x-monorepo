@@ -206,6 +206,7 @@ type ownerMetadata struct {
 	Dir         string
 	ID          string
 	Type        sdk.PackageType
+	Repo        sdk.PackageRepo
 	Name        string
 	NPMName     string
 	Description any

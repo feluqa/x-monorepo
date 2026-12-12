@@ -7,10 +7,10 @@ Feluqa is a Go framework and product ecosystem maintained in
 | --- | --- |
 | [src/framework](src/framework/) | Go framework and React frontend |
 | [src/starter](src/starter/) | Web and console templates used by `feluqa new` |
-| [products/cli](products/cli/) | Application developer CLI |
-| [products/framework-cli](products/framework-cli/) | Contributor and release CLI |
+| [products/cli/main](products/cli/main/) | Application developer CLI |
+| [products/cli/dev](products/cli/dev/) | Contributor and release CLI |
 | [products/erp](products/erp/) | ERP platform with CRM |
-| [products/www.feluqa.com](products/www.feluqa.com/) | Website, package catalog, docs delivery, and Go import metadata |
+| [sites/www.feluqa.com](sites/www.feluqa.com/) | Website, package catalog, docs delivery, and Go import metadata |
 | [docs](docs/) | Versioned documentation |
 | [examples](examples/) | Application and extension examples |
 | [other](other/) | Experiments outside the distribution tree |

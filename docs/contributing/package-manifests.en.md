@@ -13,18 +13,13 @@ manifest still provides their identity and metadata.
 
 ```json
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/forms",
   "description": "Field options, validation, form schemas and data decoding.",
   "license": "EPL-2.0",
   "private": true,
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/framework/forms"
-  },
   "homepage": "https://feluqa.com/forms/docs",
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "forms",
     "type": {
       "kind": "package",
@@ -42,7 +37,7 @@ manifest still provides their identity and metadata.
 }
 ```
 
-The complete machine-readable shape is defined by
+The schema validates the content of the `feluqa` object and is defined by
 [`../schema/feluqa-package.schema.json`](../schema/feluqa-package.schema.json).
 
 ## Sources of truth
@@ -54,6 +49,7 @@ Keep each kind of information in its owning format:
 | Go module path, Go version, Go module dependencies | `go.mod` and `go.sum` |
 | npm package version, npm dependencies, scripts, exports and publish settings | npm fields in `package.json` |
 | Feluqa catalog identity, kind, display name, status and package relationships | `package.json` under `feluqa` |
+| GitHub destination of a split release | `feluqa.repo` in the release unit manifest |
 | Product direction and repository policy | Feluqa documentation |
 
 Do not copy Go dependencies into `feluqa.dependsOn`. That field names Feluqa
@@ -91,7 +87,7 @@ describe runtime destinations, not business areas. The field is optional for
 things without a single runtime target, such as documentation and starters.
 
 Categories are `core`, `product`, `erp`, and `documentation`. The Feluqa
-website is an `app` with target `web` and category `product`. ERP is an `app`
+website is an `app` with target `web` and category `core`. ERP is an `app`
 with category `erp`; CRM and ERP extensions are `package` entries in category
 `erp`. An ERP extension adds the `extension` tag. The shared frontend is a
 `package`, target `web`, category `core`. Framework root is kind `framework`;
@@ -127,11 +123,16 @@ only when that directory is independently named, documented, or governed by
 architecture rules. This keeps a large Go module from duplicating its root
 metadata in every directory.
 
-Repository manifests identify repositories; nested manifests identify
-packages or product modules within them. A repository can therefore contain
-multiple catalog entries without pretending each entry is a separate Git
-repository or Go module. `repository.directory` points to the source directory
-when the catalog entry lives below the repository root.
+Set `feluqa.repo` to a GitHub `owner/name` on the manifest that owns a split
+release. For example, ERP declares `"repo": "feluqa/erp"` inside `feluqa`.
+Contributor tools derive the source directory from the manifest's location.
+Nested packages shipped with the parent leave the field absent. The starter
+ZIP is released through the monorepo and leaves the field absent as well.
+
+Use `feluqa-framework repo:list` to see all declared destinations and their
+discovered source paths. npm's optional root `repository` is used for the
+published frontend package to link to its source. Feluqa tools use
+`feluqa.repo` for split destinations.
 
 The website and tooling should discover entries by reading these manifests,
 not by maintaining parallel package lists. They can then build package pages,
@@ -152,11 +153,9 @@ Only the frontend package currently uses npm publication fields such as
 1. Add the standard npm fields and Feluqa metadata to its `package.json`.
 2. Choose a stable ID and a kind from the ecosystem vocabulary.
 3. Declare only genuine Feluqa-level relationships in `dependsOn`.
-4. Keep repository and package-manager details in their own standard fields.
-5. Add the repository to the workspace index and documentation when it is part
-   of the active workspace.
-6. Validate the manifest against the published schema and run the repository's
-   architecture and release checks.
+4. Declare `feluqa.repo` if the unit has a split destination.
+5. Validate the `feluqa` object against the published schema and run the
+   applicable architecture and release checks.
 
 The framework currently checks its catalog manifests as part of its
 architecture test. The standalone schema is intended to let the site,

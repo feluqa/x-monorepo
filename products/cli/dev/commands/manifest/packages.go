@@ -24,6 +24,7 @@ type packageManifest struct {
 	DevDependencies      any    `json:"devDependencies"`
 	Feluqa               struct {
 		ID          string          `json:"id"`
+		Repo        sdk.PackageRepo `json:"repo"`
 		Type        sdk.PackageType `json:"type"`
 		Name        any             `json:"name"`
 		Icon        any             `json:"icon"`
@@ -79,7 +80,7 @@ func packageMetadata(root, version, license string) (map[string]ownerMetadata, e
 		ownerName, _ := raw.Feluqa.Name.(string)
 		owners[dir] = ownerMetadata{
 			Dir: dir, ID: raw.Feluqa.ID, Name: ownerName, NPMName: raw.Name,
-			Type:        raw.Feluqa.Type,
+			Type: raw.Feluqa.Type, Repo: raw.Feluqa.Repo,
 			Description: raw.Description, License: license, Version: version,
 			Icon: raw.Feluqa.Icon, Status: raw.Feluqa.Status,
 			Since: raw.Feluqa.Since, DependsOn: raw.Feluqa.DependsOn, Provides: raw.Feluqa.Provides,
@@ -132,6 +133,9 @@ func packageCatalog(root string, packages []goPackage, owners map[string]ownerMe
 		}
 		if meta.Name == "" || meta.NPMName == "" || meta.Description == nil || meta.License == nil || meta.Icon == nil || meta.Status == nil || meta.Type.Layer == nil || meta.Since == nil || !meta.Type.Valid() {
 			return nil, fmt.Errorf("Go package catalog owner %s lacks required npm/Feluqa metadata", primary.ImportPath)
+		}
+		if meta.Repo != "" {
+			entry["repo"] = meta.Repo
 		}
 		catalog = append(catalog, entry)
 	}

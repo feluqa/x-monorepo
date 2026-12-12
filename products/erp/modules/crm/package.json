@@ -1,9 +1,9 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/modules-crm",
   "description": "Optional customer relationship module plugin.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "modules/crm",
     "type": {
       "kind": "package",
@@ -18,11 +18,6 @@
       "modules/common"
     ],
     "name": "CRM module"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "products/erp/modules/crm"
   },
   "homepage": "https://feluqa.com/erp/docs/crm"
 }

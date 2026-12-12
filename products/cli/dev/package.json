@@ -1,16 +1,12 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/framework-cli",
   "description": "Contributor and release workflows for Feluqa framework repositories.",
   "license": "EPL-2.0",
   "private": true,
   "homepage": "https://feluqa.com/framework-cli/docs",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "products/framework-cli"
-  },
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": "feluqa/framework-cli",
     "id": "framework-cli",
     "type": {
       "kind": "cli",

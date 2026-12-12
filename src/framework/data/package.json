@@ -1,9 +1,9 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
   "name": "@feluqa/data",
   "description": "Database query operations and record persistence drivers.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
     "id": "data",
     "type": {
       "kind": "package",
@@ -16,11 +16,6 @@
     "since": "0.3.0",
     "dependsOn": [],
     "name": "Data"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "src/framework/data"
   },
   "homepage": "https://feluqa.com/data/docs"
 }

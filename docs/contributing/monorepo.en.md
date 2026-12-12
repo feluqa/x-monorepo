@@ -7,17 +7,24 @@ independent versions. Work in each module directory with `GOWORK=off`.
 | Release | Source directory | Tag or artifact |
 | --- | --- | --- |
 | Go framework (`feluqa.com`) | `src/framework/` | `src/framework/vX.Y.Z` |
-| Developer CLI (`feluqa.com/cli`) | `products/cli/` | `products/cli/vX.Y.Z` |
-| Contributor CLI (`feluqa.com/framework-cli`) | `products/framework-cli/` | `products/framework-cli/vX.Y.Z` |
+| Developer CLI (`feluqa.com/cli`) | `products/cli/main/` | `products/cli/main/vX.Y.Z` |
+| Contributor CLI (`feluqa.com/framework-cli`) | `products/cli/dev/` | `products/cli/dev/vX.Y.Z` |
 | ERP (`feluqa.com/erp`) | `products/erp/` | `products/erp/vX.Y.Z` |
-| Website (`feluqa.com/website`) | `products/www.feluqa.com/` | `products/www.feluqa.com/vX.Y.Z` |
+| Website (`feluqa.com/website`) | `sites/www.feluqa.com/` | `sites/www.feluqa.com/vX.Y.Z` |
 | Extension demo (`feluqa.com/extension-demo`) | `examples/extension-demo/` | `examples/extension-demo/vX.Y.Z` |
 | Application starter | `src/starter/` | `starter/vX.Y.Z`, with `feluqa-starter.zip` |
 | React frontend | `src/framework/frontend/` | `@feluqa/frontend` on npm |
 | Documentation | `docs/` | Versioned content deployed with the website |
 
-Product directories identify what is shipped. Website directories use their
-public hostnames. Repository-level GitHub configuration lives at `.github/`.
+Product CLI sources are grouped under `products/cli/`. Each CLI has its own
+Go module, and the contributor CLI stays outside application dependency
+graphs. First-party sites live under `sites/` and use their public hostnames.
+Repository-level GitHub configuration lives at `.github/`.
+
+A release unit declares its optional split destination in `feluqa.repo`.
+The source path comes from the location of its manifest. Run
+`feluqa-framework repo:list` to inspect the declarations. Contributions go
+to the monorepo. Split destinations are intended for read-only releases.
 
 The website serves four-field `go-import` metadata for the Go modules. The
 fourth field maps the public module path to the correct directory. Go 1.25 and

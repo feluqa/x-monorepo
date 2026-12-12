@@ -1,9 +1,10 @@
 {
-  "$schema": "https://feluqa.com/schema/package.json",
-  "name": "@feluqa/modules-erp",
-  "description": "Optional enterprise resource planning module plugin.",
+  "name": "@feluqa/erp",
+  "description": "Enterprise resource planning platform for Feluqa applications.",
   "private": true,
   "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": "feluqa/erp",
     "id": "modules/erp",
     "type": {
       "kind": "app",
@@ -17,12 +18,7 @@
     "dependsOn": [
       "modules/common"
     ],
-    "name": "ERP module"
-  },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/feluqa/x-monorepo.git",
-    "directory": "products/erp"
+    "name": "Feluqa ERP"
   },
   "homepage": "https://feluqa.com/erp/docs"
 }

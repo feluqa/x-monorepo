@@ -9,6 +9,7 @@ maintenance commands from the framework checkout:
 ```sh
 feluqa-framework architecture:scan
 feluqa-framework manifest:build
+feluqa-framework repo:list
 feluqa-framework recipe verify
 feluqa-framework recipe release:check
 feluqa-framework recipe release:publish --dry-run

@@ -394,3 +394,10 @@ internal/e2e/panel/                                 # HTTP/host acceptance tests
 
 - Moved the billing extension sample out of `framework/examples` into the standalone `feluqa-home/extension-demo` Go module (`feluqa.com/extension-demo`), with its own README, module manifest, Feluqa package metadata, and license. The framework generator lifecycle test now builds its own temporary extension fixture, so the framework repository no longer relies on a sibling example checkout.
 - Reworked the web starter README to describe Feluqa and the starter's actual scope, and placed the version-indexed application guides in the separate `feluqa/docs` repository at `v0.4.0/`. The project vision and active framework roadmap now live in `docs/prologue/` and `docs/contributing/` respectively.
+
+## Monorepo release metadata
+
+Split release units declare their destination in `feluqa.repo`. The
+contributor CLI derives the source directory from each manifest. The schema
+served by the website describes the nested Feluqa object. The package
+published to npm retains its standard npm repository metadata.
