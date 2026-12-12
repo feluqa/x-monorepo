@@ -1,57 +1,48 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>Feluqa: a platform for business software</title>
-		<meta
-			name="description"
-			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
-		/>
-		<link rel="canonical" href="https://feluqa.com/" />
-		<link rel="stylesheet" href="assets/brand/tokens.css" />
-		<meta property="og:type" content="website" />
-		<meta property="og:title" content="Feluqa: a platform for business software" />
-		<meta
-			property="og:description"
-			content="Open-source platform for building business applications with Go and React: documentation, packages and source."
-		/>
-		<meta property="og:url" content="https://feluqa.com/" />
-		<meta property="og:image" content="https://feluqa.com/assets/brand/social/feluqa-og.png" />
-		<meta name="twitter:card" content="summary_large_image" />
-		<link rel="icon" href="assets/brand/icons/favicon-32.png" />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;600&family=JetBrains+Mono&family=Manrope:wght@700;800&display=swap"
-			rel="stylesheet"
-		/>
-		<script>
-			let t;
-			try {
-				t = localStorage.theme;
-			} catch (e) {}
-			document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
-			document.documentElement.classList.add("js");
-		</script>
-		<link rel="stylesheet" href="pages/assets/css/feluqa-github-pages.css">
-		<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "Organization",
-				"name": "Feluqa",
-				"url": "https://feluqa.com/",
-				"logo": "https://feluqa.com/assets/brand/logos/wordmark-color.png",
-				"sameAs": ["https://github.com/feluqa"],
-				"founder": {
-					"@type": "Person",
-					"name": "Yassine El Moumen"
-				}
-			}
-		</script>
-	</head>
-	<body class="site-shell" data-docs-root="../docs/">
-		<div id="site-header"></div>
-		<main id="app" tabindex="-1" aria-live="polite"></main>
-		<div id="site-footer"></div>
-		<script type="module" src="pages/assets/router.mjs"></script>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Feluqa: a platform for business software</title>
+    <meta name="description" content="Open-source platform for building business applications with Go and React: documentation, packages and source." />
+    <link rel="canonical" href="https://feluqa.com/" />
+    <link rel="stylesheet" href="assets/brand/tokens.css" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Feluqa: a platform for business software" />
+    <meta property="og:description" content="Open-source platform for building business applications with Go and React: documentation, packages and source." />
+    <meta property="og:url" content="https://feluqa.com/" />
+    <meta property="og:image" content="https://feluqa.com/assets/brand/social/feluqa-og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="assets/brand/icons/favicon-32.png" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;550;600&family=JetBrains+Mono&family=Manrope:wght@700;800&display=swap" rel="stylesheet" />
+    <script>
+      let t;
+      try {
+        t = localStorage.theme;
+      } catch (e) {}
+      document.documentElement.dataset.theme = t || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="stylesheet" href="pages/assets/css/feluqa-github-pages.css">
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Feluqa",
+        "url": "https://feluqa.com/",
+        "logo": "https://feluqa.com/assets/brand/logos/wordmark-color.png",
+        "sameAs": ["https://github.com/feluqa"],
+        "founder": {
+          "@type": "Person",
+          "name": "Yassine El Moumen"
+        }
+      }
+    </script>
+  </head>
+  <body class="site-shell" data-docs-root="../docs/">
+    <div id="site-header"></div>
+    <main id="app" tabindex="-1" aria-live="polite"></main>
+    <div id="site-footer"></div>
+    <script type="module" src="pages/assets/router.mjs"></script>
+  </body>
 </html>
