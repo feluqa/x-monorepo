@@ -1519,3 +1519,78 @@ body.site-shell .nav-links{display:flex;align-items:center;gap:1.45rem}
   body.site-shell .nav-links a:last-child{border-bottom:0}
   body.site-shell [data-theme-toggle]{padding:.38rem .58rem;font-size:.72rem;white-space:nowrap}
 }
+
+body.site-shell #site-footer{padding-block:.55rem}
+body.site-shell .site-footer-inner{padding-block:.45rem}
+@media(max-width:820px){body.site-shell .site-footer-inner{gap:.35rem;padding-block:.45rem}}
+
+/** ------------------ scrollbar ------------------ **/
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+  background: var(--panel);
+  transition: all 1s ease;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-track-piece {
+  border-inline-start: 1px solid var(--line);
+  background: var(--panel);
+  transition: all 1s ease;
+}
+
+::-webkit-scrollbar-thumb,
+::-webkit-scrollbar-thumb:hover {
+  min-height: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--ink) !important;
+  transition: all 1s ease;
+}
+
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:start:decrement,
+::-webkit-scrollbar-button:end:increment,
+::-webkit-scrollbar-button:vertical:start:decrement,
+::-webkit-scrollbar-button:vertical:end:increment,
+::-webkit-scrollbar-button:horizontal:start:decrement,
+::-webkit-scrollbar-button:horizontal:end:increment {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-resizer {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) var(--line);
+  }
+}
+
+body.site-shell ::-webkit-scrollbar-track,
+body.site-shell ::-webkit-scrollbar-track-piece {
+  border-inline-start-color: color-mix(in srgb, var(--line) 72%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::-webkit-scrollbar,
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-track-piece,
+  ::-webkit-scrollbar-thumb,
+  ::-webkit-scrollbar-thumb:hover {
+    transition: none;
+  }
+}
