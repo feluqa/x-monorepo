@@ -1,15 +1,14 @@
-# Feluqa site
+# Feluqa site pages
 
-Publish this directory's parent as the repository root of `feluqa/.github`
-using GitHub Pages. Serve the checked-in files directly. The site uses
-`index.html` as a shared shell and `404.html` to hand direct links such as
-`/docs/forms/` back to the browser router. The initial response for a deep
-link is HTTP 404, followed by the shell restoring the requested URL.
+Manuals are listed by ID in `content/manuals/index.json`. Each manual's
+`index.md` front matter defines its title, description, icon, route, and
+ordered page-to-file mapping. Each Markdown page keeps its title and summary
+in its own front matter. There are no per-manual JSON metadata files.
 
-The sidebar in `content/docs.html` pairs the public URLs with the Markdown
-under `content/manual/`. These files are the published copies of the
-monorepo's articles. Update a published copy when changing its source article.
-The design system reads its guides from `../design-system/guides/`.
+The `index` manual serves `/docs/<page>`. The `design-system` manual serves
+`/docs/design-system/<page>`. The documentation shell reads attributes from
+`content/docs.html`; the shared router fills its selector and page list from
+the Markdown front matter.
 
-Marked and DOMPurify run from the local browser distributions in
-`assets/vendor/`, alongside their licenses.
+Marked and DOMPurify run from the checked-in browser distributions in
+`assets/vendor/`.

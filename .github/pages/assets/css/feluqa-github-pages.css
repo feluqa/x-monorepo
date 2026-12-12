@@ -1485,3 +1485,22 @@ body.site-shell #app[aria-busy="true"] {
     transition: none !important;
   }
 }
+
+/* Documentation manual navigation */
+.document-sidebar{display:flex;flex-direction:column;gap:.8rem}
+.document-manual-heading{display:flex;align-items:flex-start;gap:.65rem;padding:0 0 .6rem;border-bottom:1px solid var(--line)}
+.document-manual-heading img{width:1.25rem;height:1.25rem;object-fit:contain}
+.document-manual-heading strong{display:block;color:var(--ink);font-size:.92rem}
+.document-manual-heading p{margin:.25rem 0 0;color:var(--muted);font-size:.78rem;line-height:1.45}
+.document-collection-label{display:grid;gap:.35rem;color:var(--muted);font-size:.74rem}
+.document-collection-label select{width:100%;padding:.5rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:var(--panel);color:var(--ink);font:inherit}
+.document-pages{display:grid;gap:.08rem}
+.document-pages a{display:block;padding:.28rem .5rem;border-left:2px solid var(--line);color:var(--muted);font-size:.82rem;line-height:1.4;text-decoration:none}
+.document-pages a:hover,.document-pages a[aria-current=page]{border-color:var(--accent);color:var(--accent)}
+
+.document-sidebar{display:flex;flex-direction:column;gap:.8rem}.document-manual-heading{display:flex;gap:.65rem;padding:0 0 .6rem;border-bottom:1px solid var(--line)}.document-manual-heading img{width:1.25rem;height:1.25rem;object-fit:contain}.document-manual-heading p{margin:.25rem 0 0;color:var(--muted);font-size:.78rem}.document-manual-picker{display:grid;gap:.35rem;color:var(--muted);font-size:.74rem}.document-manual-picker select{width:100%;padding:.5rem .6rem;border:1px solid var(--line);border-radius:.45rem;background:var(--panel);color:var(--ink);font:inherit}.document-pages{display:grid;gap:.08rem}.document-pages a{display:block;padding:.28rem .5rem;border-left:2px solid var(--line);font-size:.82rem;text-decoration:none}.document-pages a[aria-current=page],.document-pages a:hover{border-color:var(--accent);color:var(--accent)}
+
+.design-toc{margin:0;padding:.35rem 0}
+.design-toc a{padding:.25rem .5rem}
+
+.document-summary{margin:0 0 1.5rem;color:var(--muted);font-size:1.05rem;line-height:1.55}

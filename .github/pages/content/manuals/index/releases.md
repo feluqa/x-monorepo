@@ -1,5 +1,7 @@
-# Releases and Deployment
-
+---
+title: "Releases"
+description: "The starter's Go module requires Feluqa Framework `v0.4.0`. The module path is"
+---
 ## Framework and starter versions
 
 The starter's Go module requires Feluqa Framework `v0.4.0`. The module path is

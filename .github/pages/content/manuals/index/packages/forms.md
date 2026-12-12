@@ -1,5 +1,7 @@
-# Reactive Feluqa forms
-
+---
+title: "Forms"
+description: "Feluqa forms keep the application's typed inputs on the server and render the"
+---
 Feluqa forms keep the application's typed inputs on the server and render the
 field definitions in React. Hide a field with `HiddenIf`, enforce a requirement
 with `RequiredIf`, and drop an inapplicable value at submission with `OmitIf`.

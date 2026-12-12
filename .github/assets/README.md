@@ -11,4 +11,4 @@ Shared identity and organization files for Feluqa.
 - [Product assets](assets/brand/) and [copy presets](assets/brand/manifest.json) for application releases.
 - [Editorial imagery](assets/editorial/) for stories, profiles, and marketing pages.
 
-The [product integration guide](design-system/guides/integration.md) explains how to copy a preset into an application's public directory.
+The [product integration guide](../pages/content/manuals/design-system/integration.md) explains how to copy a preset into an application's public directory.

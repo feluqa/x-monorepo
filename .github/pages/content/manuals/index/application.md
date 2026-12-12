@@ -1,5 +1,7 @@
-# Application Structure and Boot
-
+---
+title: "Application"
+description: "The starter keeps application ownership visible in the module named `app`:"
+---
 The starter keeps application ownership visible in the module named `app`:
 
 | Directory | Owns |

@@ -1,5 +1,7 @@
-# Feluqa Framework: Remaining Work
-
+---
+title: "Framework roadmap"
+description: "This is the active follow-up plan for the framework as of 2026-12-11. It is based on"
+---
 This is the active follow-up plan for the framework as of 2026-12-11. It is based on
 [product vision](../prologue/vision.en.md), which is the product direction and the authority for product
 boundaries. It lists work still to do; completed restructuring steps are intentionally omitted.

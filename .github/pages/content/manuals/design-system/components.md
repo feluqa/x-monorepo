@@ -1,7 +1,7 @@
-# Components and accessibility
-
-[Design system](../README.md) / [Visual reference](../../index.html#design-system#components)
-
+---
+title: "Components and accessibility"
+description: "Use these patterns when building product UI. Existing application components"
+---
 Use these patterns when building product UI. Existing application components
 remain responsible for behavior and use their local theme integration.
 

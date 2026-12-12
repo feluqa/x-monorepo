@@ -1,5 +1,7 @@
-# Application Commands
-
+---
+title: "Commands"
+description: "Commands implement `feluqa.Command` and use `feluqa.com/console` for output,"
+---
 Commands implement `feluqa.Command` and use `feluqa.com/console` for output,
 prompts, progress, and exit status. Register them in `bootstrap.Options()`.
 

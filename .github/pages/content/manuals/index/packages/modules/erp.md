@@ -1,5 +1,7 @@
-# ERP quote workflow
-
+---
+title: "ERP"
+description: "The ERP quote workflow supports individual and business customers,"
+---
 The ERP quote workflow supports individual and business customers,
 tenant-scoped accounts, and line items. The host applies the quote storage
 schema and supplies the authenticated actor through the ERP plugin. The ERP

@@ -1,5 +1,7 @@
-# About Feluqa
-
+---
+title: "Vision and architecture"
+description: "Feluqa is an open-source project for building, operating, and extending business"
+---
 Feluqa is an open-source project for building, operating, and extending business
 software. Its long-term direction is a coherent family of self-hostable
 products: a framework, an ERP with CRM capabilities, a database and schema

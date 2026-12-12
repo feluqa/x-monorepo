@@ -1,5 +1,7 @@
-# Console-only Starter
-
+---
+title: "CLI"
+description: "Use the CLI starter when the application needs scheduled work, automation,"
+---
 Use the CLI starter when the application needs scheduled work, automation,
 maintenance commands, or a console interface without the web panel:
 

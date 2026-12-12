@@ -1,21 +1,12 @@
-<div class="view" id="docs">
+<div class="view" id="docs" data-manual-index="pages/content/manuals/index.json">
   <div class="wrap doc">
-    <aside class="side" aria-label="Documentation">
-      <a href="docs/getting-started/" data-source="v0.4.0/getting-started.md">Getting started</a>
-      <a href="docs/application/" data-source="v0.4.0/application.md">Application</a>
-      <a href="docs/cli/" data-source="v0.4.0/cli.md">CLI</a>
-      <a href="docs/commands/" data-source="v0.4.0/commands.md">Commands</a>
-      <a href="docs/frontend/" data-source="v0.4.0/frontend.md">Frontend</a>
-      <a href="docs/extensions/" data-source="v0.4.0/extensions.md">Extensions</a>
-      <a href="docs/panel/" data-source="v0.4.0/packages/panel.md">Panel</a>
-      <a href="docs/forms/" data-source="v0.4.0/packages/forms.md">Forms</a>
-      <a href="docs/erp/" data-source="v0.4.0/packages/modules/erp.md">ERP</a>
-      <a href="docs/releases/" data-source="v0.4.0/releases.md">Releases</a>
-      <a href="docs/vision/" data-source="prologue/vision.en.md">Vision and architecture</a>
-      <a href="docs/monorepo/" data-source="contributing/monorepo.en.md">Monorepo</a>
-      <a href="docs/package-manifests/" data-source="contributing/package-manifests.en.md">Package manifests</a>
-      <a href="docs/framework-roadmap/" data-source="contributing/framework-roadmap.en.md">Roadmap</a>
+    <aside class="side document-sidebar" aria-label="Documentation navigation">
+      <div class="document-manual-heading" data-manual-heading></div>
+      <label class="document-manual-picker">Manual
+        <select data-manual-select aria-label="Choose a manual"></select>
+      </label>
+      <nav class="document-pages" data-manual-pages aria-label="Manual pages"></nav>
     </aside>
-    <article data-doc-content></article>
+    <article data-manual-content></article>
   </div>
 </div>

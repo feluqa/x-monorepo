@@ -1,5 +1,7 @@
-# Feluqa Panel
-
+---
+title: "Panel"
+description: "The panel packages compose Go pages and send a wire structure to the React"
+---
 The panel packages compose Go pages and send a wire structure to the React
 renderer through Inertia. Page visits and form submissions use the Inertia
 protocol. Component lookups and server actions use JSON endpoints.

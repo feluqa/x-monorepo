@@ -1,5 +1,7 @@
-# Extensions
-
+---
+title: "Extensions"
+description: "Feluqa extensions are separate Go modules. An extension exports `New() sdk.Extension`,"
+---
 Feluqa extensions are separate Go modules. An extension exports `New() sdk.Extension`,
 returns its Feluqa ID, and registers owned resources through `feluqa.Registrar`.
 The application selects an extension ID in its root `package.json`; the static

@@ -1,5 +1,7 @@
-# Getting Started
-
+---
+title: "Getting started"
+description: "- Go 1.27.5"
+---
 ## Requirements
 
 - Go 1.27.5

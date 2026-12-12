@@ -1,5 +1,7 @@
-# Feluqa monorepo
-
+---
+title: "Monorepo"
+description: "All active source lives in [feluqa/x-monorepo](https://github.com/feluqa/x-monorepo)."
+---
 All active source lives in [feluqa/x-monorepo](https://github.com/feluqa/x-monorepo).
 Go modules, the npm frontend, applications, and release artifacts retain
 independent versions. Work in each module directory with `GOWORK=off`.

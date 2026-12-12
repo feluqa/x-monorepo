@@ -1,7 +1,7 @@
-# Foundations
-
-[Design system](../README.md) / [Visual reference](../../index.html#design-system#foundations)
-
+---
+title: "Foundations"
+description: "| Identity color | Value | Role |"
+---
 ## Color
 
 | Identity color | Value | Role |
@@ -10,7 +10,7 @@
 | Midnight Ink | `#020049` | Sail emblem and light-theme primary action |
 | Sail Paper | `#F9F9F9` | The interior field of the color emblem |
 
-Use [semantic tokens](../../assets/brand/tokens.css) in product components.
+Use [semantic tokens](../../../../assets/brand/tokens.css) in product components.
 Use `--feluqa-text` on `--feluqa-surface` or `--feluqa-panel`, and pair
 `--feluqa-action` with `--feluqa-on-action`. Orange works as a decorative
 accent. Use the semantic text, link, and status colors for information people
