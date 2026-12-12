@@ -1,6 +1,4 @@
 ---
-id: design-system
-navigation: docs
 route: docs/design-system/{page}
 title: "Feluqa design system"
 description: "Identity, visual foundations, accessible components, and product integration."

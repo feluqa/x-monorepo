@@ -1,6 +1,4 @@
 ---
-id: index
-navigation: docs
 route: docs/{page}
 title: "Feluqa documentation"
 description: "Application and framework documentation for Feluqa."
