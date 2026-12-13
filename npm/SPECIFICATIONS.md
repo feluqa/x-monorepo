@@ -69,11 +69,11 @@ catalog or to adopt Vite merely to render HTML elements.
 
 The default Feluqa Vite integration should make the common case direct: import
 the HTML runtime and use
-`<feluqa-icon name="feluqa/search"></feluqa-icon>` for a built-in icon. For
+`<feluqa-icon name="search"></feluqa-icon>` for a built-in icon. Vite can set
+the preferred icon set and the ordered sets included in the build. For
 additional catalog icons, the plugin resolves used names, emits the selected
 sprite, and supplies its URL to the runtime. Dynamic icon names require a
-declared allow-list. Missing names fail the build with the source location
-where possible.
+declared allow-list. Missing names use the runtime's built-in fallback icon.
 
 The built-in sprite is part of the `@feluqa/html-elements` package and is
 available without application-level icon configuration. The application Vite
@@ -410,21 +410,29 @@ The icon catalog is the canonical source for those vectors. The
 `html-elements` release build selects the default set and includes its compact
 sprite as a package asset. It is available by default and is loaded as an asset
 on demand; it is not inlined as thousands of SVG strings in the JavaScript
-runtime. Default icon names use the `feluqa/` namespace. Additional icons can
-be selected from `@feluqa/icons` by an application build. The API uses stable
-icon names, not caller-provided URLs or SVG strings:
+runtime. Applications use bare names for the preferred icon set, so common
+markup stays independent of the chosen artwork:
 
 ```html
-<feluqa-icon name="feluqa/search" aria-label="Search"></feluqa-icon>
-<feluqa-icon name="feluqa/check" decorative></feluqa-icon>
-<feluqa-icon name="lucide/scan-search" aria-label="Inspect"></feluqa-icon>
+<feluqa-icon name="home" aria-label="Home"></feluqa-icon>
+<feluqa-icon name="check" decorative></feluqa-icon>
+<feluqa-icon name="scan-search" aria-label="Inspect"></feluqa-icon>
 ```
+
+An explicit source namespace may be used when a particular set is required,
+for example `lucide/search` or `heroicons/academic-cap`. Prefer bare names in
+application markup unless the design intentionally depends on a specific set.
 
 Icons are vector SVG, so they remain crisp at different display sizes. The
 element renders native `<svg>` and `<use>` markup referencing the generated,
-same-origin sprite. The runtime resolves built-in names without extra app
-configuration; the Vite integration supplies the additional sprite URL and
-manifest for selected catalog names. Decorative icons are hidden from
+same-origin sprite. The runtime resolves bare names against icon sets in a
+deterministic order. Vite may configure a preferred set and the included set
+order; without that configuration, the Feluqa set is first, followed by the
+other registered sets in manifest order. Resolution uses the first set that
+contains the requested name. An explicit namespace selects that set directly.
+If no included set contains the name, render the built-in
+`circle-question-mark` fallback. The Vite integration supplies the sprite URL
+and manifest for selected catalog names. Decorative icons are hidden from
 assistive technology; named icons expose an accessible image name. The
 contract defines size, `currentColor` behavior, missing-icon behavior, and
 direction-sensitive icon metadata. Arbitrary caller-provided SVG is never
@@ -516,8 +524,9 @@ change; they are not a promise that every application ships every icon.
 ### Runtime and development dependency
 
 The `@feluqa/html-elements` package build uses the icon source catalog to create
-its default sprite. Applications that use only the built-in Feluqa icons need
-no direct dependency on `@feluqa/icons`; the default sprite ships with
+its default sprite, including the `circle-question-mark` fallback.
+Applications that use only the built-in Feluqa icons need no direct dependency
+on `@feluqa/icons`; the default sprite ships with
 `@feluqa/html-elements`. Applications that use additional catalog icons use
 `@feluqa/icons` as an optional development/build dependency. Their build tool
 reads only the requested icons and emits a sprite plus manifest into the
@@ -528,7 +537,7 @@ not need the full npm catalog or a catalog JavaScript bundle at runtime.
 SVG `<svg>` and `<use>` references to display a name from the generated sprite:
 
 ```html
-<feluqa-icon name="feluqa/home" aria-label="Home"></feluqa-icon>
+<feluqa-icon name="home" aria-label="Home"></feluqa-icon>
 <feluqa-icon name="lucide/scan-search" aria-label="Inspect"></feluqa-icon>
 ```
 
@@ -546,14 +555,16 @@ icons from a remote CDN by default.
 
 ### Icon names and manifest
 
-Names are stable, namespaced identifiers. Built-in names use the `feluqa/`
-namespace (for example, `feluqa/search`); catalog names retain their source
-namespace, such as `lucide/search` and `heroicons/academic-cap`. The manifest
-maps each identifier to its source file, viewBox, source collection,
-license/provenance record, and directionality metadata. The built-in namespace
-is a curated public alias set, while source namespaces identify catalog assets.
-Renaming or removing a public identifier is a compatibility change for
-applications and saved website-builder content.
+Icon names are stable identifiers. A bare name such as `home` resolves against
+the ordered sets in the application build: Vite's configured preferred set is
+first when provided; otherwise the Feluqa set is first, followed by other
+included sets in deterministic manifest order. The first set containing that
+name wins. A source-qualified name such as `lucide/home` explicitly selects a
+set and bypasses this search order. If resolution fails, the runtime displays
+the built-in `circle-question-mark` icon. The manifest maps each qualified
+identifier to its source file, viewBox, source collection, license/provenance
+record, and directionality metadata. Renaming or removing a public identifier
+is a compatibility change for applications and saved website-builder content.
 
 The manifest also records aliases only when they are intentional and
 documented. It must not expose raw filesystem paths as the public API. The
