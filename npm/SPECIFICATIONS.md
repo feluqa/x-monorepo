@@ -11,7 +11,7 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 | Package | Owns | Depends on |
 | --- | --- | --- |
 | `@feluqa/icons` | Source SVG catalog and build-time icon manifest/sprite generation | Browser platform APIs |
-| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; `@feluqa/icons` at build time |
+| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; icon assets selected from `@feluqa/icons` when the package is built |
 | `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
 
 There is no separate `html-core` or `html-extension` npm package. Runtime
@@ -34,14 +34,17 @@ Importing an HTML contract must not register custom elements as a side effect.
                            @feluqa/icons
 ```
 
-`@feluqa/icons` is a build-time dependency, not a required browser JavaScript
-runtime dependency. A build selects the icon names an application uses and
-emits an optimized SVG sprite and manifest into the application's public
-assets. Those generated assets are served at runtime. `@feluqa/html-elements`
-provides `<feluqa-icon>` and resolves names against the generated manifest/sprite.
-It must not bundle all catalog SVGs into its JavaScript entry point. Applications
-with server-provided icon names declare an allow-list for the build; a project
-that intentionally needs every icon may opt to ship the full catalog.
+`@feluqa/icons` is a build-time asset source, not a required browser JavaScript
+runtime dependency. `@feluqa/html-elements` ships a compact, curated default
+sprite for common Feluqa UI icons. Its package build selects those vectors from
+the catalog and includes the sprite as a package asset; applications using only
+these icons do not need a direct `@feluqa/icons` dependency. An application
+build may select additional names and emit an optimized sprite and manifest
+into its public assets. Those generated assets are served at runtime. The
+runtime must not bundle the full catalog into its JavaScript entry point.
+Applications with server-provided icon names declare an allow-list for the
+build; a project that intentionally needs every icon may opt to ship the full
+catalog.
 
 The frontend consumes shared definitions through explicit exports or generated
 artifacts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
@@ -66,10 +69,16 @@ catalog or to adopt Vite merely to render HTML elements.
 
 The default Feluqa Vite integration should make the common case direct: import
 the HTML runtime and use
-`<feluqa-icon name="lucide/search"></feluqa-icon>`; the plugin resolves used
-names, emits the sprite, and supplies its URL to the runtime. Dynamic icon
-names require a declared allow-list. Missing names fail the build with the
-source location where possible.
+`<feluqa-icon name="feluqa/search"></feluqa-icon>` for a built-in icon. For
+additional catalog icons, the plugin resolves used names, emits the selected
+sprite, and supplies its URL to the runtime. Dynamic icon names require a
+declared allow-list. Missing names fail the build with the source location
+where possible.
+
+The built-in sprite is part of the `@feluqa/html-elements` package and is
+available without application-level icon configuration. The application Vite
+plugin handles only additional catalog icons and merges their generated sprite
+and manifest with the built-in icon registry.
 
 ## Shared component contract
 
@@ -381,30 +390,52 @@ but must agree on the contract's observable meaning. React components belong to
 
 ### SVG icons and themes
 
-`<feluqa-icon>` is part of this package and consumes the generated assets from
-`@feluqa/icons`. Its normal API uses a stable icon name, not a caller-provided
-URL or SVG string:
+`<feluqa-icon>` is part of this package. `@feluqa/html-elements` ships a small,
+curated default sprite for common Feluqa interface needs, so an application
+does not need to install the full icon catalog for everyday controls. The
+default set covers navigation, common actions, status, and account concepts;
+its final contents are chosen from Feluqa's actual UI needs and kept in one
+consistent visual style.
+
+The initial curation should favor frequently used, domain-neutral controls:
+home, menu, close, search, chevron and directional arrows, plus, check,
+warning, info, user, calendar, filter, refresh, save, trash, download, upload,
+lock, bell, clock, folder, and heart. This is a starting shortlist, not a
+requirement to include every named icon. Keep the shipped set small, review it
+against real Feluqa screens, and omit icons that are redundant or rarely used.
+Brand marks and product-specific artwork belong in the optional catalog, not
+the default UI sprite.
+
+The icon catalog is the canonical source for those vectors. The
+`html-elements` release build selects the default set and includes its compact
+sprite as a package asset. It is available by default and is loaded as an asset
+on demand; it is not inlined as thousands of SVG strings in the JavaScript
+runtime. Default icon names use the `feluqa/` namespace. Additional icons can
+be selected from `@feluqa/icons` by an application build. The API uses stable
+icon names, not caller-provided URLs or SVG strings:
 
 ```html
-<feluqa-icon name="lucide/search" aria-label="Search"></feluqa-icon>
-<feluqa-icon name="heroicons/academic-cap" decorative></feluqa-icon>
+<feluqa-icon name="feluqa/search" aria-label="Search"></feluqa-icon>
+<feluqa-icon name="feluqa/check" decorative></feluqa-icon>
+<feluqa-icon name="lucide/scan-search" aria-label="Inspect"></feluqa-icon>
 ```
 
 Icons are vector SVG, so they remain crisp at different display sizes. The
 element renders native `<svg>` and `<use>` markup referencing the generated,
-same-origin sprite. The build provides the sprite URL and manifest without
-requiring callers to construct SVG markup. Decorative icons are hidden from
+same-origin sprite. The runtime resolves built-in names without extra app
+configuration; the Vite integration supplies the additional sprite URL and
+manifest for selected catalog names. Decorative icons are hidden from
 assistive technology; named icons expose an accessible image name. The
 contract defines size, `currentColor` behavior, missing-icon behavior, and
 direction-sensitive icon metadata. Arbitrary caller-provided SVG is never
 treated as trusted input.
 
-The build tool includes only requested icons by default. Names used by dynamic
-server data must be listed in the app's icon allow-list. The full catalog is an
-explicit opt-in because including all 7,688 source files in every app would
-increase installed and deployed assets unnecessarily. Provide light and dark
-semantic tokens, forced-colors behavior, RTL support, and host override points
-through CSS custom properties.
+The build tool includes only requested catalog icons by default. Names used by
+dynamic server data must be listed in the app's icon allow-list. The full
+catalog is an explicit opt-in because including all 7,688 source files in every
+app would increase installed and deployed assets unnecessarily. Provide light
+and dark semantic tokens, forced-colors behavior, RTL support, and host override
+points through CSS custom properties.
 
 The source catalog includes Lucide, Heroicons, Simple Icons, and a small custom
 set. Preserve each source's required license notices and any per-icon
@@ -484,17 +515,21 @@ change; they are not a promise that every application ships every icon.
 
 ### Runtime and development dependency
 
-Applications use `@feluqa/icons` as a development/build dependency. The build
-tool reads the catalog and emits a sprite plus manifest into the application's
-public assets. Production serves those generated assets. It does not need the
-full npm catalog or a catalog JavaScript bundle at runtime.
+The `@feluqa/html-elements` package build uses the icon source catalog to create
+its default sprite. Applications that use only the built-in Feluqa icons need
+no direct dependency on `@feluqa/icons`; the default sprite ships with
+`@feluqa/html-elements`. Applications that use additional catalog icons use
+`@feluqa/icons` as an optional development/build dependency. Their build tool
+reads only the requested icons and emits a sprite plus manifest into the
+application's public assets. Production serves those generated assets. It does
+not need the full npm catalog or a catalog JavaScript bundle at runtime.
 
 `@feluqa/html-elements` owns the `<feluqa-icon>` custom element. It uses native
 SVG `<svg>` and `<use>` references to display a name from the generated sprite:
 
 ```html
-<feluqa-icon name="lucide/search" aria-label="Search"></feluqa-icon>
-<feluqa-icon name="heroicons/academic-cap" decorative></feluqa-icon>
+<feluqa-icon name="feluqa/home" aria-label="Home"></feluqa-icon>
+<feluqa-icon name="lucide/scan-search" aria-label="Inspect"></feluqa-icon>
 ```
 
 The application build supplies the generated sprite location and validates
@@ -511,11 +546,14 @@ icons from a remote CDN by default.
 
 ### Icon names and manifest
 
-Names are stable, namespaced identifiers such as `lucide/search` and
-`heroicons/academic-cap`. The manifest maps each identifier to its source file,
-viewBox, source collection, license/provenance record, and directionality
-metadata. Renaming or removing a public identifier is a compatibility change
-for applications and saved website-builder content.
+Names are stable, namespaced identifiers. Built-in names use the `feluqa/`
+namespace (for example, `feluqa/search`); catalog names retain their source
+namespace, such as `lucide/search` and `heroicons/academic-cap`. The manifest
+maps each identifier to its source file, viewBox, source collection,
+license/provenance record, and directionality metadata. The built-in namespace
+is a curated public alias set, while source namespaces identify catalog assets.
+Renaming or removing a public identifier is a compatibility change for
+applications and saved website-builder content.
 
 The manifest also records aliases only when they are intentional and
 documented. It must not expose raw filesystem paths as the public API. The
