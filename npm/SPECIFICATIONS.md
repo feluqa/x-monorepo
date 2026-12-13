@@ -137,13 +137,17 @@ export default defineConfig({
 
 The current plugin defaults to `resources/js/pages` and `public/build`. It
 discovers app and declared package pages, builds the shared React/Inertia entry
-and styles, and validates its packaged Inertia source contract. The target
-plugin registers the shared HTML elements and composes asset selection through
+and styles, and validates its packaged Inertia source contract. The Vite plugin
+also accepts explicit view directories to scan for Feluqa icon references in
+server-rendered templates, including `.html` and `.blade.php` files. Configure
+these directories once; the scanner includes referenced SVGs automatically.
+The target plugin registers the shared HTML elements and composes asset selection through
 the same resolver as the plain HTML integration. Built-in Feluqa icons should work
 without installing the full `@feluqa/html-assets` catalog. Extra catalog
-assets are discovered from static references where possible; applications
-with server-selected names provide an allow-list through an optional plugin
-setting. The application does not repeat the Inertia contract version or
+assets are discovered by scanning configured view directories for static
+references; applications with server-selected names provide an allow-list
+through an optional plugin setting. React 19 or newer is required by `@feluqa/frontend`. The application does not
+repeat the Inertia contract version or
 output directory in its normal configuration. Advanced overrides remain
 optional and must be documented by the released plugin.
 
@@ -198,8 +202,13 @@ Vite manifest. Importing the plugin includes the small core registration
 runtime, so HTML authored in `.html`, PHP, or another server template can use
 core Feluqa elements without a separate bootstrap import. Applications that do
 not use Vite register elements with the documented browser entrypoint
-themselves. The plugin discovers static asset references in Vite inputs.
-Names rendered only by a backend require a build-time allow-list. Optional
+themselves. The plugin discovers static asset references in Vite inputs and explicitly
+configured server view directories (for example `.html` and `.blade.php`).
+The scanner adds referenced icon SVGs to the build automatically. Names
+rendered only from backend data still require a build-time allow-list. In Vite
+development, requesting an icon absent from scanned references and the
+allow-list emits an explicit console warning before the production fallback is
+used. Optional
 router, Markdown, Mermaid, and extra catalogs are included only when their
 documented elements or imports are used; the plugin then emits only the
 referenced code and assets. Extra catalog sets require `@feluqa/html-assets`
@@ -586,8 +595,12 @@ load their parsers.
   registration. Importing contracts or tokens must not register elements.
 - Use safe DOM operations and text nodes. Do not put translations, user data,
   or parser output into `innerHTML`.
-- Keep light DOM as the default. Use Shadow DOM only when it solves a concrete
-  isolation problem and the element documents its parts and CSS hooks.
+- Keep Light DOM as the default. Prefix every component-owned class and
+  selector with its Feluqa element name (for example, `feluqa-status-badge__*`)
+  to prevent styles from leaking into or colliding with host CSS. Use `@scope`
+  where supported by the package browser targets and useful for stronger
+  scoping. Use Shadow DOM only when it solves a concrete isolation problem and
+  the element documents its parts and CSS hooks.
 - Preserve keyboard behavior, focus, accessible names and states, form
   semantics, RTL direction, reduced motion, forced colors, and zoom.
 
@@ -803,7 +816,10 @@ explicitly started on a root. Applications with changing data call
 only the generated nodes associated with that key. In-place mutation does not
 trigger updates. The runtime installs no document-wide observer and does not
 poll. Updates use full replacement of generated nodes; keyed diffing and node
-reuse are out of scope. Descendant custom elements may disconnect and
+reuse are out of scope. `data-feluqa-each` is intended for static or
+infrequently updated lists and is discouraged for lists containing interactive
+`<input>` fields, because replacement loses focus, selection, and transient
+input state. Descendant custom elements may disconnect and
 reconnect, so they must tolerate that lifecycle. Focus, selection, and
 transient DOM state inside replaced nodes are not preserved; applications that
 need to preserve such state should avoid replacing the list during that
@@ -825,7 +841,9 @@ defaults, events when present, and essential accessibility behavior. Add
 fields only when a real component needs them. Do not hand-maintain a second JSON
 contract or a parallel React implementation.
 
-The React adapter belongs to `@feluqa/frontend` and provides ergonomic JSX
+`@feluqa/frontend` requires React 19 or newer. React 19 natively supports
+custom-element properties and events, so no React 18 compatibility adapter is
+required. The React adapter belongs to `@feluqa/frontend` and provides ergonomic JSX
 props/events while rendering that custom element. Its generated declarations
 and adapter metadata come from the contract. The adapter must preserve native
 custom-element behavior and events. UI-SDK may provide React-only composition
@@ -894,8 +912,13 @@ build relative fragment URLs from the current route. Browser conformance tests
 must cover duplicate icon names across sets, simultaneous default and app
 sprites, a `<base href>` element, and a nested URL path.
 
-The build tool includes only requested catalog icons by default. Names used by
-dynamic server data must be listed in the app's icon allow-list. The full
+The build tool includes requested catalog icons by default, scanning Vite inputs
+and configured server view directories (such as `.html` and `.blade.php`).
+Configure those directories in the Feluqa Vite plugin so developers do not have
+to maintain a second list of static template references. Names used only by
+dynamic server data must be listed in the app's icon allow-list; Vite
+development warns in the console when a requested name is missing from both
+the scan and allow-list. The full
 catalog is an explicit opt-in because including all 7,688 source files in every
 app would increase installed and deployed assets unnecessarily. Provide light
 and dark semantic tokens, forced-colors behavior, RTL support, and host override
@@ -1026,9 +1049,11 @@ loaded automatically merely because their files are present in the package.
 Prefer web-ready formats such as WOFF2, with fallback formats only when needed.
 
 The application build supplies generated asset locations and validates
-allow-listed names. If names can come from server data, the app declares an
-allow-list so the build includes those assets. A name absent at runtime uses
-the documented icon fallback. A project that intentionally supports arbitrary
+allow-listed names. The Vite integration scans configured view directories for
+static icon references; names that can come from server data still go in the
+allow-list so the build includes those assets. In Vite development, a requested
+name missing from both sources produces a console warning. A name absent in
+production uses the documented icon fallback. A project that intentionally supports arbitrary
 catalog icons may include the full sprite and accept its size cost.
 
 The component contract defines decorative and named accessibility modes,
