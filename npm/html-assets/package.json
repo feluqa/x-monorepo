@@ -34,7 +34,29 @@
       "asset manifest and build-time selection"
     ]
   },
-  "files": ["icons", "illustrations", "fonts", "LICENSES.md", "README.md", "scripts"],
-  "scripts": { "build": "node ./scripts/build-assets.mjs" },
-  "engines": { "node": ">=20" }
+  "files": [
+    "icons",
+    "illustrations",
+    "fonts",
+    "LICENSES.md",
+    "README.md",
+    "manifest.json",
+    "notices",
+    "scripts"
+  ],
+  "scripts": {
+    "manifest:generate": "node ./scripts/create-manifest.mjs",
+    "build": "node ./scripts/build-assets.mjs",
+    "format": "prettier --write package.json manifest.json scripts/**/*.mjs",
+    "format:check": "prettier --check package.json manifest.json scripts/**/*.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1"
+  },
+  "devDependencies": {
+    "prettier": "3.10.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

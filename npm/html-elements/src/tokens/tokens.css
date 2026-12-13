@@ -1,11 +1,28 @@
 @layer feluqa.tokens {
   :root {
-    color-scheme: light dark;
-    --feluqa-color-text: light-dark(#171717, #f5f5f5);
-    --feluqa-color-surface: light-dark(#ffffff, #171717);
-    --feluqa-color-border: light-dark(#d4d4d4, #525252);
+    --feluqa-color-text: #171717;
+    --feluqa-color-surface: #ffffff;
+    --feluqa-color-border: #d4d4d4;
     --feluqa-radius-control: 0.375rem;
     --feluqa-space-control: 0.5rem;
   }
-  @media (forced-colors: active) { :root { --feluqa-color-text: CanvasText; --feluqa-color-surface: Canvas; --feluqa-color-border: ButtonText; } }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-feluqa-theme='light']) {
+      --feluqa-color-text: #f5f5f5;
+      --feluqa-color-surface: #171717;
+      --feluqa-color-border: #525252;
+    }
+  }
+  :root[data-feluqa-theme='dark'] {
+    --feluqa-color-text: #f5f5f5;
+    --feluqa-color-surface: #171717;
+    --feluqa-color-border: #525252;
+  }
+  @media (forced-colors: active) {
+    :root {
+      --feluqa-color-text: CanvasText;
+      --feluqa-color-surface: Canvas;
+      --feluqa-color-border: ButtonText;
+    }
+  }
 }

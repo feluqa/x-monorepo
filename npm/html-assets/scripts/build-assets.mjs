@@ -1,21 +1,293 @@
-import { access, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const manifest = resolve(root, 'manifest.json');
-try {
-  await access(manifest);
-  const data = JSON.parse(await readFile(manifest, 'utf8'));
-  if (!Array.isArray(data.assets)) throw new Error('manifest must contain an assets array');
-  for (const asset of data.assets) {
-    if (!asset.id || !asset.path || !asset.kind || !asset.provenance?.license || !asset.provenance?.source) {
-      throw new Error(`Asset record is missing identity or verified provenance: ${asset.id ?? asset.path ?? '(unknown)'}`);
-    }
-    if (asset.path.includes('..') || asset.path.startsWith('/')) throw new Error(`Asset path must be package-relative: ${asset.path}`);
-  }
-} catch (error) {
-  console.error(`html-assets cannot be built: ${error.message}`);
-  console.error('Add and review npm/html-assets/manifest.json with verified provenance for every included asset.');
-  process.exitCode = 1;
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const parser = new XMLParser({
+  attributeNamePrefix: '',
+  ignoreAttributes: false,
+  processEntities: false,
+  preserveOrder: true,
+  trimValues: false,
+});
+const allowedElements = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'rect',
+  'line',
+  'polyline',
+  'polygon',
+  'ellipse',
+]);
+const allowedAttributes = new Set([
+  'viewBox',
+  'd',
+  'fill',
+  'fill-rule',
+  'stroke',
+  'stroke-width',
+  'stroke-linecap',
+  'stroke-linejoin',
+  'stroke-dasharray',
+  'stroke-dashoffset',
+  'opacity',
+  'cx',
+  'cy',
+  'r',
+  'rx',
+  'ry',
+  'x',
+  'y',
+  'x1',
+  'y1',
+  'x2',
+  'y2',
+  'width',
+  'height',
+  'points',
+  'transform',
+  'fill-opacity',
+  'stroke-opacity',
+  'vector-effect',
+  'clip-rule',
+  'xmlns',
+  'aria-hidden',
+  'role',
+  'data-slot',
+]);
+const svgNamespace = 'http://www.w3.org/2000/svg';
+const escapeXml = (value) =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+const localName = (name) => name.split(':').at(-1);
+
+function fail(message) {
+  throw new Error(message);
 }
+
+function validateNode(node, assetId) {
+  const name = Object.keys(node).find((key) => key !== ':@');
+  if (!name || !allowedElements.has(localName(name)))
+    fail(`${assetId}: forbidden or missing SVG element ${name ?? '(unknown)'}`);
+  const attributes = node[':@'] ?? {};
+  for (const [attribute, value] of Object.entries(attributes)) {
+    const key = localName(attribute);
+    if (!allowedAttributes.has(key) || key.toLowerCase().startsWith('on'))
+      fail(`${assetId}: forbidden SVG attribute ${key}`);
+    if (key !== 'xmlns' && /url\s*\(|javascript:|data:|https?:/i.test(String(value)))
+      fail(`${assetId}: external or executable SVG reference`);
+  }
+  const children = node[name];
+  if (!Array.isArray(children)) return;
+  for (const child of children) {
+    if (child['#text']?.trim()) fail(`${assetId}: unexpected SVG text content`);
+    if (Object.keys(child).some((key) => key !== ':@' && key !== '#text'))
+      validateNode(child, assetId);
+  }
+}
+
+function serializeNode(node) {
+  const name = Object.keys(node).find((key) => key !== ':@');
+  if (!name) return '';
+  const attributes = Object.entries(node[':@'] ?? {})
+    .map(([key, value]) => ` ${localName(key)}="${escapeXml(String(value))}"`)
+    .join('');
+  const children = node[name];
+  if (!Array.isArray(children) || children.length === 0)
+    return `<${localName(name)}${attributes}/>`;
+  return `<${localName(name)}${attributes}>${children.map(serializeNode).join('')}</${localName(name)}>`;
+}
+
+function validateBinaryAsset(asset, bytes) {
+  const extension = asset.extension?.toLowerCase();
+  if (!extension) fail(`${asset.id}: binary assets need an explicit extension`);
+
+  if (asset.kind === 'font') {
+    const signature = bytes.subarray(0, 4).toString('ascii');
+    const valid =
+      (extension === '.woff2' && signature === 'wOF2') ||
+      (extension === '.woff' && signature === 'wOFF') ||
+      (extension === '.otf' && signature === 'OTTO') ||
+      (extension === '.ttf' && bytes.subarray(0, 4).equals(Buffer.from([0, 1, 0, 0])));
+    if (!valid) fail(`${asset.id}: font extension does not match its file signature`);
+    return;
+  }
+
+  if (asset.kind !== 'illustration') fail(`${asset.id}: unsupported asset kind ${asset.kind}`);
+  const isPng =
+    extension === '.png' &&
+    bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const isJpeg =
+    extension === '.jpg' || extension === '.jpeg'
+      ? bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+      : false;
+  const isWebp =
+    extension === '.webp' &&
+    bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    bytes.subarray(8, 12).toString('ascii') === 'WEBP';
+  const isAvif =
+    extension === '.avif' && bytes.subarray(4, 12).toString('ascii').includes('ftypavif');
+  if (!isPng && !isJpeg && !isWebp && !isAvif)
+    fail(`${asset.id}: unsupported or invalid illustration file signature`);
+}
+
+async function readCatalog() {
+  const path = resolve(packageRoot, 'manifest.json');
+  const catalog = JSON.parse(await readFile(path, 'utf8'));
+  if (catalog.schemaVersion !== 1 || !Array.isArray(catalog.assets))
+    fail('manifest.json must use schemaVersion 1 and contain an assets array');
+  const entries = new Map();
+  for (const asset of catalog.assets) {
+    if (
+      !asset.id ||
+      !asset.path ||
+      !asset.kind ||
+      !asset.provenance?.source ||
+      !Array.isArray(asset.provenance?.licenses) ||
+      !Array.isArray(asset.provenance?.notices)
+    ) {
+      fail(`incomplete asset provenance record: ${asset.id ?? '(unknown)'}`);
+    }
+    if (entries.has(asset.id)) fail(`duplicate asset ID: ${asset.id}`);
+    entries.set(asset.id, asset);
+  }
+  return entries;
+}
+
+async function build() {
+  const [, , ...args] = process.argv;
+  const outputIndex = args.indexOf('--out');
+  if (outputIndex < 0 || !args[outputIndex + 1])
+    fail(
+      'usage: node scripts/build-assets.mjs --out <directory> [--icons id,id] [--illustrations id,id] [--fonts id,id]',
+    );
+  const outDir = resolve(process.cwd(), args[outputIndex + 1]);
+  const sourceDirectoryIndex = args.indexOf('--source-dir');
+  const iconSourceDirectory =
+    sourceDirectoryIndex >= 0 ? resolve(process.cwd(), args[sourceDirectoryIndex + 1]) : undefined;
+  const selectedIds = new Set();
+  if (args.includes('--all')) {
+    const catalog = await readCatalog();
+    for (const id of catalog.keys()) selectedIds.add(id);
+  }
+  for (const kind of ['icons', 'illustrations', 'fonts']) {
+    const index = args.indexOf(`--${kind}`);
+    if (index >= 0)
+      for (const id of (args[index + 1] ?? '').split(',').filter(Boolean))
+        selectedIds.add(id.includes('/') ? id : `${kind.slice(0, -1)}/${id}`);
+  }
+  const catalog = await readCatalog();
+  const selected = [...selectedIds].sort().map((id) => {
+    const asset = catalog.get(id);
+    if (!asset) fail(`unknown or unreviewed asset: ${id}`);
+    return asset;
+  });
+  await mkdir(outDir, { recursive: true });
+  const notices = new Map();
+  const output = [];
+  const iconSymbols = [];
+  for (const asset of selected) {
+    const sourcePath =
+      asset.kind === 'icon' && iconSourceDirectory
+        ? resolve(iconSourceDirectory, `${asset.sourceFile}.svg`)
+        : resolve(packageRoot, asset.path);
+    if (!(asset.kind === 'icon' && iconSourceDirectory)) {
+      const pathFromRoot = relative(packageRoot, sourcePath);
+      if (isAbsolute(pathFromRoot) || pathFromRoot.startsWith(`..${sep}`))
+        fail(`${asset.id}: source path escapes the package`);
+    }
+    const raw = await readFile(sourcePath);
+    if (raw.byteLength > 200_000) fail(`${asset.id}: asset exceeds the 200 KiB safety limit`);
+    const source = raw.toString('utf8');
+    if (asset.kind !== 'icon') {
+      validateBinaryAsset(asset, raw);
+      const fileName = `${createHash('sha256').update(asset.id).digest('hex').slice(0, 16)}${asset.extension}`;
+      await writeFile(resolve(outDir, fileName), raw);
+      output.push({ id: asset.id, kind: asset.kind, file: fileName });
+      continue;
+    }
+    if (/<!DOCTYPE|<!ENTITY/i.test(source))
+      fail(`${asset.id}: doctype and entity declarations are forbidden`);
+    const validation = XMLValidator.validate(source, { allowBooleanAttributes: false });
+    if (validation !== true) fail(`${asset.id}: malformed XML (${validation.err.msg})`);
+    const parsed = parser.parse(source);
+    const root = parsed.find((node) => Object.hasOwn(node, 'svg'));
+    if (!root) fail(`${asset.id}: missing SVG root element`);
+    if (root[':@']?.xmlns !== svgNamespace) fail(`${asset.id}: unexpected SVG namespace`);
+    validateNode(root, asset.id);
+    const viewBox = root[':@']?.viewBox;
+    if (!viewBox || !/^[\d.+\-\s]+$/.test(viewBox)) fail(`${asset.id}: invalid or missing viewBox`);
+    for (const notice of asset.provenance.notices) {
+      if (!notices.has(notice)) {
+        const noticePath = resolve(packageRoot, 'notices', `${notice}.txt`);
+        notices.set(notice, await readFile(noticePath, 'utf8'));
+      }
+    }
+    if (asset.kind === 'icon') {
+      const hash = createHash('sha256')
+        .update(`feluqa-icon-sprite-v1\0${asset.id}`)
+        .digest('hex')
+        .slice(0, 16);
+      const symbol = `feluqa-icon-${hash}`;
+      const children = root.svg.filter((node) =>
+        Object.keys(node).some((key) => key !== ':@' && key !== '#text'),
+      );
+      const rootPresentationAttributes = [
+        'fill',
+        'fill-rule',
+        'stroke',
+        'stroke-width',
+        'stroke-linecap',
+        'stroke-linejoin',
+        'stroke-dasharray',
+        'stroke-dashoffset',
+      ];
+      const symbolAttributes = rootPresentationAttributes
+        .filter((attribute) => root[':@']?.[attribute] !== undefined)
+        .map((attribute) => ` ${attribute}="${escapeXml(String(root[':@'][attribute]))}"`)
+        .join('');
+      iconSymbols.push(
+        `<symbol id="${symbol}" viewBox="${escapeXml(viewBox)}"${symbolAttributes}>${children.map(serializeNode).join('')}</symbol>`,
+      );
+      output.push({ id: asset.id, kind: 'icon', symbol, viewBox });
+    } else {
+      const fileName = `${createHash('sha256').update(asset.id).digest('hex').slice(0, 16)}${asset.extension}`;
+      await writeFile(resolve(outDir, fileName), raw);
+      output.push({ id: asset.id, kind: asset.kind, file: fileName });
+    }
+  }
+  if (iconSymbols.length) {
+    await writeFile(
+      resolve(outDir, 'feluqa-icons.svg'),
+      `<svg xmlns="http://www.w3.org/2000/svg">${iconSymbols.join('')}</svg>\n`,
+    );
+  }
+  await writeFile(
+    resolve(outDir, 'feluqa-assets.json'),
+    `${JSON.stringify({ schemaVersion: 1, assets: output }, null, 2)}\n`,
+  );
+  const licenseNotice = [
+    '# Selected asset notices',
+    '',
+    'These notices apply only to assets listed in `feluqa-assets.json`.',
+    '',
+  ];
+  for (const [name, text] of [...notices.entries()].sort(([left], [right]) =>
+    left.localeCompare(right),
+  )) {
+    licenseNotice.push(`## ${name}`, '', text.trim(), '');
+  }
+  await writeFile(resolve(outDir, 'LICENSES.md'), `${licenseNotice.join('\n')}\n`);
+}
+
+build().catch((error) => {
+  console.error(`html-assets: ${error.message}`);
+  process.exitCode = 1;
+});
