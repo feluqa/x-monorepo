@@ -659,7 +659,14 @@ becomes `feluqa-status-badge[data-f-<hash>]`; ordinary selectors such as
 `.badge` are scoped to matching owned nodes. The compiler handles selector
 lists, nested rules, and supported at-rules; it must not use regular-expression
 replacement as a CSS parser. It does not mark or style consumer-owned child
-content. The generated rules are wrapped in `@layer feluqa.components` and
+content. The Light DOM renderer applies the scope attribute to every element
+node it creates from the component's render template, including nodes created
+by later property updates or nested/repeated templates. It applies the marker
+as part of rendering, not with a `MutationObserver`. On initial connection or
+hydration, it must leave pre-existing child nodes untouched and unmarked;
+consumer-provided children never acquire the component's scope marker. Text
+nodes need no marker. The generated rules are wrapped in
+`@layer feluqa.components` and
 registered once per document by the runtime using a `<style data-f-style="<hash>">`
 element. The insertion path must support the host application's CSP nonce
 configuration. A component's scope attribute and internal selectors are not
