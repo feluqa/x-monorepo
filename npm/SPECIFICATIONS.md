@@ -346,17 +346,19 @@ supports history mode when the host serves a fallback to the shell and hash
 mode for static hosts such as GitHub Pages. A one-page landing site does not
 register or download the router.
 
-The same package may expose optional Markdown and diagram elements. Its build
-vendors or packages the approved `marked.mjs` and `dompurify.mjs` sources with
-their upstream notices; runtime code must not load them from the monorepo's
-`.github` directory. Markdown uses Marked to parse and always sanitizes
-rendered HTML with DOMPurify. Mermaid is an optional lazy feature loaded only
-for pages containing Mermaid diagrams. Vite emits these as separate chunks
-only when the features are enabled or referenced. They are not dependencies of
-the normal HTML element entry. This lets a static docs site use Markdown and
-Mermaid without React, while a small landing page pays none of that bundle
-cost. License and provenance checks apply to vendored files at package build
-and release time.
+The same package may expose optional Markdown and diagram elements. Vendored
+browser ESM libraries live in `npm/html-elements/ecmas/` with their upstream
+licenses and notices: Marked parses Markdown, and DOMPurify sanitizes the
+resulting HTML immediately before insertion. Mermaid is vendored there as its
+versioned `mermaid.esm.min.mjs` entry plus every relative module chunk it
+imports. These are local build inputs; Feluqa builds and deployed pages must not
+fetch these libraries from a CDN or from a monorepo-only path. The package
+build includes the complete required local module tree when the corresponding
+feature is enabled, while Vite keeps Markdown and Mermaid in optional chunks
+that are absent from the normal HTML-elements entry. This lets a static docs
+site use Markdown and Mermaid without React, while a small landing page pays
+none of that bundle cost. Pin vendored versions and run license, provenance,
+and module-closure checks at package build and release time.
 
 ### Output and deployment contract
 
@@ -626,29 +628,41 @@ import {
   customElement,
   property,
   html,
-  css,
 } from '@feluqa/html-elements/element'
 
 @customElement('feluqa-status-badge')
 export class StatusBadge extends FeluqaElement {
   @property({ type: String }) status = 'draft'
 
-  static styles = css`
-    :host { display: inline-flex; }
-    [part='badge'] { border-radius: var(--feluqa-radius-control); }
-  `
-
   render() {
-    return html`<span part="badge"><slot></slot> ${this.status}</span>`
+    return html`<span class="feluqa-status-badge__badge">${this.status}</span>`
   }
 }
 ```
 
+The element renders into Light DOM. Its CSS is part of the package's global CSS
+entry and uses the element tag and prefixed class:
+
+```css
+feluqa-status-badge {
+  display: inline-flex;
+}
+
+.feluqa-status-badge__badge {
+  border-radius: var(--feluqa-radius-control);
+}
+```
+
+This reference uses no Shadow DOM-only `:host`, `part`, or `<slot>` features.
+Use Shadow DOM only for an element with a documented, concrete need for that
+isolation.
+
 The exact decorator syntax and supported property converters are defined by
 the package's TypeScript configuration and documented exports. Every public
 element still follows browser custom-element rules, uses a `feluqa-` tag, and
-documents its HTML attributes, properties, events, slots, accessibility, and
-CSS parts. Register elements through explicit package entry points; importing
+documents its HTML attributes, properties, events, accessibility, and CSS
+hooks. Document slots when the element uses them and Shadow DOM parts only when
+the element uses Shadow DOM. Register elements through explicit package entry points; importing
 the authoring helpers alone does not globally register the element classes.
 
 The copied reactive lifecycle updates an individual custom element when one
