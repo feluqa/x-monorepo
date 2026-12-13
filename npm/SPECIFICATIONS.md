@@ -80,6 +80,15 @@ available without application-level icon configuration. The application Vite
 plugin handles only additional catalog icons and merges their generated sprite
 and manifest with the built-in icon registry.
 
+Generated asset URLs must be content-addressed (for example, filenames with a
+content hash). Publish them with long-lived immutable cache headers. The asset
+manifest must also have a content-addressed URL and point to the exact sprite,
+illustration, and font files for that build. Server-rendered pages and partial
+responses must include or retain the matching manifest reference; replacing a
+page fragment must not silently keep an old asset URL. Keep old hashed files
+available long enough for cached HTML and in-flight partial responses to use
+them.
+
 ## Shared component contract
 
 Each reusable element has one canonical, machine-readable contract. It defines
@@ -88,6 +97,14 @@ accessibility behavior, semantic tokens, and examples. HTML and React adapters
 may implement the same contract with platform-appropriate APIs. The contract
 describes observable behavior; it does not prescribe a renderer or class
 hierarchy.
+
+The contract is a versioned JSON artifact validated against a checked-in JSON
+Schema. CI must generate language types from that source (including TypeScript
+types consumed by `@feluqa/frontend`) and run shared conformance fixtures
+against both HTML and React adapters. Fixtures assert observable defaults,
+attributes, events, validation, and accessibility behavior. A change to the
+contract must update the fixtures and generated artifacts in the same change;
+hand-maintained duplicate contract definitions are not authoritative.
 
 The HTML element catalogue includes bounded, one-way repetition by enhancing
 native `<template>` elements. The runtime clones their contents into the
@@ -123,6 +140,15 @@ The helper selects the best exact or base-language match, then falls back to
 the source text already in the element. It writes plain text, never parses
 translations as HTML. `lang` and `dir` remain standard HTML attributes; the
 helper does not infer layout direction from translated text.
+
+Inline dictionaries are only for short labels and messages. Their serialized
+JSON value is limited to 4 KiB in UTF-8. Build integrations reject larger
+attributes with the element location; the browser runtime also rejects them,
+leaves the source text unchanged, and emits `feluqa:i18n-error`. Longer text or
+large dictionaries must use locale catalogs and stable message keys. Authors
+must HTML-escape attribute content correctly; for complex JSON, prefer an inert
+`<script type="application/json">` data block or a catalog instead of nesting
+quotes in an attribute.
 
 Repeated or longer translations belong in locale catalogs referenced by a
 stable message key, rather than repeated inline JSON. The runtime should expose
@@ -170,15 +196,26 @@ text maps keyed by BCP 47 locale tags (for example `en` and `fr`); `icon` and
 fallback. Website rendering selects the best locale match and falls back to
 English when a translation is not present.
 
+`package.json` remains valid npm metadata: standard npm fields stay at the
+root, and Feluqa-specific fields live only under `feluqa`. The custom
+`feluqa` object is permitted package metadata and must not be treated as an
+invalid npm `type` value or copied into npm's standard `type` field. Feluqa
+publication and audit commands validate the standard package fields and the
+Feluqa object against their respective schemas; they must preserve Feluqa
+metadata instead of rewriting or stripping it. CI validates manifests against
+the pinned npm package schema and Feluqa schema, then checks that packing and
+metadata inspection retain the Feluqa object.
+
 ```json
 {
   "name": "@feluqa/html-assets",
-  "description": "A catalog of more than 6,000 SVG icons.",
+  "description": "Icons, illustrations, and fonts for Feluqa applications.",
   "feluqa": {
-    "name": { "en": "Icons", "fr": "Icônes" },
+    "$schema": "https://feluqa.com/schema/package.json",
+    "name": { "en": "HTML assets", "fr": "Ressources HTML" },
     "description": {
-      "en": "A reusable SVG catalog for Feluqa applications.",
-      "fr": "Un catalogue SVG réutilisable pour les applications Feluqa."
+      "en": "Icons, illustrations, and fonts for Feluqa applications.",
+      "fr": "Icônes, illustrations et polices pour les applications Feluqa."
     },
     "icon": "lucide:shapes",
     "status": "planned"
@@ -344,8 +381,9 @@ renders no items. On invalid data, it leaves the fallback visible and emits
   scalar as text. Null or missing values become empty text; objects and arrays
   are not stringified implicitly.
 - `data-feluqa-attr-*="item.path"` is limited to documented non-event
-  attributes. URL values are validated; event-handler attributes, `style`,
-  untrusted markup, and `innerHTML` are never binding targets.
+  attributes, using the matrix below. URL values are validated;
+  event-handler attributes, `style`, untrusted markup, and `innerHTML` are
+  never binding targets.
 - Every top-level element cloned from a template receives
   `data-feluqa-index="0"` (zero-based), and `data-feluqa-first="true"` or
   `data-feluqa-last="true"` where applicable. These reserved attributes are
@@ -356,6 +394,26 @@ renders no items. On invalid data, it leaves the fallback visible and emits
 - Nested loops, parent-scope lookup, filters, sorting, and two-way binding are
   out of scope initially.
 
+#### Attribute binding allow-list
+
+The suffix in `data-feluqa-attr-<name>` is checked against this allow-list;
+unknown attributes fail build validation and are ignored at runtime with a
+stable error event. Element-specific attributes are accepted only on their
+matching HTML elements.
+
+| Attribute group | Allowed names | Rules |
+| --- | --- | --- |
+| Text and semantics | `title`, `lang`, `dir`, `role`, `class`, `hidden` | `class` is a space-separated token list; `hidden` uses boolean semantics. |
+| Accessibility | `aria-*` | Names must be valid ARIA attributes; values are written as strings. |
+| Form controls | `value`, `name`, `type`, `placeholder`, `required`, `disabled`, `checked`, `selected`, `multiple`, `min`, `max`, `step`, `autocomplete` | Only on compatible native form elements; boolean attributes use boolean semantics. |
+| Links | `href`, `target`, `rel` | `href` permits safe relative URLs and `https:`, `mailto:`, or `tel:` URLs; `_blank` targets require `rel="noopener noreferrer"`. |
+| Images | `src`, `alt`, `width`, `height`, `loading` | `src` permits safe relative or `https:` URLs; `loading` is `eager` or `lazy`. |
+
+All `on*` event attributes, `style`, `srcdoc`, `action`, `formaction`,
+`srcset`, `id`, `data-feluqa-*`, and attributes outside the matrix are
+forbidden binding targets. Contracts may narrow this matrix for an element but
+must not broaden it without security review and conformance fixtures.
+
 #### Lifecycle
 
 The runtime parses each inert JSON script and performs an initial render when
@@ -363,7 +421,12 @@ explicitly started on a root. Applications with changing data call
 `FeluqaHTML.setItems(root, key, items)` with a new array; the runtime replaces
 only the generated nodes associated with that key. In-place mutation does not
 trigger updates. The runtime installs no document-wide observer and does not
-poll. Custom-element descendants must not be duplicated during updates.
+poll. Updates use full replacement of generated nodes; keyed diffing and node
+reuse are out of scope. Descendant custom elements may disconnect and
+reconnect, so they must tolerate that lifecycle. Focus, selection, and
+transient DOM state inside replaced nodes are not preserved; applications that
+need to preserve such state should avoid replacing the list during that
+interaction. Only nodes owned by the matching repeat key are replaced.
 
 The template must produce children valid for its parent. This is what allows
 the same feature to work in `<ul>`, `<ol>`, `<select>`, `<tbody>`, and other
@@ -627,5 +690,10 @@ shipped.
 - Keep generated sprite IDs deterministic and collision-free.
 - Emit license/provenance notices for the selected assets alongside generated
   output.
+- Verify every selected asset against the provenance manifest and
+  `LICENSES.md`; fail when a selected file is absent, has no verified license,
+  or needs a notice that is missing from generated output.
+- Generate notices for the selected assets, not a misleading blanket license
+  for the entire source catalog.
 - Report unresolved icon names and use the documented runtime fallback;
   reject malformed assets, missing provenance, or unresolved license records.
