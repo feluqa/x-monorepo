@@ -1,7 +1,9 @@
 {
   "name": "@feluqa/html-blocks",
   "description": "Reusable HTML compositions for Feluqa applications and the future website builder.",
+  "version": "0.1.0",
   "private": true,
+  "dependencies": { "@feluqa/html-elements": "^0.1.0" },
   "license": "EPL-2.0",
   "type": "module",
   "homepage": "https://feluqa.com/html-blocks/docs",
@@ -26,5 +28,8 @@
     },
     "icon": "lucide/layout-template",
     "status": "planned"
-  }
+  },
+  "files": ["blocks", "LICENSE", "README.md"],
+  "exports": { "./manifest.json": "./blocks/manifest.json", "./*": "./blocks/*" },
+  "engines": { "node": ">=20" }
 }

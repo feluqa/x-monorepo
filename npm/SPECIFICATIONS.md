@@ -108,9 +108,12 @@ These Feluqa Vite entry points are required APIs in this specification. Until
 an entry point and its options are implemented and released, a starter must
 not present it as a working configuration.
 
-Implementation status in this monorepo: `@feluqa/frontend/vite` exists;
-`@feluqa/html-elements/vite`, the `html-elements` runtime, and frontend
-composition of that runtime and its assets remain planned. `@feluqa/frontend`
+Implementation status in this monorepo: `@feluqa/frontend/vite` exists. The
+`@feluqa/html-elements` source now has an initial browser runtime and a basic
+`/vite` registration plugin, but asset scanning/selection, default sprite
+generation, component contracts, and the complete specified runtime remain
+planned. The HTML-elements package remains private until its release gate
+passes. `@feluqa/frontend`
 declares `@feluqa/html-elements` as a runtime dependency; publish a compatible
 HTML-elements release before publishing a frontend release that requires it.
 The plain Vite configuration is usable today for ordinary HTML/CSS/JavaScript.
@@ -237,9 +240,9 @@ npm dependency only in apps that import a published block; it is not a
 mandatory part of the base HTML runtime. The generated starter includes a
 lockfile and installs with `npm ci`.
 
-The current `npm/html-elements` and `npm/html-blocks` directories contain only
-package metadata and licenses. They are not yet installable npm releases. The
-HTML starter release gate therefore requires the HTML-elements npm release,
+The `npm/html-elements` package has a private initial runtime implementation;
+`npm/html-blocks` has package metadata and an empty manifest. Neither is yet a
+publishable npm release. The HTML starter release gate therefore requires the HTML-elements npm release,
 its `/vite` export, and a lockfile resolved from that release. Do not publish
 the starter asset or advertise `feluqa new --html` as usable until that gate
 passes.
