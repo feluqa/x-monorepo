@@ -42,6 +42,13 @@ const assetBuild = spawnSync(
 if (assetBuild.status !== 0) throw new Error('Default icon sprite generation failed.');
 
 // Step 3: compile strict TypeScript and stage static package assets for npm.
+const contractBuild = spawnSync(
+  process.execPath,
+  [resolve(packageRoot, 'scripts/generate-contracts.mjs')],
+  { cwd: packageRoot, stdio: 'inherit' },
+);
+if (contractBuild.status !== 0) throw new Error('Component contract generation failed.');
+
 const typeBuild = spawnSync(
   process.execPath,
   [

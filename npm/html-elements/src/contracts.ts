@@ -23,4 +23,4 @@ export interface ComponentContract {
   }[];
 }
 
-export const contracts: Readonly<Record<string, ComponentContract>> = componentContracts;
+export const contracts = componentContracts as unknown as Readonly<Record<string, ComponentContract>>;
