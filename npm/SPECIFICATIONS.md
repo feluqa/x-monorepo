@@ -80,6 +80,92 @@ available without application-level icon configuration. The application Vite
 plugin handles only additional catalog icons and merges their generated sprite
 and manifest with the built-in icon registry.
 
+### Feluqa application configuration
+
+`feluqa new --web` generates a working Vite config without requiring an asset
+catalog dependency. The `inertiaContract` value is the frontend wire contract
+version, not the npm package version or icon schema version. The starter uses
+the contract version required by its installed `@feluqa/frontend` release:
+
+```ts
+import { defineConfig } from 'vite'
+import feluqa from '@feluqa/frontend/vite'
+
+export default defineConfig({
+  plugins: [feluqa({
+    pages: 'resources/js/pages',
+    inertiaContract: 2,
+    outDir: 'public/build',
+  })],
+  server: { host: 'localhost', port: 5173, strictPort: true },
+})
+```
+
+This plugin discovers application pages and declared frontend extensions,
+builds the React/Inertia entry and styles, validates the Inertia contract, and
+writes Vite's `manifest.json` plus hashed application assets to `outDir`. The
+starter does not install the full `@feluqa/html-assets` catalog by default.
+
+When an application uses Feluqa browser elements, it adds
+`@feluqa/html-elements` as a runtime dependency and registers the elements
+explicitly from its application entry:
+
+```ts
+import '@feluqa/html-elements/register'
+import '@feluqa/html-elements/styles.css'
+```
+
+The registration entry is the documented side-effect boundary; importing
+contracts or types alone does not register custom elements. The package
+contains the compact default icon sprite, including the unresolved-icon
+fallback. Applications that need extra catalog artwork add
+`@feluqa/html-assets` as a development/build dependency and declare the assets
+used by static source or dynamic server data:
+
+```ts
+export default defineConfig({
+  plugins: [feluqa({
+    pages: 'resources/js/pages',
+    inertiaContract: 2,
+    outDir: 'public/build',
+    assets: {
+      icons: {
+        sets: ['feluqa', 'lucide'],
+        include: ['home', 'search', 'lucide/scan-search'],
+      },
+      illustrations: ['empty-state/no-results'],
+      fonts: ['inter/latin'],
+    },
+  })],
+})
+```
+
+This `assets` block defines the required public Vite API for the asset
+integration. `sets` declares icon-set availability and lookup order; the first
+set is the default for bare names. Static references are discovered from
+application sources, while `include` is the explicit allow-list for names that
+arrive from the server. The same rule applies to dynamic illustration and font
+names. An app using only built-in Feluqa icons omits this block and does not
+install the large catalog package. The Vite integration must implement this
+option before a starter or release recommends it.
+
+The frontend Vite plugin and asset source cooperate in one Vite build and share
+one `outDir`; apps do not create a second build or copy catalog files by hand.
+The build emits Vite's standard `manifest.json`, the selected icon sprite, and
+only selected illustration and font files. Every emitted filename is
+content-hashed. A generated `feluqa-assets.json` maps logical asset IDs to
+those files for the backend asset resolver; it is server-side build metadata,
+not a URL each HTML fragment constructs. The frontend entry receives the same
+asset map for client-rendered components. The server injects the deployment's
+build ID into the root page and includes it in partial-response protocol
+metadata; fragments carry only logical asset names. Inertia's asset-version
+check or the equivalent host protocol detects a build mismatch. The frontend
+reloads or refreshes the asset context before installing mismatched partial
+content. The complete build output therefore
+contains the normal React/CSS chunks, Vite manifest, asset map, selected SVG
+sprite, selected illustration files, and selected font files, with no unused
+catalog payload.
+
 The build emits content-addressed URLs for asset files and immutable cache
 headers. The server owns asset URL resolution: it injects one build identifier
 into the application shell, then resolves logical asset names through that
