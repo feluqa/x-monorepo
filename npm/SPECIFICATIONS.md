@@ -460,10 +460,15 @@ categories fall back predictably to `other`, then to source text.
 
 ## Licensing and third-party code
 
-Feluqa-authored code uses EPL-2.0. Third-party source keeps the license and
-notices required for that source; package-level licensing does not relicense
-vendored code. Review provenance, license, and notices before importing code
-or generated assets.
+Feluqa-authored code uses EPL-2.0. Source copied from Lit remains subject to
+Lit contributors' MIT license and required copyright/license notices; copying
+it does not make that source Feluqa-authored or replace its license with
+EPL-2.0. Keep the upstream MIT notice with the copied source and include the
+required notice in the package distribution. The package must accurately
+document its mixed licensing; do not claim that third-party source is solely
+EPL-2.0 or omit its required notices. Record the exact upstream version,
+source files, and Feluqa modifications. Review provenance, license, and
+notices before importing code or generated assets.
 
 ## Release boundary
 
@@ -511,8 +516,9 @@ metadata inspection retain the Feluqa object.
 
 `@feluqa/html-elements` is Feluqa's browser-native component package. It
 provides accessible HTML enhancements and reusable elements for plain HTML
-applications. It does not require React, Inertia, Lit, or a separate runtime
-package.
+applications. It does not require React, Inertia, the published `lit` npm
+package, or another runtime package. Its element-authoring foundation is a
+maintained, selectively copied Lit implementation inside this package.
 
 ### Package contents
 
@@ -549,9 +555,65 @@ load their parsers.
   isolation problem and the element documents its parts and CSS hooks.
 - Preserve keyboard behavior, focus, accessible names and states, form
   semantics, RTL direction, reduced motion, forced colors, and zoom.
-- Do not require Lit or copy Lit's reactive element lifecycle. A small DOM
-  template helper may be considered only if it solves a demonstrated authoring
-  need and does not introduce a reactive rendering system.
+
+### Creating an element (Lit-derived authoring API)
+
+New Feluqa elements use a local authoring API derived by copying the relevant
+Lit source into `@feluqa/html-elements`. This is an explicit source fork, not
+just a visual or conceptual inspiration and not a dependency on `lit` from
+npm. Keep the copied foundation small and scoped to authoring and rendering
+custom elements: the reactive element base, tagged HTML and CSS templates,
+reactive properties, and lifecycle/render scheduling needed by those APIs.
+Do not copy Lit features that Feluqa does not use. Keep the forked code in a
+clearly identified internal directory, with upstream version, source paths,
+local changes, and required MIT notices recorded in the package's third-party
+notices.
+
+The public Feluqa base class and helpers wrap or re-export that local code so
+element authors do not import upstream Lit paths:
+
+```ts
+import {
+  FeluqaElement,
+  customElement,
+  property,
+  html,
+  css,
+} from '@feluqa/html-elements/element'
+
+@customElement('feluqa-status-badge')
+export class StatusBadge extends FeluqaElement {
+  @property({ type: String }) status = 'draft'
+
+  static styles = css`
+    :host { display: inline-flex; }
+    [part='badge'] { border-radius: var(--feluqa-radius-control); }
+  `
+
+  render() {
+    return html`<span part="badge"><slot></slot> ${this.status}</span>`
+  }
+}
+```
+
+The exact decorator syntax and supported property converters are defined by
+the package's TypeScript configuration and documented exports. Every public
+element still follows browser custom-element rules, uses a `feluqa-` tag, and
+documents its HTML attributes, properties, events, slots, accessibility, and
+CSS parts. Register elements through explicit package entry points; importing
+the authoring helpers alone does not globally register the element classes.
+
+The copied reactive lifecycle updates an individual custom element when one
+of its declared properties changes. It is not an application state store,
+page router, or replacement for React/Inertia. Plain HTML and server-rendered
+applications can use these elements without React; Feluqa's React adapter may
+use the same elements while React/Inertia owns application state and page
+navigation. Do not allow both systems to reconcile the same DOM subtree.
+
+The published package contains the copied runtime code, so browser users need
+no separate Lit download and the implementation remains available in the
+browser. Builds and source maps must not expose unresolved imports from the
+upstream `lit` package.
 
 ### Naming and framework interoperability
 
