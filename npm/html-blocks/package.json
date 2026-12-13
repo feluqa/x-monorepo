@@ -11,7 +11,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/html-blocks"
     },
-    "id": "html-blocks",
     "type": {
       "kind": "package",
       "target": "web",
@@ -26,9 +25,6 @@
       "fr": "Compositions HTML réutilisables pour les applications Feluqa et le futur constructeur de sites."
     },
     "icon": "lucide/layout-template",
-    "status": "planned",
-    "dependsOn": [
-      "html-elements"
-    ]
+    "status": "planned"
   }
 }

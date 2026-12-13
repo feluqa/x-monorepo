@@ -6,7 +6,6 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "starter-kits/web-app",
     "type": {
       "kind": "starter",
       "category": "core"
@@ -19,11 +18,7 @@
     },
     "icon": "lucide/folder-plus",
     "status": "beta",
-    "since": "0.4.0",
-    "dependsOn": [
-      "feluqa",
-      "frontend"
-    ]
+    "since": "0.4.0"
   },
   "type": "module",
   "packageManager": "npm@12.2.3",

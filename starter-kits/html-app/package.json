@@ -12,7 +12,6 @@
   },
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "starter-kits/html-app",
     "type": {
       "kind": "starter",
       "target": "web",
@@ -27,8 +26,7 @@
       "fr": "Une application HTML Feluqa utilisant des éléments natifs du navigateur et Vite, sans Go, React ni Inertia."
     },
     "icon": "lucide/panels-top-left",
-    "status": "planned",
-    "dependsOn": ["html-elements"]
+    "status": "planned"
   },
   "scripts": {
     "dev": "vite",

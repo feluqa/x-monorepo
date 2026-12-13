@@ -12,7 +12,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/html-elements"
     },
-    "id": "html-elements",
     "type": {
       "kind": "package",
       "target": "web",
@@ -27,9 +26,6 @@
       "fr": "Éléments HTML natifs accessibles, localisation, icônes et runtime pour les applications Feluqa."
     },
     "icon": "lucide/blocks",
-    "status": "planned",
-    "dependsOn": [
-      "icons"
-    ]
+    "status": "planned"
   }
 }

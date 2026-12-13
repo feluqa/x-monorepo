@@ -9,7 +9,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/.github"
     },
-    "id": "github",
     "type": {
       "kind": "package",
       "category": "core"

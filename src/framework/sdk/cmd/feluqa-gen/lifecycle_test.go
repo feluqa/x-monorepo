@@ -37,7 +37,7 @@ require (
 
 replace feluqa.com => `+repo+`
 replace example.com/feluqa/billing => `+extensionRoot+"\n")
-	write(root, "package.json", `{"feluqa":{"crm":["billing"]}}`)
+	write(root, "package.json", `{"feluqa":{"crm":["example.com/feluqa/billing"]}}`)
 	write(root, "main.go", `package main
 
 import "feluqa.com"
@@ -51,7 +51,7 @@ go 1.27.5
 require feluqa.com v0.4.0
 
 replace feluqa.com => `+repo+"\n")
-	write(extensionRoot, "package.json", `{"feluqa":{"id":"billing","provides":["crm"]}}`)
+	write(extensionRoot, "package.json", `{"feluqa":{"provides":["crm"]}}`)
 	write(extensionRoot, "extension.go", `package billing
 
 import (

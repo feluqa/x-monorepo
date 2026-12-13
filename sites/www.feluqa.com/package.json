@@ -9,7 +9,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/www.feluqa.com"
     },
-    "id": "website",
     "type": {
       "kind": "app",
       "target": "web",

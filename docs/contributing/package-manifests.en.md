@@ -7,7 +7,8 @@ repository or catalogued package.
 
 This use of `package.json` does not make every repository an npm package.
 Repositories that are not published to npm set `private` to `true`; the
-manifest still provides their identity and metadata.
+manifest still provides Feluqa display and catalog metadata. Technical identity
+comes from the package manager: npm `name`, or the Go module path and package directory.
 
 ## Example
 
@@ -20,7 +21,6 @@ manifest still provides their identity and metadata.
   "homepage": "https://feluqa.com/forms/docs",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "forms",
     "type": {
       "kind": "package",
       "target": "server",
@@ -37,8 +37,7 @@ manifest still provides their identity and metadata.
     },
     "icon": "lucide/text-cursor-input",
     "status": "beta",
-    "since": "0.3.0",
-    "dependsOn": []
+    "since": "0.3.0"
   }
 }
 ```
@@ -59,14 +58,14 @@ Keep each kind of information in its owning format:
 | --- | --- |
 | Go module path, Go version, Go module dependencies | `go.mod` and `go.sum` |
 | npm package version, npm dependencies, scripts, exports and publish settings | npm fields in `package.json` |
-| Feluqa catalog identity, kind, display name, status and package relationships | `package.json` under `feluqa` |
+| Feluqa catalog kind, display name, status and capabilities | `package.json` under `feluqa` |
 | Git destinations of a split release | `feluqa.repo` and optional `feluqa.mirrors` |
 | Product direction and repository policy | Feluqa documentation |
 
-Do not copy Go dependencies into `feluqa.dependsOn`. That field names Feluqa
-catalog entries and expresses product or architecture relationships. Go's
-compiler and `go.mod` remain authoritative for actual Go imports. Similarly,
-`feluqa.dependsOn` is not an npm dependency list.
+Do not add a second dependency or identity system under `feluqa`. Go module
+paths and imports are defined by `go.mod` and Go source. npm package names and
+dependency edges use the standard `name`, `dependencies`, `devDependencies`,
+and `peerDependencies` fields.
 
 The root standard fields keep their normal ecosystem meaning. In particular,
 `name`, `description`, `license`, `repository`, `homepage`, and `private` stay
@@ -76,8 +75,8 @@ the current repository or npm release version.
 
 ## Catalog fields
 
-Every discoverable Feluqa unit has a stable `feluqa.id`, `feluqa.type`,
-`feluqa.name`, and `feluqa.status`. The `feluqa.type` object groups `kind`,
+Every discoverable Feluqa unit has a `feluqa.type`, `feluqa.name`, and
+`feluqa.status`. The `feluqa.type` object groups `kind`,
 `target`, `category`, optional `layer`, and optional `tags`. `kind` describes the
 structural nature of the unit, `target` describes where it runs, and
 `category` describes its ecosystem or business role. Optional `tags` add
@@ -115,9 +114,9 @@ subpackages inherit it. Catalog entries outside a layered architecture omit
 it. An explicit 0 is a foundation layer. Omitting the field leaves the
 entry unclassified by layer. Kind, target, and category describe separate
 properties and cannot determine import direction. The catalog publishes
-the declared value under `type.layer`. `dependsOn` contains stable
-Feluqa IDs, not directory paths. `provides` describes capabilities an
-extension contributes to the ecosystem.
+the declared value under `type.layer`. `provides` describes capabilities an
+extension contributes to the ecosystem; it does not duplicate identity or
+dependency declarations.
 
 The SDK exposes `sdk.PackageKind`, `sdk.Target`, `sdk.Category`, and `sdk.PackageLayer` in
 `feluqa.com/sdk`, grouped by `sdk.PackageType`. The enum types
@@ -129,7 +128,7 @@ catalog. The JSON Schema mirrors the same vocabularies for non-Go consumers.
 ## Discovery and ownership
 
 One manifest describes one catalog entry. A Go subpackage without its own
-catalog identity inherits the nearest owning manifest. Add a nested manifest
+display metadata inherits the nearest owning manifest. Add a nested manifest
 only when that directory is independently named, documented, or governed by
 architecture rules. This keeps a large Go module from duplicating its root
 metadata in every directory.
@@ -181,10 +180,10 @@ Only the frontend package currently uses npm publication fields such as
 ## Adding a repository or package
 
 1. Add the standard npm fields and Feluqa metadata to its `package.json`.
-2. Choose a stable ID and a kind from the ecosystem vocabulary.
-3. Declare only genuine Feluqa-level relationships in `dependsOn`.
-4. Declare `feluqa.repo` if the unit has a split destination.
-5. Validate the `feluqa` object against the published schema and run the
+2. Choose a kind from the ecosystem vocabulary; package identity comes from
+   the Go module path/package directory or npm package name.
+3. Declare `feluqa.repo` if the unit has a split destination.
+4. Validate the `feluqa` object against the published schema and run the
    applicable architecture and release checks.
 
 The framework currently checks its catalog manifests as part of its

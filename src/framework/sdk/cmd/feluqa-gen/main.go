@@ -37,7 +37,7 @@ type goModJSON struct {
 }
 
 type extension struct {
-	id, importPath string
+	modulePath, importPath string
 }
 
 func main() {
@@ -154,26 +154,26 @@ func selections(app manifest) (map[string]map[string]bool, error) {
 		if err := json.Unmarshal(raw, &values); err != nil {
 			return nil, fmt.Errorf("parse feluqa.%s selection: %w", namespace, err)
 		}
-		ids := make([]string, 0, len(values))
+		modulePaths := make([]string, 0, len(values))
 		for _, value := range values {
-			var id string
-			if err := json.Unmarshal(value, &id); err != nil {
-				return nil, fmt.Errorf("feluqa.%s entries must be extension IDs: %w", namespace, err)
+			var modulePath string
+			if err := json.Unmarshal(value, &modulePath); err != nil {
+				return nil, fmt.Errorf("feluqa.%s entries must be Go module paths: %w", namespace, err)
 			}
-			ids = append(ids, id)
+			modulePaths = append(modulePaths, modulePath)
 		}
-		if len(ids) == 0 {
+		if len(modulePaths) == 0 {
 			continue
 		}
-		set := make(map[string]bool, len(ids))
-		for _, id := range ids {
-			if strings.TrimSpace(id) == "" {
-				return nil, fmt.Errorf("feluqa.%s contains an empty extension ID", namespace)
+		set := make(map[string]bool, len(modulePaths))
+		for _, modulePath := range modulePaths {
+			if strings.TrimSpace(modulePath) == "" {
+				return nil, fmt.Errorf("feluqa.%s contains an empty Go module path", namespace)
 			}
-			if set[id] {
-				return nil, fmt.Errorf("duplicate extension %q in feluqa.%s", id, namespace)
+			if set[modulePath] {
+				return nil, fmt.Errorf("duplicate module path %q in feluqa.%s", modulePath, namespace)
 			}
-			set[id] = true
+			set[modulePath] = true
 		}
 		selected[namespace] = set
 	}
@@ -232,10 +232,6 @@ func resolveExtensions(root string, selected map[string]map[string]bool) ([]exte
 			// Ordinary Go dependencies need no Feluqa manifest.
 			continue
 		}
-		var id string
-		if err := json.Unmarshal(moduleManifest.Feluqa["id"], &id); err != nil || id == "" {
-			continue
-		}
 		var provides []string
 		_ = json.Unmarshal(moduleManifest.Feluqa["provides"], &provides)
 		if len(provides) == 0 {
@@ -243,43 +239,27 @@ func resolveExtensions(root string, selected map[string]map[string]bool) ([]exte
 		}
 		providesSelected := false
 		for _, namespace := range provides {
-			if selected[namespace][id] {
+			if selected[namespace][modulePath] {
 				providesSelected = true
 			}
 		}
 		if !providesSelected {
 			continue
 		}
-		goModPath := filepath.Join(module.Dir, "go.mod")
-		goModOutput, err := command(module.Dir, "go", "mod", "edit", "-json")
-		if err != nil {
-			return nil, fmt.Errorf("read extension module %s: %w", modulePath, err)
-		}
-		var extensionMod goModJSON
-		if err := json.Unmarshal([]byte(goModOutput), &extensionMod); err != nil {
-			return nil, fmt.Errorf("parse %s: %w", goModPath, err)
-		}
-		importPath := extensionMod.Module.Path
-		if importPath == "" {
-			return nil, fmt.Errorf("extension %q has no module path in %s", id, goModPath)
-		}
-		if prior, exists := resolved[id]; exists {
-			return nil, fmt.Errorf("duplicate Feluqa extension ID %q in %s and %s", id, prior.importPath, importPath)
-		}
-		resolved[id] = extension{id: id, importPath: importPath}
+		resolved[modulePath] = extension{modulePath: modulePath, importPath: modulePath}
 		for _, namespace := range provides {
-			if selected[namespace][id] {
+			if selected[namespace][modulePath] {
 				if satisfied[namespace] == nil {
 					satisfied[namespace] = make(map[string]bool)
 				}
-				satisfied[namespace][id] = true
+				satisfied[namespace][modulePath] = true
 			}
 		}
 	}
-	for namespace, ids := range selected {
-		for id := range ids {
-			if !satisfied[namespace][id] {
-				return nil, fmt.Errorf("feluqa.%s selects %q, but no direct Go module provides that ID", namespace, id)
+	for namespace, modulePaths := range selected {
+		for modulePath := range modulePaths {
+			if !satisfied[namespace][modulePath] {
+				return nil, fmt.Errorf("feluqa.%s selects %q, but no direct Go module provides that module path", namespace, modulePath)
 			}
 		}
 	}
@@ -287,7 +267,7 @@ func resolveExtensions(root string, selected map[string]map[string]bool) ([]exte
 	for _, extension := range resolved {
 		result = append(result, extension)
 	}
-	sort.Slice(result, func(i, j int) bool { return result[i].id < result[j].id })
+	sort.Slice(result, func(i, j int) bool { return result[i].modulePath < result[j].modulePath })
 	return result, nil
 }
 
@@ -303,7 +283,7 @@ func render(packageName string, extensions []extension) ([]byte, error) {
 		}
 		source.WriteString(")\n\nfunc init() {\n")
 		for i, extension := range extensions {
-			fmt.Fprintf(&source, "\tif err := sdk.Register(feluqaext%d.New()); err != nil { panic(err) } // %s\n", i, extension.id)
+			fmt.Fprintf(&source, "\tif err := sdk.Register(feluqaext%d.New()); err != nil { panic(err) } // %s\n", i, extension.modulePath)
 		}
 		source.WriteString("}\n")
 	}

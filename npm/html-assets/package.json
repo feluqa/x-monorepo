@@ -11,7 +11,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/html-assets"
     },
-    "id": "html-assets",
     "type": {
       "kind": "package",
       "target": "web",
@@ -27,7 +26,6 @@
     },
     "icon": "lucide/shapes",
     "status": "planned",
-    "dependsOn": [],
     "provides": [
       "SVG icons and sprites",
       "SVG and raster illustrations",

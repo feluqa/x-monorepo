@@ -204,7 +204,6 @@ type goPackage struct {
 }
 type ownerMetadata struct {
 	Dir  string
-	ID   string
 	Type sdk.PackageType
 	sdk.PackageRepositories
 	Name        string
@@ -215,7 +214,6 @@ type ownerMetadata struct {
 	Icon        any
 	Status      any
 	Since       any
-	DependsOn   []string
 	Provides    json.RawMessage
 }
 

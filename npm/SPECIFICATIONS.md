@@ -28,11 +28,21 @@ Importing an HTML contract must not register custom elements as a side effect.
 ## Dependency direction
 
 ```text
-@feluqa/html-blocks ---> @feluqa/html-elements <--- @feluqa/frontend
-                                  ^
-                                  | build-time asset selection
-                           @feluqa/html-assets
+@feluqa/frontend  (independent React/Inertia runtime)
+
+@feluqa/html-blocks ---> @feluqa/html-elements
+                               |
+                               | build-time asset selection
+                               v
+                        @feluqa/html-assets
 ```
+
+`@feluqa/frontend` and `@feluqa/html-elements` are separate runtimes with no
+package dependency between them. Frontend can serve React/Inertia applications
+without installing browser custom elements. HTML blocks depend on elements
+because their markup composes Feluqa elements. Any future integration between
+the two runtimes must be an explicit optional feature with a standard npm
+dependency, not a `feluqa` metadata edge.
 
 `@feluqa/html-assets` is a build-time asset source, not a required browser
 JavaScript runtime dependency. `@feluqa/html-elements` ships a compact, curated
@@ -79,8 +89,9 @@ an entry point and its options are implemented and released, a starter must
 not present it as a working configuration.
 
 Implementation status in this monorepo: `@feluqa/frontend/vite` exists;
-`@feluqa/html-elements/vite` and automatic HTML-element/asset composition are
-specified target work. The plain Vite configuration is usable today for
+`@feluqa/html-elements/vite`, the `html-elements` runtime, and frontend
+composition of that runtime and its assets remain planned. There is no npm
+dependency from `@feluqa/frontend` to `@feluqa/html-elements`. The plain Vite configuration is usable today for
 ordinary HTML/CSS/JavaScript. Keep these status labels accurate as code lands.
 
 ### Inertia and React application

@@ -8,7 +8,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/erp"
     },
-    "id": "modules/erp",
     "type": {
       "kind": "app",
       "target": "server",
@@ -18,9 +17,6 @@
     "icon": "lucide/boxes",
     "status": "experimental",
     "since": "0.3.0",
-    "dependsOn": [
-      "modules/common"
-    ],
     "name": {
       "en": "Feluqa ERP"
     },

@@ -5,7 +5,6 @@
   "license": "EPL-2.0",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "starter-kits/cli-app",
     "type": {
       "kind": "starter",
       "target": "server",
@@ -20,7 +19,6 @@
       "fr": "Une application Go en ligne de commande utilisant l'API de commandes Feluqa."
     },
     "icon": "lucide/terminal-square",
-    "status": "planned",
-    "dependsOn": ["feluqa", "console"]
+    "status": "planned"
   }
 }

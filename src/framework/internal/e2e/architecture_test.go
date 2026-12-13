@@ -30,10 +30,8 @@ type goPackage struct {
 
 type packageMetadata struct {
 	Name        string          `json:"name"`
-	ID          string          `json:"id"`
 	Type        sdk.PackageType `json:"type"`
 	LegacyLayer json.RawMessage `json:"layer"`
-	DependsOn   []string        `json:"dependsOn"`
 	Provides    []string        `json:"provides"`
 	Description json.RawMessage `json:"description"`
 	License     json.RawMessage `json:"license"`
@@ -98,9 +96,6 @@ func TestArchitectureRules(t *testing.T) {
 			return fmt.Errorf("%s: %w", path, err)
 		}
 		meta := manifest.Feluqa
-		if meta.ID == "" {
-			return nil
-		}
 		if len(meta.LegacyLayer) != 0 {
 			return fmt.Errorf("%s: declare the architecture layer under feluqa.type.layer", path)
 		}
@@ -127,7 +122,6 @@ func TestArchitectureRules(t *testing.T) {
 	packageLayers := map[string]sdk.PackageLayer{}
 	packageDirs := map[string]string{}
 	packageOwners := map[string]string{}
-	packageOwnerMetadata := map[string]packageMetadata{}
 	forbiddenIdentifierFragment := strings.Join([]string{"ad", "min"}, "")
 	for _, p := range packages {
 		rel, err := filepath.Rel(root, p.Dir)
@@ -148,7 +142,6 @@ func TestArchitectureRules(t *testing.T) {
 		}
 		if hasOwner {
 			packageOwners[p.ImportPath] = ownerDir
-			packageOwnerMetadata[p.ImportPath] = meta
 		}
 
 		if !internal {
@@ -188,7 +181,6 @@ func TestArchitectureRules(t *testing.T) {
 			continue
 		}
 		fromDir := packageDirs[p.ImportPath]
-		meta := packageOwnerMetadata[p.ImportPath]
 		for _, imported := range p.Imports {
 			if imported != module && !strings.HasPrefix(imported, module+"/") {
 				continue
@@ -209,19 +201,9 @@ func TestArchitectureRules(t *testing.T) {
 			}
 			if toLayer == fromLayer {
 				if packageOwners[p.ImportPath] != packageOwners[imported] {
-					fromID := meta.ID
-					toID := packageOwnerMetadata[imported].ID
-					if !allowedSameLayerEdge(fromID, toID, meta.DependsOn, imported) {
+					if !allowedSameLayerEdge(packageOwners[p.ImportPath], packageOwners[imported]) {
 						violations = append(violations, fmt.Sprintf("%s (L%d) has forbidden same-layer import of %s", p.ImportPath, fromLayer, imported))
 					}
-				}
-			}
-			fromOwner := packageOwners[p.ImportPath]
-			toOwner := packageOwners[imported]
-			if strings.HasPrefix(fromOwner, "modules/") && strings.HasPrefix(toOwner, "modules/") && fromOwner != toOwner {
-				toID := packageOwnerMetadata[imported].ID
-				if !allowedModuleDependency(meta.DependsOn, toID, imported) {
-					violations = append(violations, p.ImportPath+" imports module "+imported+" without a declared dependency")
 				}
 			}
 		}
@@ -288,20 +270,12 @@ func metadataForDir(dir string, metadata map[string]packageMetadata) (packageMet
 	return packageMetadata{}, "", false
 }
 
-func allowedSameLayerEdge(from, to string, declared []string, importPath string) bool {
-	if (from == "tables" && to == "forms") || (from == "actions" && to == "forms") || (from == "media" && to == "forms") || (from == "auth" && to == "forms") {
-		return true
-	}
-	return allowedModuleDependency(declared, to, importPath)
-}
-
-func allowedModuleDependency(declared []string, id, importPath string) bool {
-	for _, dep := range declared {
-		if dep == id || dep == importPath || strings.HasSuffix(importPath, "/modules/"+dep) {
-			return true
-		}
-	}
-	return false
+func allowedSameLayerEdge(fromOwner, toOwner string) bool {
+	return (fromOwner == "tables" && toOwner == "forms") ||
+		(fromOwner == "actions" && toOwner == "forms") ||
+		(fromOwner == "media" && toOwner == "forms") ||
+		(fromOwner == "auth" && toOwner == "forms") ||
+		(fromOwner == "testkit" && toOwner == "panel")
 }
 
 func hasNamedFile(files []string, name string) bool {

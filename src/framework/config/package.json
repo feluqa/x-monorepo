@@ -4,7 +4,6 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "config",
     "type": {
       "kind": "package",
       "target": "server",
@@ -14,7 +13,6 @@
     "icon": "lucide/settings-2",
     "status": "beta",
     "since": "0.3.0",
-    "dependsOn": [],
     "name": {
       "en": "Configuration"
     },

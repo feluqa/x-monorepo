@@ -4,7 +4,6 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "modules/crm",
     "type": {
       "kind": "package",
       "target": "server",
@@ -14,9 +13,6 @@
     "icon": "lucide/users-round",
     "status": "experimental",
     "since": "0.3.0",
-    "dependsOn": [
-      "modules/common"
-    ],
     "name": {
       "en": "CRM module"
     },

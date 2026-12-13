@@ -10,7 +10,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/framework"
     },
-    "id": "feluqa",
     "type": {
       "kind": "framework",
       "target": "server",
@@ -20,7 +19,6 @@
     "icon": "lucide/layers-3",
     "status": "beta",
     "since": "0.3.0",
-    "dependsOn": [],
     "name": {
       "en": "Feluqa"
     },

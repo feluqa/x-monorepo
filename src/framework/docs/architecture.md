@@ -24,8 +24,7 @@ Lower layers define the contracts consumed above them. The exceptions at L2 are 
 `actions -> forms`, `media -> forms`, and `auth -> forms`. `auth` does not import `panel`; `panel`
 adapts auth requests and registers routes. `testkit -> panel` is a declared L4 edge because test
 helpers exercise the actual panel HTTP stack. The L0 agent-skills package declares its use of
-the console command API. Core packages do not import optional modules. Module
-dependencies are declared in each module's `package.json` under `feluqa.dependsOn`.
+the console command API. Core packages do not import optional modules. The Go import graph and `go.mod` are the source of truth for Go dependencies; npm uses its standard dependency fields.
 
 ## Host lifecycle
 

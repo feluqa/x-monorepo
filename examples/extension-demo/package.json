@@ -10,7 +10,6 @@
       "type": "git",
       "url": "https://github.com/feluqa/extension-demo"
     },
-    "id": "billing",
     "type": {
       "kind": "package",
       "target": "server",
@@ -29,7 +28,6 @@
     "icon": "lucide/receipt",
     "status": "experimental",
     "since": "0.4.0",
-    "dependsOn": [],
     "provides": [
       "crm"
     ]

@@ -17,8 +17,8 @@ shows how the extension generator produces its static registry.
 ## Use the example in an application
 
 After the `v0.1.0` extension tag and framework `v0.4.0` are published, add
-the module to the application and select its Feluqa ID under the CRM capability
-in the application's root `package.json`:
+the module to the application and select its Go module path under the CRM
+capability in the application's root `package.json`:
 
 ```sh
 go get feluqa.com/extension-demo@v0.1.0
@@ -27,7 +27,7 @@ go get feluqa.com/extension-demo@v0.1.0
 ```json
 {
   "feluqa": {
-    "crm": ["billing"]
+    "crm": ["feluqa.com/extension-demo"]
   }
 }
 ```

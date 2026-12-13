@@ -2,7 +2,6 @@
   "name": "@feluqa/frontend",
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "frontend",
     "type": {
       "kind": "package",
       "target": "web",
@@ -17,8 +16,7 @@
     },
     "icon": "lucide/panels-top-left",
     "status": "stable",
-    "since": "0.3.0",
-    "dependsOn": []
+    "since": "0.3.0"
   },
   "version": "0.4.0",
   "description": "Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.",

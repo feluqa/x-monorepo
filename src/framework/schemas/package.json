@@ -4,7 +4,6 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "schemas",
     "type": {
       "kind": "package",
       "target": "server",
@@ -14,7 +13,6 @@
     "icon": "lucide/workflow",
     "status": "beta",
     "since": "0.3.0",
-    "dependsOn": [],
     "name": {
       "en": "Schemas"
     },

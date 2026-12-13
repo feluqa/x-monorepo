@@ -4,7 +4,6 @@
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "widgets",
     "type": {
       "kind": "package",
       "target": "server",
@@ -14,7 +13,6 @@
     "icon": "lucide/layout-dashboard",
     "status": "beta",
     "since": "0.3.0",
-    "dependsOn": [],
     "name": {
       "en": "Widgets"
     },

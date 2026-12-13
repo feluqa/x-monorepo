@@ -23,7 +23,6 @@ type packageManifest struct {
 	PeerDependenciesMeta any    `json:"peerDependenciesMeta"`
 	DevDependencies      any    `json:"devDependencies"`
 	Feluqa               struct {
-		ID string `json:"id"`
 		sdk.PackageRepositories
 		Type        sdk.PackageType `json:"type"`
 		Name        any             `json:"name"`
@@ -31,7 +30,6 @@ type packageManifest struct {
 		Status      any             `json:"status"`
 		LegacyLayer json.RawMessage `json:"layer"`
 		Since       any             `json:"since"`
-		DependsOn   []string        `json:"dependsOn"`
 		Provides    json.RawMessage `json:"provides"`
 	} `json:"feluqa"`
 }
@@ -60,9 +58,6 @@ func packageMetadata(root, version, license string) (map[string]ownerMetadata, e
 		if err := raw.Feluqa.PackageRepositories.Validate(); err != nil {
 			return fmt.Errorf("%s: %w", path, err)
 		}
-		if raw.Feluqa.ID == "" {
-			return nil
-		}
 		if len(raw.Feluqa.LegacyLayer) != 0 {
 			return fmt.Errorf("%s: declare the architecture layer under feluqa.type.layer", path)
 		}
@@ -82,11 +77,11 @@ func packageMetadata(root, version, license string) (map[string]ownerMetadata, e
 		}
 		ownerName, _ := raw.Feluqa.Name.(string)
 		owners[dir] = ownerMetadata{
-			Dir: dir, ID: raw.Feluqa.ID, Name: ownerName, NPMName: raw.Name,
+			Dir: dir, Name: ownerName, NPMName: raw.Name,
 			Type: raw.Feluqa.Type, PackageRepositories: raw.Feluqa.PackageRepositories,
 			Description: raw.Description, License: license, Version: version,
 			Icon: raw.Feluqa.Icon, Status: raw.Feluqa.Status,
-			Since: raw.Feluqa.Since, DependsOn: raw.Feluqa.DependsOn, Provides: raw.Feluqa.Provides,
+			Since: raw.Feluqa.Since, Provides: raw.Feluqa.Provides,
 		}
 		return nil
 	})
@@ -103,7 +98,7 @@ func packageCatalog(root string, packages []goPackage, owners map[string]ownerMe
 		rel, _ := filepath.Rel(root, pkg.Dir)
 		dir := filepath.ToSlash(rel)
 		owner := ownerFor(dir, owners)
-		if owner.ID == "" && !isInternalPackage(dir) {
+		if owner.Dir == "" && !isInternalPackage(dir) {
 			return nil, fmt.Errorf("Go package %s has no catalog owner", pkg.ImportPath)
 		}
 	}
@@ -123,16 +118,12 @@ func packageCatalog(root string, packages []goPackage, owners map[string]ownerMe
 		if !ok {
 			return nil, fmt.Errorf("catalog root %s has no Go package", dir)
 		}
-		depends := meta.DependsOn
-		if depends == nil {
-			depends = []string{}
-		}
 		entry := map[string]any{
-			"id": meta.ID, "type": meta.Type, "name": meta.Name, "npmName": meta.NPMName,
+			"type": meta.Type, "name": meta.Name, "npmName": meta.NPMName,
 			"description": meta.Description, "license": meta.License, "version": meta.Version,
 			"icon": meta.Icon, "status": meta.Status, "since": meta.Since,
 			"importPath": primary.ImportPath, "dir": dir, "goName": primary.Name,
-			"doc": primary.Doc, "dependsOn": depends,
+			"doc": primary.Doc,
 		}
 		if meta.Name == "" || meta.NPMName == "" || meta.Description == nil || meta.License == nil || meta.Icon == nil || meta.Status == nil || meta.Type.Layer == nil || meta.Since == nil || !meta.Type.Valid() {
 			return nil, fmt.Errorf("Go package catalog owner %s lacks required npm/Feluqa metadata", primary.ImportPath)
