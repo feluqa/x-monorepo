@@ -1,0 +1,38 @@
+{
+  "name": "@feluqa/html-assets",
+  "description": "A curated catalog of icons, illustrations, and fonts for Feluqa applications.",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSES.md",
+  "type": "module",
+  "homepage": "https://feluqa.com/html-assets/docs",
+  "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/html-assets"
+    },
+    "id": "html-assets",
+    "type": {
+      "kind": "package",
+      "target": "web",
+      "category": "core"
+    },
+    "name": {
+      "en": "HTML assets",
+      "fr": "Ressources HTML"
+    },
+    "description": {
+      "en": "A curated catalog of icons, illustrations, and fonts for Feluqa applications.",
+      "fr": "Un catalogue sélectionné d'icônes, d'illustrations et de polices pour les applications Feluqa."
+    },
+    "icon": "lucide:shapes",
+    "status": "planned",
+    "dependsOn": [],
+    "provides": [
+      "SVG icons and sprites",
+      "SVG and raster illustrations",
+      "web font assets and metadata",
+      "asset manifest and build-time selection"
+    ]
+  }
+}

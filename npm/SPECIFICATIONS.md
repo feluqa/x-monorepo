@@ -10,8 +10,8 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 
 | Package | Owns | Depends on |
 | --- | --- | --- |
-| `@feluqa/icons` | Source SVG catalog and build-time icon manifest/sprite generation | Browser platform APIs |
-| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; icon assets selected from `@feluqa/icons` when the package is built |
+| `@feluqa/html-assets` | Source SVG catalog and build-time icon manifest/sprite generation | Browser platform APIs |
+| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; icon assets selected from `@feluqa/html-assets` when the package is built |
 | `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
 
 There is no separate `html-core` or `html-extension` npm package. Runtime
@@ -31,14 +31,14 @@ Importing an HTML contract must not register custom elements as a side effect.
 @feluqa/html-blocks ---> @feluqa/html-elements <--- @feluqa/frontend
                                   ^
                                   | build-time asset selection
-                           @feluqa/icons
+                           @feluqa/html-assets
 ```
 
-`@feluqa/icons` is a build-time asset source, not a required browser JavaScript
+`@feluqa/html-assets` is a build-time asset source, not a required browser JavaScript
 runtime dependency. `@feluqa/html-elements` ships a compact, curated default
 sprite for common Feluqa UI icons. Its package build selects those vectors from
 the catalog and includes the sprite as a package asset; applications using only
-these icons do not need a direct `@feluqa/icons` dependency. An application
+these icons do not need a direct `@feluqa/html-assets` dependency. An application
 build may select additional names and emit an optimized sprite and manifest
 into its public assets. Those generated assets are served at runtime. The
 runtime must not bundle the full catalog into its JavaScript entry point.
@@ -56,7 +56,7 @@ does not depend on npm source.
 Vite is Feluqa's default integration for application builds that use
 `@feluqa/frontend`. It is the recommended route for resolving npm imports,
 loading element registration explicitly, and generating the selected icon
-sprite and manifest from `@feluqa/icons`. The Vite integration must support
+sprite and manifest from `@feluqa/html-assets`. The Vite integration must support
 explicit icon allow-lists for names supplied by server data and emit only the
 selected vector assets by default.
 
@@ -95,7 +95,7 @@ parent, so repeated nodes remain valid for list, select, and table content
 models. It renders supplied data; it is not a template language or application
 state system.
 
-The `@feluqa/icons` catalog currently contains 7,688 SVG files in the
+The `@feluqa/html-assets` catalog currently contains 7,688 SVG files in the
 monorepo source tree. Its exact count is generated from the assets and is not a
 stable public API. Icon identifiers, source collection, and license/provenance
 metadata must be recorded per asset or source group before publication.
@@ -172,7 +172,7 @@ English when a translation is not present.
 
 ```json
 {
-  "name": "@feluqa/icons",
+  "name": "@feluqa/html-assets",
   "description": "A catalog of more than 6,000 SVG icons.",
   "feluqa": {
     "name": { "en": "Icons", "fr": "Icônes" },
@@ -208,7 +208,7 @@ src/
 
 These are directories within one package, not separately versioned npm
 packages. `html-core` and `html-extension` are not package boundaries. The
-separate `@feluqa/icons` package owns the large SVG source catalog and build-time
+separate `@feluqa/html-assets` package owns the large SVG source catalog and build-time
 asset generator; this package owns the `<feluqa-icon>` browser element. Keep
 Markdown rendering and diagram support out of the core browser entry point; if
 included, expose them as optional features so ordinary element users do not
@@ -502,9 +502,9 @@ handlers, unsafe URLs, or unchecked SVG. Preview and published output must
 preserve semantic headings, keyboard access, language and direction metadata,
 focus behavior, and responsive reflow.
 
-## @feluqa/icons
+## @feluqa/html-assets
 
-`@feluqa/icons` is Feluqa's source catalog and build-time asset tool for SVG
+`@feluqa/html-assets` is Feluqa's source catalog and build-time asset tool for SVG
 icons. The current monorepo catalog contains 7,688 SVG files across Lucide,
 Heroicons, Simple Icons, and custom artwork. The count and exact catalog may
 change; they are not a promise that every application ships every icon.
@@ -526,9 +526,9 @@ change; they are not a promise that every application ships every icon.
 The `@feluqa/html-elements` package build uses the icon source catalog to create
 its default sprite, including the `circle-question-mark` fallback.
 Applications that use only the built-in Feluqa icons need no direct dependency
-on `@feluqa/icons`; the default sprite ships with
+on `@feluqa/html-assets`; the default sprite ships with
 `@feluqa/html-elements`. Applications that use additional catalog icons use
-`@feluqa/icons` as an optional development/build dependency. Their build tool
+`@feluqa/html-assets` as an optional development/build dependency. Their build tool
 reads only the requested icons and emits a sprite plus manifest into the
 application's public assets. Production serves those generated assets. It does
 not need the full npm catalog or a catalog JavaScript bundle at runtime.
