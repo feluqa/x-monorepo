@@ -24,6 +24,6 @@
       "en": "The Feluqa website, package catalog, and versioned documentation.",
       "fr": "Le site Feluqa, son catalogue de packages et sa documentation versionnée."
     },
-    "icon": "lucide:globe-2"
+    "icon": "lucide/globe-2"
   }
 }

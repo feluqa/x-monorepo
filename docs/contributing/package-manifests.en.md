@@ -35,7 +35,7 @@ manifest still provides their identity and metadata.
       "en": "Field options, validation, form schemas and data decoding.",
       "fr": "Options de champs, validation, schémas de formulaires et décodage des données."
     },
-    "icon": "lucide:text-cursor-input",
+    "icon": "lucide/text-cursor-input",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": []

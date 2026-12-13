@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 0
     },
-    "icon": "lucide:monitor-cog",
+    "icon": "lucide/monitor-cog",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

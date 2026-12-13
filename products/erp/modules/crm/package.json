@@ -11,7 +11,7 @@
       "category": "erp",
       "layer": 5
     },
-    "icon": "lucide:users-round",
+    "icon": "lucide/users-round",
     "status": "experimental",
     "since": "0.3.0",
     "dependsOn": [

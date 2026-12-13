@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 0
     },
-    "icon": "lucide:terminal",
+    "icon": "lucide/terminal",
     "status": "beta",
     "since": "0.4.0",
     "dependsOn": [],

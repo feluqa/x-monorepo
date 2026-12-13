@@ -17,7 +17,7 @@
       "category": "core",
       "layer": 6
     },
-    "icon": "lucide:layers-3",
+    "icon": "lucide/layers-3",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

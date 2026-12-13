@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 0
     },
-    "icon": "lucide:shield-check",
+    "icon": "lucide/shield-check",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

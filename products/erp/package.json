@@ -15,7 +15,7 @@
       "category": "erp",
       "layer": 5
     },
-    "icon": "lucide:boxes",
+    "icon": "lucide/boxes",
     "status": "experimental",
     "since": "0.3.0",
     "dependsOn": [

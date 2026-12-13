@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 2
     },
-    "icon": "lucide:layout-dashboard",
+    "icon": "lucide/layout-dashboard",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

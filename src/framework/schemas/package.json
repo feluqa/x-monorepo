@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 1
     },
-    "icon": "lucide:workflow",
+    "icon": "lucide/workflow",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

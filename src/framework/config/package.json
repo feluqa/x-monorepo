@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 0
     },
-    "icon": "lucide:settings-2",
+    "icon": "lucide/settings-2",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

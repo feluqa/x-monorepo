@@ -15,7 +15,7 @@
     "description": {
       "en": "Shared React, Inertia, UI SDK, and Vite tooling."
     },
-    "icon": "lucide:panels-top-left",
+    "icon": "lucide/panels-top-left",
     "status": "stable",
     "since": "0.3.0",
     "dependsOn": []

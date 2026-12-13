@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 2
     },
-    "icon": "lucide:table",
+    "icon": "lucide/table",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

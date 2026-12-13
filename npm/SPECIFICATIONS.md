@@ -80,31 +80,34 @@ available without application-level icon configuration. The application Vite
 plugin handles only additional catalog icons and merges their generated sprite
 and manifest with the built-in icon registry.
 
-Generated asset URLs must be content-addressed (for example, filenames with a
-content hash). Publish them with long-lived immutable cache headers. The asset
-manifest must also have a content-addressed URL and point to the exact sprite,
-illustration, and font files for that build. Server-rendered pages and partial
-responses must include or retain the matching manifest reference; replacing a
-page fragment must not silently keep an old asset URL. Keep old hashed files
-available long enough for cached HTML and in-flight partial responses to use
-them.
+The build emits content-addressed URLs for asset files and immutable cache
+headers. The server owns asset URL resolution: it injects one build identifier
+into the application shell, then resolves logical asset names through that
+build's manifest. Server-rendered fragments and htmx/Inertia partial responses
+carry logical names or the build identifier, never independently guessed
+manifest hashes. A partial rendered for a different build identifier triggers
+a full page reload or a controlled asset-context refresh before its markup is
+installed. Keep old hashed asset files available for cached pages and
+in-flight responses.
 
 ## Shared component contract
 
-Each reusable element has one canonical, machine-readable contract. It defines
-its purpose, content and slots, attributes and properties, defaults, events,
-accessibility behavior, semantic tokens, and examples. HTML and React adapters
-may implement the same contract with platform-appropriate APIs. The contract
-describes observable behavior; it does not prescribe a renderer or class
-hierarchy.
+Each element implemented by both HTML and React has one canonical,
+machine-readable contract. It defines the shared observable behavior, not a
+renderer or class hierarchy. Elements implemented by only one renderer keep
+their own focused API documentation without a speculative cross-renderer
+contract.
 
 The contract is a versioned JSON artifact validated against a checked-in JSON
-Schema. CI must generate language types from that source (including TypeScript
-types consumed by `@feluqa/frontend`) and run shared conformance fixtures
-against both HTML and React adapters. Fixtures assert observable defaults,
-attributes, events, validation, and accessibility behavior. A change to the
-contract must update the fixtures and generated artifacts in the same change;
-hand-maintained duplicate contract definitions are not authoritative.
+Schema. Keep the first contract intentionally small: stable ID and version,
+purpose, public attributes/properties and defaults, emitted events when
+present, and essential accessibility behavior. Add fields only when a real
+shared component needs them. CI generates TypeScript types consumed by
+`@feluqa/frontend` and runs focused shared fixtures against HTML and React
+adapters only for components implemented by both. Fixtures assert observable
+defaults, supported attributes, events, and accessibility behavior; they do
+not encode internal rendering or every implementation detail. Contract edits
+update the fixtures and generated artifacts in the same change.
 
 The HTML element catalogue includes bounded, one-way repetition by enhancing
 native `<template>` elements. The runtime clones their contents into the
@@ -130,10 +133,11 @@ the helper can accept an explicit locale when an application needs to control
 it. Updating the active locale refreshes registered text nodes without owning
 application state or introducing a rendering framework.
 
-Inline dictionaries are supported for small, self-contained strings:
+Prefer stable message keys backed by locale catalogs, including in simple
+examples:
 
 ```html
-<span data-feluqa-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
+<span data-feluqa-i18n-key="greeting">You</span>
 ```
 
 The helper selects the best exact or base-language match, then falls back to
@@ -141,14 +145,14 @@ the source text already in the element. It writes plain text, never parses
 translations as HTML. `lang` and `dir` remain standard HTML attributes; the
 helper does not infer layout direction from translated text.
 
-Inline dictionaries are only for short labels and messages. Their serialized
-JSON value is limited to 4 KiB in UTF-8. Build integrations reject larger
-attributes with the element location; the browser runtime also rejects them,
-leaves the source text unchanged, and emits `feluqa:i18n-error`. Longer text or
-large dictionaries must use locale catalogs and stable message keys. Authors
-must HTML-escape attribute content correctly; for complex JSON, prefer an inert
-`<script type="application/json">` data block or a catalog instead of nesting
-quotes in an attribute.
+Inline dictionaries remain an optional escape hatch for tiny, self-contained
+labels, but are discouraged in application templates because HTML and JSON
+escaping interact. Their serialized JSON value is limited to 4 KiB in UTF-8.
+Build integrations reject larger attributes with the element location; the
+browser runtime also rejects them, leaves source text unchanged, and emits
+`feluqa:i18n-error`. Prefer message keys and locale catalogs for production
+content. If inline JSON is unavoidable, generate and HTML-escape it rather than
+hand-authoring nested quotes.
 
 Repeated or longer translations belong in locale catalogs referenced by a
 stable message key, rather than repeated inline JSON. The runtime should expose
@@ -161,10 +165,36 @@ Plural messages use locale-aware categories selected through
 can provide category variants per locale, for example:
 
 ```html
-<span
-  data-feluqa-i18n-count="3"
-  data-feluqa-i18n='{"en":{"one":"{count} item","other":"{count} items"},"fr":{"one":"{count} élément","other":"{count} éléments"},"ar":{"zero":"No items","one":"{count} item","two":"{count} items","few":"{count} items","many":"{count} items","other":"{count} items"}}'
->3 items</span>
+<span data-feluqa-i18n-key="inbox.items" data-feluqa-i18n-count="3">3 items</span>
+```
+
+The locale catalog supplies plural categories for each message key:
+
+```json
+{
+  "en": {
+    "inbox.items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    }
+  },
+  "fr": {
+    "inbox.items": {
+      "one": "{count} élément",
+      "other": "{count} éléments"
+    }
+  },
+  "ar": {
+    "inbox.items": {
+      "zero": "لا عناصر",
+      "one": "عنصر واحد",
+      "two": "عنصران",
+      "few": "{count} عناصر",
+      "many": "{count} عنصرًا",
+      "other": "{count} عنصر"
+    }
+  }
+}
 ```
 
 The selected message may interpolate named scalar values as text. Number,
@@ -217,7 +247,7 @@ metadata inspection retain the Feluqa object.
       "en": "Icons, illustrations, and fonts for Feluqa applications.",
       "fr": "Icônes, illustrations et polices pour les applications Feluqa."
     },
-    "icon": "lucide:shapes",
+    "icon": "lucide/shapes",
     "status": "planned"
   }
 }
@@ -298,7 +328,7 @@ load their parsers.
 The package supports static text dictionaries directly on native elements:
 
 ```html
-<span data-feluqa-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
+<span data-feluqa-i18n-key="greeting">You</span>
 ```
 
 The document's `lang` attribute selects the translation. Feluqa's helper
@@ -436,16 +466,13 @@ runtime never uses a wrapper custom element in these constrained contexts.
 
 ### Component contracts
 
-Each element has a canonical JSON contract and human documentation. The
-contract covers:
-
-- stable ID and contract version;
-- purpose and localized user-facing meanings;
-- content, slots, attributes, properties, defaults, and validation;
-- emitted DOM events and their payloads;
-- accessibility role, name, keyboard operation, focus, and state behavior;
-- semantic style tokens and native HTML mappings;
-- examples and conformance cases.
+Each dual-rendered element has a small canonical JSON contract and human
+documentation. The initial contract covers only stable ID and version, purpose,
+public attributes/properties and defaults, events when present, and essential
+accessibility behavior. Content models, advanced validation, token mappings,
+and renderer-specific details are added only when a concrete shared component
+needs them. Single-renderer elements do not require a speculative React
+contract.
 
 The browser element and React adapter may have different implementation APIs,
 but must agree on the contract's observable meaning. React components belong to
@@ -482,9 +509,10 @@ markup stays independent of the chosen artwork:
 <feluqa-icon name="scan-search" aria-label="Inspect"></feluqa-icon>
 ```
 
-An explicit source namespace may be used when a particular set is required,
-for example `lucide/search` or `heroicons/academic-cap`. Prefer bare names in
-application markup unless the design intentionally depends on a specific set.
+Icon identifiers use one syntax everywhere: `set/name`, for example
+`lucide/search` or `heroicons/academic-cap`. This syntax applies to DOM names,
+package metadata, manifests, and Vite configuration. Bare names remain
+available in DOM markup and resolve using the configured set order.
 
 Icons are vector SVG, so they remain crisp at different display sizes. The
 element renders native `<svg>` and `<use>` markup referencing the generated,
@@ -500,6 +528,16 @@ assistive technology; named icons expose an accessible image name. The
 contract defines size, `currentColor` behavior, missing-icon behavior, and
 direction-sensitive icon metadata. Arbitrary caller-provided SVG is never
 treated as trusted input.
+
+Every generated `<symbol>` ID must be collision-resistant and independent of
+the document route. Prefix IDs with a Feluqa-owned namespace and derive a
+stable hash from the sprite/build namespace plus the fully qualified icon ID;
+never use a raw icon name as the complete ID. Default and application-selected
+sprites must remain safe when both are present. Resolve the configured sprite
+URL against `document.baseURI` once and pass an absolute URL to `<use>`; do not
+build relative fragment URLs from the current route. Browser conformance tests
+must cover duplicate icon names across sets, simultaneous default and app
+sprites, a `<base href>` element, and a nested URL path.
 
 The build tool includes only requested catalog icons by default. Names used by
 dynamic server data must be listed in the app's icon allow-list. The full
@@ -688,6 +726,8 @@ shipped.
   unsafe or irrelevant markup.
 - Never accept raw SVG from application data as a trusted icon.
 - Keep generated sprite IDs deterministic and collision-free.
+- Prefix/hash symbol IDs from the sprite/build namespace and fully qualified
+  icon ID. Verify `<use>` URL resolution with `<base>` and nested routes.
 - Emit license/provenance notices for the selected assets alongside generated
   output.
 - Verify every selected asset against the provenance manifest and

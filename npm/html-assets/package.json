@@ -25,7 +25,7 @@
       "en": "A curated catalog of icons, illustrations, and fonts for Feluqa applications.",
       "fr": "Un catalogue sélectionné d'icônes, d'illustrations et de polices pour les applications Feluqa."
     },
-    "icon": "lucide:shapes",
+    "icon": "lucide/shapes",
     "status": "planned",
     "dependsOn": [],
     "provides": [

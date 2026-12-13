@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 1
     },
-    "icon": "lucide:database",
+    "icon": "lucide/database",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

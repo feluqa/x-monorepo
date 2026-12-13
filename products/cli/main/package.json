@@ -22,7 +22,7 @@
     "description": {
       "en": "Create web and console applications from Feluqa starters."
     },
-    "icon": "lucide:terminal",
+    "icon": "lucide/terminal",
     "status": "beta",
     "since": "0.4.0",
     "dependsOn": [

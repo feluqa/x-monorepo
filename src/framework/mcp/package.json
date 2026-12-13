@@ -11,7 +11,7 @@
       "category": "core",
       "layer": 3
     },
-    "icon": "lucide:bot",
+    "icon": "lucide/bot",
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],

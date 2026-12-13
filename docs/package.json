@@ -20,7 +20,7 @@
     "description": {
       "en": "Versioned product, package, and contributor documentation."
     },
-    "icon": "lucide:book-open-text",
+    "icon": "lucide/book-open-text",
     "status": "beta",
     "since": "0.4.0",
     "dependsOn": []

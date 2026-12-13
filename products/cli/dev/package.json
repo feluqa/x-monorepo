@@ -22,7 +22,7 @@
     "description": {
       "en": "Architecture, verification, and release workflows for contributors."
     },
-    "icon": "lucide:terminal-square",
+    "icon": "lucide/terminal-square",
     "status": "beta",
     "since": "0.4.0",
     "dependsOn": [
