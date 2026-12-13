@@ -931,11 +931,46 @@ relicense third-party artwork.
 
 ### Security
 
-Treat attributes, translation catalogs, Markdown, and SVG as input boundaries.
-Validate component values against contracts, use safe text APIs, and constrain
-URL-bearing values. No package entry point loads executable code from a CDN by
-default. Optional Markdown and diagram features must sanitize output and remain
-separate from the core import path.
+Treat every value from attributes, properties, server data, translation
+catalogs, Markdown, and SVG as untrusted, regardless of whether it came from a
+Feluqa API. Apply validation at the point where a value enters a browser
+security context; a value safe as text is not automatically safe as a URL,
+HTML, CSS, or executable resource.
+
+- **Text:** Localization, component labels, and repeat bindings use text
+  nodes/`textContent`; they never interpret translations or data as HTML or
+  SQL. Do not build SQL, selectors, templates, or executable code by
+  concatenating untrusted values. Applications remain responsible for
+  parameterized SQL queries on the server.
+- **HTML:** Core runtime features never write untrusted strings to
+  `innerHTML`, `outerHTML`, `insertAdjacentHTML`, or `document.write`. If an
+  optional Markdown feature intentionally renders HTML, it must sanitize the
+  parsed result with DOMPurify immediately before insertion. No general
+  `trust`, sanitizer-bypass, or `unsafeHTML` escape hatch is provided.
+- **URLs:** Validate values by destination, after parsing and normalization.
+  Link `href` accepts safe relative URLs and `https:`, `mailto:`, or `tel:`;
+  image `src` accepts safe relative URLs and `https:`. Reject `javascript:`,
+  `data:`, `vbscript:`, executable/resource URLs, and malformed values unless
+  a specific component contract defines a narrower, reviewed policy. For
+  `target="_blank"`, enforce `rel="noopener noreferrer"`.
+- **CSS and attributes:** Dynamic style strings and event-handler attributes
+  are forbidden. Only the documented attribute binding allow-list is writable;
+  element contracts may narrow it but cannot add executable or HTML parsing
+  sinks.
+- **Dictionaries:** Inline i18n JSON is capped at 4 KiB UTF-8. Oversized or
+  malformed data leaves source text unchanged and emits `feluqa:i18n-error`.
+  Build-time checks report the source location where available.
+- **Defense in depth:** Avoid direct DOM APIs that parse strings. Keep runtime
+  sinks compatible with browser Trusted Types enforcement; recommend that
+  applications deploy a suitable Content Security Policy and enable Trusted
+  Types where their browser targets permit it. These headers supplement the
+  runtime rules and do not replace contextual validation.
+
+No package entry point loads executable code from a CDN by default. Optional
+Markdown and diagram features must sanitize output and remain separate from the
+core import path. Security-sensitive exceptions require a component-specific
+contract, explicit review, and conformance fixtures; there is no blanket trust
+mechanism analogous to Angular's `bypassSecurityTrust*` APIs.
 
 ## @feluqa/html-blocks
 
