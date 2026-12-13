@@ -38,7 +38,7 @@ Importing an HTML contract must not register custom elements as a side effect.
 runtime dependency. A build selects the icon names an application uses and
 emits an optimized SVG sprite and manifest into the application's public
 assets. Those generated assets are served at runtime. `@feluqa/html-elements`
-provides `<svg-icon>` and resolves names against the generated manifest/sprite.
+provides `<feluqa-icon>` and resolves names against the generated manifest/sprite.
 It must not bundle all catalog SVGs into its JavaScript entry point. Applications
 with server-provided icon names declare an allow-list for the build; a project
 that intentionally needs every icon may opt to ship the full catalog.
@@ -65,8 +65,9 @@ and manifest contract. Do not require every consumer to ship the full icon
 catalog or to adopt Vite merely to render HTML elements.
 
 The default Feluqa Vite integration should make the common case direct: import
-the HTML runtime and use `<svg-icon name="lucide/search">`; the plugin resolves
-used names, emits the sprite, and supplies its URL to the runtime. Dynamic icon
+the HTML runtime and use
+`<feluqa-icon name="lucide/search"></feluqa-icon>`; the plugin resolves used
+names, emits the sprite, and supplies its URL to the runtime. Dynamic icon
 names require a declared allow-list. Missing names fail the build with the
 source location where possible.
 
@@ -106,7 +107,7 @@ application state or introducing a rendering framework.
 Inline dictionaries are supported for small, self-contained strings:
 
 ```html
-<span data-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
+<span data-feluqa-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
 ```
 
 The helper selects the best exact or base-language match, then falls back to
@@ -126,8 +127,8 @@ can provide category variants per locale, for example:
 
 ```html
 <span
-  data-i18n-count="3"
-  data-i18n='{"en":{"one":"{count} item","other":"{count} items"},"fr":{"one":"{count} élément","other":"{count} éléments"},"ar":{"zero":"No items","one":"{count} item","two":"{count} items","few":"{count} items","many":"{count} items","other":"{count} items"}}'
+  data-feluqa-i18n-count="3"
+  data-feluqa-i18n='{"en":{"one":"{count} item","other":"{count} items"},"fr":{"one":"{count} élément","other":"{count} éléments"},"ar":{"zero":"No items","one":"{count} item","two":"{count} items","few":"{count} items","many":"{count} items","other":"{count} items"}}'
 >3 items</span>
 ```
 
@@ -199,7 +200,7 @@ src/
 These are directories within one package, not separately versioned npm
 packages. `html-core` and `html-extension` are not package boundaries. The
 separate `@feluqa/icons` package owns the large SVG source catalog and build-time
-asset generator; this package owns the `<svg-icon>` browser element. Keep
+asset generator; this package owns the `<feluqa-icon>` browser element. Keep
 Markdown rendering and diagram support out of the core browser entry point; if
 included, expose them as optional features so ordinary element users do not
 load their parsers.
@@ -222,12 +223,36 @@ load their parsers.
   template helper may be considered only if it solves a demonstrated authoring
   need and does not introduce a reactive rendering system.
 
+### Naming and framework interoperability
+
+- Every public Feluqa autonomous custom element uses the `feluqa-` tag
+  namespace, for example `<feluqa-icon>`. Do not publish generic names such as
+  `<svg-icon>` that can collide in the page-wide custom-element registry.
+- Every Feluqa-owned HTML data attribute uses the `data-feluqa-` prefix. Do
+  not claim Alpine's `x-*` or htmx's `hx-*` directive namespaces.
+- The package does not depend on Alpine and does not implement Alpine
+  directives. Alpine's directives can be useful for small server-rendered HTML
+  islands, but Alpine's reactive state and expression runtime are application
+  concerns. A host may opt into Alpine in a separately owned island.
+  React/Inertia, Alpine, and Feluqa elements must not independently mutate the
+  same rendered subtree; React/Inertia remains the Feluqa app reactivity layer.
+- Custom elements expose ordinary HTML attributes, DOM properties, and
+  standard DOM events. They must tolerate connect/disconnect cycles so htmx
+  swaps and other DOM replacement tools do not register duplicate listeners
+  or retain removed nodes.
+- Register custom elements through an explicit entry point. If a Feluqa tag is
+  already defined by an incompatible constructor, report a clear collision
+  instead of silently replacing it.
+- The primary target is HTML served as `text/html`. XHTML/XML serialization is
+  not a compatibility promise until tested in supported browsers; XML
+  well-formedness and namespace rules apply there.
+
 ### Localization
 
 The package supports static text dictionaries directly on native elements:
 
 ```html
-<span data-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
+<span data-feluqa-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
 ```
 
 The document's `lang` attribute selects the translation. Feluqa's helper
@@ -255,7 +280,7 @@ not by placing a custom-element wrapper in every parent context. The template
 remains an inert, valid placeholder; the runtime clones its content into the
 parent so lists receive list items, selects receive options, and tables receive
 rows. This supports strict HTML content models without asking the parser to
-accept a `<feluqa-foreach>` child where it is not permitted.
+accept a Feluqa custom-element child where it is not permitted.
 
 The marker value is a stable collection key, not an expression. A matching
 inert JSON script provides the initial array. The loop variable is always
@@ -269,7 +294,7 @@ version.
     ["Draft", "Published", "Archived"]
   </script>
   <template data-feluqa-each="statuses">
-    <li data-each-text="item"></li>
+    <li data-feluqa-text="item"></li>
   </template>
 </ul>
 
@@ -279,7 +304,7 @@ version.
     [{"value":"draft","label":"Draft"},{"value":"published","label":"Published"}]
   </script>
   <template data-feluqa-each="statuses">
-    <option data-each-attr-value="item.value" data-each-text="item.label"></option>
+    <option data-feluqa-attr-value="item.value" data-feluqa-text="item.label"></option>
   </template>
 </select>
 
@@ -290,7 +315,7 @@ version.
       [{"name":"Ada"},{"name":"Grace"}]
     </script>
     <template data-feluqa-each="people">
-      <tr><td data-each-text="item.name"></td></tr>
+      <tr><td data-feluqa-text="item.name"></td></tr>
     </template>
   </tbody>
 </table>
@@ -302,14 +327,14 @@ managed root. The `data-feluqa-fallback-for` node is valid content for its
 parent and remains visible until a valid first render. On success, the runtime
 replaces the fallback with clones; an empty array removes the fallback and
 renders no items. On invalid data, it leaves the fallback visible and emits
-`feluqa:foreach-error` with a stable reason code.
+`feluqa:repeat-error` with a stable reason code.
 
 #### Binding and safety
 
-- `data-each-text="item.name"` resolves own data properties and writes a
+- `data-feluqa-text="item.name"` resolves own data properties and writes a
   scalar as text. Null or missing values become empty text; objects and arrays
   are not stringified implicitly.
-- `data-each-attr-*="item.path"` is limited to documented non-event
+- `data-feluqa-attr-*="item.path"` is limited to documented non-event
   attributes. URL values are validated; event-handler attributes, `style`,
   untrusted markup, and `innerHTML` are never binding targets.
 - Every top-level element cloned from a template receives
@@ -356,13 +381,13 @@ but must agree on the contract's observable meaning. React components belong to
 
 ### SVG icons and themes
 
-`<svg-icon>` is part of this package and consumes the generated assets from
+`<feluqa-icon>` is part of this package and consumes the generated assets from
 `@feluqa/icons`. Its normal API uses a stable icon name, not a caller-provided
 URL or SVG string:
 
 ```html
-<svg-icon name="lucide/search" aria-label="Search"></svg-icon>
-<svg-icon name="heroicons/academic-cap" decorative></svg-icon>
+<feluqa-icon name="lucide/search" aria-label="Search"></feluqa-icon>
+<feluqa-icon name="heroicons/academic-cap" decorative></feluqa-icon>
 ```
 
 Icons are vector SVG, so they remain crisp at different display sizes. The
@@ -464,12 +489,12 @@ tool reads the catalog and emits a sprite plus manifest into the application's
 public assets. Production serves those generated assets. It does not need the
 full npm catalog or a catalog JavaScript bundle at runtime.
 
-`@feluqa/html-elements` owns the `<svg-icon>` custom element. It uses native
+`@feluqa/html-elements` owns the `<feluqa-icon>` custom element. It uses native
 SVG `<svg>` and `<use>` references to display a name from the generated sprite:
 
 ```html
-<svg-icon name="lucide/search" aria-label="Search"></svg-icon>
-<svg-icon name="heroicons/academic-cap" decorative></svg-icon>
+<feluqa-icon name="lucide/search" aria-label="Search"></feluqa-icon>
+<feluqa-icon name="heroicons/academic-cap" decorative></feluqa-icon>
 ```
 
 The application build supplies the generated sprite location and validates
