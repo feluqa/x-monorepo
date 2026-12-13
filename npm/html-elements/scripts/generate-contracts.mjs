@@ -17,7 +17,9 @@ const requiredTopLevelFields = [
 ];
 
 // Step 1: load the component-owned definitions and reject incomplete contracts.
-const iconContract = JSON.parse(await readFile(resolve(definitionsDirectory, 'icon.contract.json'), 'utf8'));
+const iconContract = JSON.parse(
+  await readFile(resolve(definitionsDirectory, 'icon.contract.json'), 'utf8'),
+);
 for (const field of requiredTopLevelFields) {
   if (!Object.hasOwn(iconContract, field)) throw new Error(`Icon contract is missing "${field}".`);
 }
@@ -29,7 +31,9 @@ if (!Array.isArray(iconContract.attributes) || !Array.isArray(iconContract.event
 }
 for (const attribute of iconContract.attributes) {
   if (!attribute.name || !attribute.type || !Object.hasOwn(attribute, 'default')) {
-    throw new Error(`Incomplete attribute definition in icon contract: ${attribute.name ?? '(unknown)'}`);
+    throw new Error(
+      `Incomplete attribute definition in icon contract: ${attribute.name ?? '(unknown)'}`,
+    );
   }
 }
 for (const token of iconContract.cssCustomProperties) {
@@ -38,5 +42,18 @@ for (const token of iconContract.cssCustomProperties) {
   }
 }
 
-// Step 2: emit the generated public contract index consumed by runtime types.
-await writeFile(outputPath, `${JSON.stringify({ schemaVersion: 1, components: { icon: iconContract } }, null, 2)}\n`);
+// Step 2: write the contract index or report stale output in check mode.
+const generatedOutput = `${JSON.stringify({ schemaVersion: 1, components: { icon: iconContract } }, null, 2)}\n`;
+if (process.argv.includes('--check')) {
+  let currentOutput = '';
+  try {
+    currentOutput = await readFile(outputPath, 'utf8');
+  } catch {
+    throw new Error('Generated component contracts are missing. Run npm run contracts:generate.');
+  }
+  if (currentOutput !== generatedOutput) {
+    throw new Error('Generated component contracts are stale. Run npm run contracts:generate.');
+  }
+} else {
+  await writeFile(outputPath, generatedOutput);
+}

@@ -50,6 +50,10 @@
     "format": "prettier --write package.json manifest.json scripts/**/*.mjs",
     "format:check": "prettier --check package.json manifest.json scripts/**/*.mjs"
   },
+  "exports": {
+    "./manifest.json": "./manifest.json",
+    "./scripts/*": "./scripts/*"
+  },
   "dependencies": {
     "fast-xml-parser": "5.12.1"
   },

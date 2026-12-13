@@ -12,11 +12,13 @@ notices.
 | `icons/simple-icons/` | [Simple Icons](https://github.com/simple-icons/simple-icons) | The project is CC0, but this does not establish the license of every brand icon. Per-icon source/license metadata and trademark guidance must be checked. |
 | `icons/custom/` | Feluqa custom artwork | Rights holder and redistribution grant must be recorded for every file before publication. |
 
-The current source tree does not include a complete per-asset provenance
-manifest. Therefore this package is private and is not ready for publication.
-Builds must exclude any asset whose source, license, attribution, or trademark
-requirements are unknown. Generated output must include the exact notices for
-the assets it contains.
+`manifest.json` records per-file source paths, SHA-256 checksums, source-group
+licenses, and notice identifiers for the currently eligible Lucide and
+Heroicons files. Simple Icons and custom art are intentionally absent until
+their individual provenance and rights have been reviewed. The package stays
+private until those excluded source files and all release notices have passed
+review. The build refuses to select any file that is absent from the manifest.
+Generated output includes notices for the exact selected assets.
 
 Feluqa-authored package tooling and metadata are licensed under EPL-2.0. That
 license does not change the license of third-party or custom SVG artwork.

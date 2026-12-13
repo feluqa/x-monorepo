@@ -51,7 +51,9 @@
       "types": "./dist/contracts.d.ts",
       "import": "./dist/contracts.js"
     },
-    "./tokens.css": "./src/tokens/tokens.css",
+    "./tokens.css": "./dist/tokens/tokens.css",
+    "./assets/feluqa-icons.svg": "./dist/assets/feluqa-icons.svg",
+    "./assets/feluqa-assets.json": "./dist/assets/feluqa-assets.json",
     "./vite": {
       "types": "./dist/vite.d.ts",
       "import": "./dist/vite.js"
@@ -62,9 +64,11 @@
     "prepack": "npm run build",
     "format": "prettier --write package.json tsconfig.json scripts/**/*.{mjs,json} src/**/*.{ts,css,json}",
     "format:check": "prettier --check package.json tsconfig.json scripts/**/*.{mjs,json} src/**/*.{ts,css,json}",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "node ./scripts/generate-contracts.mjs --check && tsc --noEmit -p tsconfig.json",
+    "contracts:generate": "node ./scripts/generate-contracts.mjs"
   },
   "devDependencies": {
+    "@types/node": "22.20.8",
     "prettier": "3.10.2",
     "typescript": "^6.0.3",
     "vite": "^8.1.6"

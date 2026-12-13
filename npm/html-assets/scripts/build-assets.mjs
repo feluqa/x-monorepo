@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 
@@ -151,7 +151,8 @@ async function readCatalog() {
       !asset.kind ||
       !asset.provenance?.source ||
       !Array.isArray(asset.provenance?.licenses) ||
-      !Array.isArray(asset.provenance?.notices)
+      !Array.isArray(asset.provenance?.notices) ||
+      !/^[a-f0-9]{64}$/.test(asset.integrity?.sha256 ?? '')
     ) {
       fail(`incomplete asset provenance record: ${asset.id ?? '(unknown)'}`);
     }
@@ -170,6 +171,9 @@ async function build() {
     );
   const outDir = resolve(process.cwd(), args[outputIndex + 1]);
   const sourceDirectoryIndex = args.indexOf('--source-dir');
+  if (sourceDirectoryIndex >= 0 && !args[sourceDirectoryIndex + 1]) {
+    fail('--source-dir requires a directory path');
+  }
   const iconSourceDirectory =
     sourceDirectoryIndex >= 0 ? resolve(process.cwd(), args[sourceDirectoryIndex + 1]) : undefined;
   const selectedIds = new Set();
@@ -194,17 +198,35 @@ async function build() {
   const output = [];
   const iconSymbols = [];
   for (const asset of selected) {
-    const sourcePath =
-      asset.kind === 'icon' && iconSourceDirectory
-        ? resolve(iconSourceDirectory, `${asset.sourceFile}.svg`)
-        : resolve(packageRoot, asset.path);
+    // Step 1: locate the selected source and enforce its package boundary.
+    let sourcePath = resolve(packageRoot, asset.path);
+    if (asset.kind === 'icon' && iconSourceDirectory && asset.sourceFile) {
+      if (
+        basename(asset.sourceFile) !== asset.sourceFile ||
+        !/^[a-z0-9-]+$/.test(asset.sourceFile)
+      ) {
+        fail(`${asset.id}: invalid copied source filename`);
+      }
+      const copiedSourcePath = resolve(iconSourceDirectory, `${asset.sourceFile}.svg`);
+      try {
+        await access(copiedSourcePath);
+        sourcePath = copiedSourcePath;
+      } catch {
+        // Extra catalog icons remain sourced from html-assets when not in defaults.
+      }
+    }
     if (!(asset.kind === 'icon' && iconSourceDirectory)) {
       const pathFromRoot = relative(packageRoot, sourcePath);
-      if (isAbsolute(pathFromRoot) || pathFromRoot.startsWith(`..${sep}`))
+      if (isAbsolute(pathFromRoot) || pathFromRoot === '..' || pathFromRoot.startsWith(`..${sep}`))
         fail(`${asset.id}: source path escapes the package`);
     }
     const raw = await readFile(sourcePath);
-    if (raw.byteLength > 200_000) fail(`${asset.id}: asset exceeds the 200 KiB safety limit`);
+    const sourceHash = createHash('sha256').update(raw).digest('hex');
+    if (sourceHash !== asset.integrity.sha256) {
+      fail(`${asset.id}: source checksum does not match its provenance manifest`);
+    }
+    const sizeLimit = asset.kind === 'icon' ? 200_000 : 10 * 1024 * 1024;
+    if (raw.byteLength > sizeLimit) fail(`${asset.id}: asset exceeds the configured size limit`);
     const source = raw.toString('utf8');
     if (asset.kind !== 'icon') {
       validateBinaryAsset(asset, raw);
@@ -224,12 +246,14 @@ async function build() {
     validateNode(root, asset.id);
     const viewBox = root[':@']?.viewBox;
     if (!viewBox || !/^[\d.+\-\s]+$/.test(viewBox)) fail(`${asset.id}: invalid or missing viewBox`);
+    // Step 2: collect all required upstream notices before generating output.
     for (const notice of asset.provenance.notices) {
       if (!notices.has(notice)) {
         const noticePath = resolve(packageRoot, 'notices', `${notice}.txt`);
         notices.set(notice, await readFile(noticePath, 'utf8'));
       }
     }
+    // Step 3: create deterministic icon symbols or copy validated binary assets.
     if (asset.kind === 'icon') {
       const hash = createHash('sha256')
         .update(`feluqa-icon-sprite-v1\0${asset.id}`)
@@ -263,6 +287,7 @@ async function build() {
       output.push({ id: asset.id, kind: asset.kind, file: fileName });
     }
   }
+  // Step 4: write a stable runtime manifest and only the matching license notices.
   if (iconSymbols.length) {
     await writeFile(
       resolve(outDir, 'feluqa-icons.svg'),

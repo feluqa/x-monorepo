@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "icon": {
+      "name": "icon",
+      "version": "1.0.0",
+      "tag": "feluqa-icon",
+      "purpose": "Displays a named icon from the Feluqa SVG sprite.",
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "A bare icon name or a set-qualified name such as lucide/search."
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Hides an icon from assistive technology when it conveys no information."
+        },
+        {
+          "name": "aria-label",
+          "type": "string",
+          "required": false,
+          "default": "The requested icon name",
+          "description": "Accessible name for a non-decorative icon."
+        }
+      ],
+      "events": [],
+      "accessibility": {
+        "decorative": "The generated SVG has aria-hidden=true.",
+        "named": "The generated SVG has role=img and an accessible name.",
+        "missingIcon": "The element displays the circle-question-mark fallback."
+      },
+      "cssCustomProperties": [
+        {
+          "name": "--feluqa-icon-size",
+          "type": "css-length",
+          "default": "1em"
+        },
+        {
+          "name": "--feluqa-icon-color",
+          "type": "css-color",
+          "default": "currentColor"
+        }
+      ]
+    }
+  }
+}

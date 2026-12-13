@@ -1,4 +1,4 @@
-import componentContracts from './contracts.generated.json';
+import componentContracts from './contracts.generated.json' with { type: 'json' };
 
 export interface ComponentContractAttribute {
   readonly name: string;
@@ -23,4 +23,6 @@ export interface ComponentContract {
   }[];
 }
 
-export const contracts = componentContracts as unknown as Readonly<Record<string, ComponentContract>>;
+export const contracts = componentContracts as unknown as Readonly<
+  Record<string, ComponentContract>
+>;

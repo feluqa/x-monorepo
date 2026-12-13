@@ -1,4 +1,5 @@
-import { readdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,10 +10,15 @@ const featherDerived = new Set(
   ),
 );
 const groups = {
-  lucide: { license: 'ISC', url: 'https://github.com/lucide-icons/lucide/tree/main/icons' },
+  lucide: {
+    license: 'ISC',
+    url: 'https://github.com/lucide-icons/lucide/blob/main/icons',
+    licenseUrl: 'https://github.com/lucide-icons/lucide/blob/main/LICENSE',
+  },
   heroicons: {
     license: 'MIT',
-    url: 'https://github.com/tailwindlabs/heroicons/tree/master/optimized',
+    url: 'https://github.com/tailwindlabs/heroicons/blob/master/optimized',
+    licenseUrl: 'https://github.com/tailwindlabs/heroicons/blob/master/LICENSE',
   },
 };
 const assets = [];
@@ -30,7 +36,10 @@ for (const [collection, provenance] of Object.entries(groups)) {
       collection === 'heroicons'
         ? { o: 'outline', s: 'solid', m: 'mini', c: 'micro' }[fileName[0]]
         : null;
-    const icon = collection === 'heroicons' ? `${style}/${fileName.slice(2)}` : fileName;
+    const icon =
+      collection === 'heroicons'
+        ? `${{ outline: 'heroicons', solid: 'heroicons-solid', mini: 'heroicons-mini', micro: 'heroicons-micro' }[style]}/${fileName.slice(2)}`
+        : fileName;
     const derived = collection === 'lucide' && featherDerived.has(icon);
     const variant =
       collection === 'heroicons'
@@ -38,20 +47,25 @@ for (const [collection, provenance] of Object.entries(groups)) {
         : null;
     if (collection === 'heroicons' && !variant) continue;
     const license = derived ? ['ISC', 'MIT-Feather'] : [provenance.license];
+    const bytes = await readFile(file);
     assets.push({
-      id: `${collection}/${icon}`,
+      id: collection === 'heroicons' ? icon : `${collection}/${icon}`,
       kind: 'icon',
       path,
       sourceFile: fileName,
+      integrity: { sha256: createHash('sha256').update(bytes).digest('hex') },
       provenance: {
         source:
           collection === 'heroicons'
-            ? `${provenance.url}/${variant}/${icon}.svg`
-            : `${provenance.url}/${fileName}.svg`,
+            ? `${provenance.url.replace('/tree/', '/blob/')}/${variant}/${fileName.slice(2)}.svg`
+            : `${provenance.url.replace('/tree/', '/blob/')}/${fileName}.svg`,
         collection,
         licenses: license,
         notices: license,
-        review: 'group-license-recorded; per-file source path recorded',
+        licenseSources: derived
+          ? [groups.lucide.licenseUrl, 'https://github.com/lucide-icons/lucide/blob/main/LICENSE']
+          : [provenance.licenseUrl],
+        review: 'source path, source-group license, and source checksum recorded',
       },
     });
   }
