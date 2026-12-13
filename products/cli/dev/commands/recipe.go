@@ -31,7 +31,7 @@ func recipes() []recipeDefinition {
 		{name: "verify", description: "Run the complete Go build, vet, and test gate.", summary: "Go build, vet, and tests.", steps: []string{"buildguard", "go:build", "go:vet", "go:test"}},
 		{name: "release:check", description: "Verify Go, frontend, security, SDK, and the latest release timeline.", summary: "Full Go, frontend, security, and timeline preflight.", steps: []string{"toolchain:check", "version:sync", "frontend:security", "buildguard", "go:build", "go:vet", "go:test", "frontend:typecheck", "frontend:smoke", "frontend:conformance", "frontend:renderers", "bundle:build", "panel:bundle-check", "sdk:check", "manifest:build"}},
 		{name: "release:publish", description: "Run release checks, inspect the npm package, and publish @feluqa/frontend.", summary: "Release check, npm package dry-run, login check, and publish.", steps: []string{"release:check", "frontend:pack", "npm:whoami", "npm:publish"}, publishes: true, publishSteps: 2},
-		{name: "starter:publish", description: "Verify and publish the monorepo application starter as a GitHub release.", summary: "Build, test, check frontend, then publish the starter release.", steps: []string{"starter:check", "starter:release"}, publishes: true, publishSteps: 1},
+		{name: "starter:publish", description: "Verify and publish the monorepo starter kits as a GitHub release.", summary: "Build and verify web, console, and HTML kits, then publish the release.", steps: []string{"starter:check", "starter:release"}, publishes: true, publishSteps: 1},
 	}
 }
 
@@ -43,7 +43,7 @@ func (*Recipe) Arguments() []feluqa.Argument {
 func (r *Recipe) Flags(flags *flag.FlagSet) {
 	flags.BoolVar(&r.dryRun, "dry-run", false, "Check a publication without publishing")
 	flags.BoolVar(&r.showSteps, "steps", false, "List the steps in a recipe")
-	flags.StringVar(&r.starterRoot, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to the monorepo starter directory")
+	flags.StringVar(&r.starterRoot, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to starter-kits/web-app in the monorepo")
 	flags.StringVar(&r.version, "version", "", "Stable starter release version (for example v0.1.0)")
 }
 func (r *Recipe) Run(ctx context.Context, out *console.Console) error {
@@ -72,7 +72,7 @@ func (r *Recipe) Run(ctx context.Context, out *console.Console) error {
 	}
 	if definition.name == "starter:publish" {
 		if strings.TrimSpace(r.starterRoot) == "" {
-			return console.Usagef("set --starter-root or FELUQA_STARTER_ROOT to the monorepo starter directory")
+			return console.Usagef("set --starter-root or FELUQA_STARTER_ROOT to starter-kits/web-app in the monorepo")
 		}
 		if strings.TrimSpace(r.version) == "" {
 			return console.Usagef("starter:publish requires --version, for example --version v0.1.0")

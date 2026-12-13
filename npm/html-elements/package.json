@@ -1,5 +1,6 @@
 {
   "name": "@feluqa/html-elements",
+  "version": "0.1.0",
   "description": "Accessible browser-native elements, localization, icons, and runtime for Feluqa applications.",
   "private": true,
   "license": "EPL-2.0",

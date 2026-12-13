@@ -18,7 +18,8 @@ import (
 
 const starterRepository = "feluqa/x-monorepo"
 const starterTagPrefix = "starter/"
-const starterDirectory = "src/starter"
+const starterDirectory = "starter-kits/web-app"
+const starterKitsDirectory = "starter-kits"
 const starterArtifact = "feluqa-starter.zip"
 
 var stableStarterVersion = regexp.MustCompile(`^v?([0-9]+)\.([0-9]+)\.([0-9]+)$`)
@@ -33,10 +34,10 @@ type starterCheckCommand struct {
 
 func (*starterCheckCommand) Name() string { return "starter:check" }
 func (*starterCheckCommand) Description() string {
-	return "Verify the web and console application starters before release."
+	return "Verify web, HTML, and console starter kits before release."
 }
 func (command *starterCheckCommand) Flags(flags *flag.FlagSet) {
-	flags.StringVar(&command.root, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to the monorepo starter directory")
+	flags.StringVar(&command.root, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to starter-kits/web-app in the monorepo")
 	flags.StringVar(&command.version, "version", "", "Stable starter release version")
 }
 func (command *starterCheckCommand) Run(ctx context.Context, out *console.Console) error {
@@ -59,7 +60,7 @@ func (*starterReleaseCommand) Description() string {
 	return "Create a tagged GitHub release for feluqa/x-monorepo through its publication recipe."
 }
 func (command *starterReleaseCommand) Flags(flags *flag.FlagSet) {
-	flags.StringVar(&command.root, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to the monorepo starter directory")
+	flags.StringVar(&command.root, "starter-root", os.Getenv("FELUQA_STARTER_ROOT"), "Path to starter-kits/web-app in the monorepo")
 	flags.StringVar(&command.version, "version", "", "Stable starter release version")
 }
 func (command *starterReleaseCommand) Run(ctx context.Context, out *console.Console) error {
@@ -77,7 +78,7 @@ func withStarterReleaseOptions(ctx context.Context, root, version string) (conte
 	if _, ok := ctx.Value(starterRootKey{}).(string); !ok {
 		root = strings.TrimSpace(root)
 		if root == "" {
-			return ctx, console.Usagef("set --starter-root or FELUQA_STARTER_ROOT to the monorepo starter directory")
+			return ctx, console.Usagef("set --starter-root or FELUQA_STARTER_ROOT to starter-kits/web-app in the monorepo")
 		}
 		absolute, err := filepath.Abs(root)
 		if err != nil {
@@ -110,10 +111,11 @@ type starterModule struct {
 }
 
 type starterPackage struct {
-	PackageManager string            `json:"packageManager"`
-	Engines        map[string]string `json:"engines"`
-	Scripts        map[string]string `json:"scripts"`
-	Dependencies   map[string]string `json:"dependencies"`
+	PackageManager  string            `json:"packageManager"`
+	Engines         map[string]string `json:"engines"`
+	Scripts         map[string]string `json:"scripts"`
+	Dependencies    map[string]string `json:"dependencies"`
+	DevDependencies map[string]string `json:"devDependencies"`
 }
 
 func checkStarterRelease(ctx context.Context, stdout, stderr io.Writer) error {
@@ -121,7 +123,7 @@ func checkStarterRelease(ctx context.Context, stdout, stderr io.Writer) error {
 	if err != nil {
 		return err
 	}
-	steps := 14
+	steps := 21
 	step := 0
 	runStep := func(label, program string, args ...string) error {
 		step++
@@ -174,6 +176,37 @@ func checkStarterRelease(ctx context.Context, stdout, stderr io.Writer) error {
 			return err
 		}
 	}
+	cliRoot := filepath.Join(filepath.Dir(root), "cli-app")
+	for _, command := range []struct {
+		label string
+		args  []string
+	}{
+		{"Check console starter module consistency", []string{"mod", "tidy", "-diff"}},
+		{"Download console starter dependencies", []string{"mod", "download"}},
+		{"Build console starter packages", []string{"build", "./..."}},
+		{"Vet console starter packages", []string{"vet", "./..."}},
+		{"Run console starter tests", []string{"test", "./..."}},
+	} {
+		step++
+		fmt.Fprintf(stdout, "\n[%d/%d] %s\n", step, steps, command.label)
+		if err := runTool(ctx, "go", command.args, []string{"GOWORK=off"}, cliRoot, stdout, stderr); err != nil {
+			return fmt.Errorf("%s failed: %w", command.label, err)
+		}
+	}
+	htmlRoot := filepath.Join(filepath.Dir(root), "html-app")
+	for _, command := range []struct {
+		label string
+		args  []string
+	}{
+		{"Install HTML app dependencies from lockfile", []string{"ci"}},
+		{"Build HTML app", []string{"run", "build"}},
+	} {
+		step++
+		fmt.Fprintf(stdout, "\n[%d/%d] %s\n", step, steps, command.label)
+		if err := runTool(ctx, "npm", command.args, nil, htmlRoot, stdout, stderr); err != nil {
+			return fmt.Errorf("%s failed: %w", command.label, err)
+		}
+	}
 	step++
 	fmt.Fprintf(stdout, "\n[%d/%d] Confirm verification left the release checkout clean\n", step, steps)
 	status, err := runOutput(root, "git", "status", "--porcelain", "--untracked-files=all")
@@ -212,7 +245,7 @@ func starterReleaseInputs(ctx context.Context) (string, string, error) {
 }
 
 func validateStarterFiles(root string) error {
-	for _, path := range []string{"go.mod", "go.sum", "main.go", "bootstrap/app.go", "package.json", "package-lock.json", ".nvmrc", "templates/cli/go.mod", "templates/cli/main.go"} {
+	for _, path := range []string{"go.mod", "go.sum", "main.go", "bootstrap/app.go", "package.json", "package-lock.json", ".nvmrc"} {
 		if _, err := os.Stat(filepath.Join(root, path)); err != nil {
 			return fmt.Errorf("starter is missing %s: %w", path, err)
 		}
@@ -256,7 +289,14 @@ func validateStarterFiles(root string) error {
 	if pkg.Scripts["typecheck"] == "" || pkg.Scripts["build"] == "" || pkg.Dependencies["@feluqa/frontend"] == "" {
 		return errors.New("starter package.json must define frontend typecheck/build scripts and @feluqa/frontend")
 	}
-	cliData, err := runOutput(filepath.Join(root, "templates", "cli"), "go", "mod", "edit", "-json")
+	kitsRoot := filepath.Dir(root)
+	cliRoot := filepath.Join(kitsRoot, "cli-app")
+	for _, path := range []string{"go.mod", "go.sum", "main.go", "bootstrap/app.go", "commands/hello.go"} {
+		if _, err := os.Stat(filepath.Join(cliRoot, path)); err != nil {
+			return fmt.Errorf("console starter is missing %s: %w", path, err)
+		}
+	}
+	cliData, err := runOutput(cliRoot, "go", "mod", "edit", "-json")
 	if err != nil {
 		return fmt.Errorf("read console starter go.mod: %w", err)
 	}
@@ -267,7 +307,41 @@ func validateStarterFiles(root string) error {
 	if cliModule.Module.Path != "app" {
 		return fmt.Errorf("console starter module path must be app, found %q", cliModule.Module.Path)
 	}
-	return validateStarterTrackedFiles(root)
+	htmlRoot := filepath.Join(kitsRoot, "html-app")
+	for _, path := range []string{"package.json", "package-lock.json", ".nvmrc", "index.html", "vite.config.ts", "src/main.js", "src/style.css"} {
+		if _, err := os.Stat(filepath.Join(htmlRoot, path)); err != nil {
+			return fmt.Errorf("HTML app starter is missing %s: %w", path, err)
+		}
+	}
+	var htmlPackage starterPackage
+	data, err = os.ReadFile(filepath.Join(htmlRoot, "package.json"))
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(data, &htmlPackage); err != nil {
+		return fmt.Errorf("decode HTML app package.json: %w", err)
+	}
+	if htmlPackage.Scripts["build"] != "vite build" || htmlPackage.DevDependencies["vite"] == "" || htmlPackage.Dependencies["@feluqa/html-elements"] == "" {
+		return errors.New("HTML app package.json must depend on @feluqa/html-elements and define its Vite build dependency and script")
+	}
+	viteConfig, err := os.ReadFile(filepath.Join(htmlRoot, "vite.config.ts"))
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(viteConfig), "@feluqa/html-elements/vite") {
+		return errors.New("HTML app Vite config must use the @feluqa/html-elements plugin")
+	}
+	markup, err := os.ReadFile(filepath.Join(htmlRoot, "index.html"))
+	if err != nil {
+		return err
+	}
+	if !strings.Contains(string(markup), "<feluqa-icon") {
+		return errors.New("HTML app must demonstrate at least one Feluqa HTML element")
+	}
+	if htmlPackage.PackageManager != pkg.PackageManager || htmlPackage.Engines["node"] != pkg.Engines["node"] || htmlPackage.Engines["npm"] != pkg.Engines["npm"] {
+		return errors.New("web and HTML starter kits must use the same pinned Node.js and npm toolchain")
+	}
+	return validateStarterTrackedFiles(kitsRoot)
 }
 
 func validateStarterTrackedFiles(root string) error {
@@ -284,10 +358,10 @@ func validateStarterTrackedFiles(root string) error {
 		if base == ".env" || (strings.HasPrefix(base, ".env.") && base != ".env.example") || base == ".npmrc" {
 			return fmt.Errorf("refusing to publish sensitive configuration file %q", name)
 		}
-		if strings.HasPrefix(name, "node_modules/") || strings.HasPrefix(name, "public/build/") || (strings.HasPrefix(name, "storage/") && name != "storage/.gitkeep") {
+		if strings.Contains(name, "/node_modules/") || strings.Contains(name, "/public/build/") || (strings.Contains(name, "/storage/") && !strings.HasSuffix(name, "/storage/.gitkeep")) {
 			return fmt.Errorf("refusing to publish generated or local data file %q", name)
 		}
-		if base == "id_rsa" || strings.HasSuffix(base, ".pem") || strings.HasSuffix(base, ".key") || name == "app" || name == "app.exe" {
+		if base == "id_rsa" || strings.HasSuffix(base, ".pem") || strings.HasSuffix(base, ".key") || base == "app" || base == "app.exe" {
 			return fmt.Errorf("refusing to publish credential or binary file %q", name)
 		}
 	}
@@ -300,7 +374,7 @@ func validateStarterGit(root, version string) error {
 		return fmt.Errorf("starter checkout must be a Git repository: %w", err)
 	}
 	if filepath.Join(strings.TrimSpace(string(gitRoot)), filepath.FromSlash(starterDirectory)) != root {
-		return fmt.Errorf("starter path %q must be the monorepo's starter directory", root)
+		return fmt.Errorf("starter path %q must be the monorepo's starter-kits/web-app directory", root)
 	}
 	remote, err := runOutput(root, "git", "remote", "get-url", "origin")
 	if err != nil {
@@ -370,7 +444,7 @@ func validateStarterToolchain(root string, stdout io.Writer) error {
 	if nodeActive != nodeRequired || npmActive != npmRequired {
 		return fmt.Errorf("starter toolchain mismatch: required Node.js %s/npm %s, active Node.js %s/npm %s", nodeRequired, npmRequired, nodeActive, npmActive)
 	}
-	fmt.Fprintf(stdout, "\n[%d/%d] Node.js %s and npm %s match starter pins\n", 4, 14, nodeRequired, npmRequired)
+	fmt.Fprintf(stdout, "\n[%d/%d] Node.js %s and npm %s match starter pins\n", 4, 21, nodeRequired, npmRequired)
 	return nil
 }
 
@@ -397,11 +471,11 @@ func publishStarterRelease(ctx context.Context, stdout, stderr io.Writer) error 
 		return err
 	}
 	commit := strings.TrimSpace(string(head))
-	if err := runTool(ctx, "git", []string{"archive", "--format=zip", "--prefix=starter/", "--output=" + artifact, commit + ":" + starterDirectory}, nil, repoRoot, stdout, stderr); err != nil {
+	if err := runTool(ctx, "git", []string{"archive", "--format=zip", "--prefix=starter/", "--output=" + artifact, commit + ":" + starterKitsDirectory}, nil, repoRoot, stdout, stderr); err != nil {
 		return err
 	}
 	tag := starterTagPrefix + version
-	args := []string{"release", "create", tag, artifact, "--repo", starterRepository, "--target", commit, "--title", "Feluqa application starter " + version, "--generate-notes"}
+	args := []string{"release", "create", tag, artifact, "--repo", starterRepository, "--target", commit, "--title", "Feluqa starter kits " + version, "--generate-notes"}
 	fmt.Fprintf(stdout, "Publishing https://github.com/%s/releases/tag/%s\n", starterRepository, tag)
 	return runTool(ctx, "gh", args, nil, root, stdout, stderr)
 }

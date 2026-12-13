@@ -88,7 +88,7 @@ for package paths and release tags.
 ## Developer experience and tooling
 
 The standalone `feluqa.com/cli` module builds `feluqa` for application
-developers. `feluqa new <project-name>` downloads a web or console starter from a tagged release of the
+developers. `feluqa new <project-name>` downloads a web, HTML, or console starter from a tagged release of the
 `starter/vX.Y.Z` release asset over HTTPS.
 
 The standalone `feluqa.com/framework-cli` module builds `feluqa-framework`

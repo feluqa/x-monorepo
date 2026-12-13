@@ -47,7 +47,7 @@ direct calls to development executables.
 ## Verify a starter release
 
 ```sh
-feluqa-framework recipe starter:publish --starter-root /path/to/starter \
+feluqa-framework recipe starter:publish --starter-root /path/to/x-monorepo/starter-kits/web-app \
   --version v0.1.0 --dry-run
 ```
 

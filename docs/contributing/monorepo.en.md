@@ -12,7 +12,7 @@ independent versions. Work in each module directory with `GOWORK=off`.
 | ERP (`feluqa.com/erp`) | `products/erp/` | `products/erp/vX.Y.Z` |
 | Website (`feluqa.com/website`) | `sites/www.feluqa.com/` | `sites/www.feluqa.com/vX.Y.Z` |
 | Extension demo (`feluqa.com/extension-demo`) | `examples/extension-demo/` | `examples/extension-demo/vX.Y.Z` |
-| Application starter | `src/starter/` | `starter/vX.Y.Z`, with `feluqa-starter.zip` |
+| Starter kits | `starter-kits/` | `starter/vX.Y.Z`, with `feluqa-starter.zip` |
 | React frontend | `src/framework/frontend/` | `@feluqa/frontend` on npm |
 | Documentation | `docs/` | Versioned content deployed with the website |
 
@@ -31,11 +31,11 @@ The website serves four-field `go-import` metadata for the Go modules. The
 fourth field maps the public module path to the correct directory. Go 1.25 and
 later understand that metadata. Feluqa requires a newer Go version already.
 
-A starter release packages only the tracked files under `src/starter/` at the
-verified revision. The CLI looks up the newest published stable starter release
-and downloads its ZIP asset. It selects the web template or the
-`templates/cli/` contents before extraction. Framework and product releases
-can coexist in the same GitHub release list.
+A starter release packages the tracked kits under `starter-kits/` at the
+verified revision. The CLI looks up the newest published stable starter
+release and downloads its ZIP asset, then extracts only the selected `web-app`,
+`cli-app`, or `html-app` kit. Framework and product releases can coexist in the
+same GitHub release list.
 
 Run publication checks against a clean checkout with the configured origin.
 Publishing is a separate operation from preparing or verifying the worktree.

@@ -1,6 +1,6 @@
-# Feluqa console starter
+# Feluqa CLI app starter
 
-This application uses Feluqa's `feluqa.Options`, `feluqa.Command`, and
+This console-only application uses Feluqa's `feluqa.Options`, `feluqa.Command`, and
 `feluqa.com/console` APIs. Laravel Go provides the runtime underneath.
 
 ```sh

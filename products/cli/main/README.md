@@ -4,11 +4,11 @@
 
 # Feluqa CLI
 
-**Create web and console applications with one command.**
+**Create web, HTML, and console applications with one command.**
 
 `feluqa new` downloads the latest stable Feluqa starter release and prepares the
-selected template. Choose a web application with pages and routes or a console
-application with bootstrapping and commands.
+selected starter kit. Choose a Feluqa web application, a standalone HTML app,
+or a console application with bootstrapping and commands.
 
 ## Install
 
@@ -24,8 +24,12 @@ feluqa new my-site --web
 feluqa new my-tool --cli
 ```
 
-The web template is the default. Run `feluqa new --help` for the available
-options, then follow the README generated with the application.
+The web application is the default. HTML apps use Vite and Feluqa browser
+elements without Go or React; console apps use Go without web handlers or
+frontend packages. The `--html` option becomes usable with the starter release
+that includes the published `@feluqa/html-elements` package. Run
+`feluqa new --help` for the available options, then follow the README generated
+with the application.
 
 ## Contributing
 

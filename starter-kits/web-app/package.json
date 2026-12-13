@@ -1,21 +1,21 @@
 {
   "name": "feluqa-app",
-  "description": "Starter application for Feluqa's feluqa new command.",
+  "description": "Feluqa web application starter for feluqa new --web.",
   "license": "EPL-2.0",
   "homepage": "https://feluqa.com/starter/docs",
   "private": true,
   "feluqa": {
     "$schema": "https://feluqa.com/schema/package.json",
-    "id": "starter",
+    "id": "starter-kits/web-app",
     "type": {
       "kind": "starter",
       "category": "core"
     },
     "name": {
-      "en": "Feluqa Application Starter"
+      "en": "Feluqa Web Application Starter"
     },
     "description": {
-      "en": "Web and console application scaffolds for feluqa new."
+      "en": "A Go web application starter using Feluqa and React/Inertia, with optional ERP modules."
     },
     "icon": "lucide/folder-plus",
     "status": "beta",

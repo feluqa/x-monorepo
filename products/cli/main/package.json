@@ -20,7 +20,7 @@
       "en": "Feluqa CLI"
     },
     "description": {
-      "en": "Create web and console applications from Feluqa starters."
+      "en": "Create Feluqa web, standalone HTML, and console applications from starter kits."
     },
     "icon": "lucide/terminal",
     "status": "beta",

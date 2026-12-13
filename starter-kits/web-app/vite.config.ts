@@ -2,6 +2,6 @@ import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({ pages: 'resources/js/pages', inertiaContract: 2, outDir: 'public/build' })],
+  plugins: [feluqa()],
   server: { host: 'localhost', port: 5173, strictPort: true },
 })

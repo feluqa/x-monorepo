@@ -12,10 +12,12 @@ func TestExtractStarterVariants(t *testing.T) {
 	var data bytes.Buffer
 	writer := zip.NewWriter(&data)
 	files := map[string]string{
-		"starter/go.mod":                          "module app\n",
-		"starter/resources/pages/index.html":      "web",
-		"starter/templates/cli/go.mod":            "module app\n",
-		"starter/templates/cli/commands/hello.go": "package commands",
+		"starter/web-app/go.mod":                     "module app\n",
+		"starter/web-app/resources/pages/index.html": "web",
+		"starter/cli-app/go.mod":                     "module app\n",
+		"starter/cli-app/commands/hello.go":          "package commands",
+		"starter/html-app/package.json":              "{}",
+		"starter/html-app/index.html":                "html",
 	}
 	for name, contents := range files {
 		entry, err := writer.Create(name)
@@ -34,8 +36,9 @@ func TestExtractStarterVariants(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, example := range []struct{ kind, include, exclude string }{
-		{"web", "resources/pages/index.html", "templates"},
+		{"web", "resources/pages/index.html", "commands/hello.go"},
 		{"cli", "commands/hello.go", "resources"},
+		{"html", "package.json", "go.mod"},
 	} {
 		t.Run(example.kind, func(t *testing.T) {
 			root := t.TempDir()

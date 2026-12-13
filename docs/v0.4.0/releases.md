@@ -11,9 +11,12 @@ The web starter's current npm lockfile pins the last published
 then update the starter's `package.json` and `package-lock.json` together
 before tagging the starter.
 
-`feluqa new <name> --web` downloads the `feluqa-starter.zip` asset from a `starter/vX.Y.Z`
-release of `feluqa/x-monorepo`. The CLI release and starter release must therefore be
-coordinated.
+`feluqa new <name>` downloads the `feluqa-starter.zip` asset from a
+`starter/vX.Y.Z` release of `feluqa/x-monorepo`. The archive contains separate
+`web-app`, `html-app`, and `cli-app` kits; the CLI extracts only the selected
+one. The HTML kit becomes usable after `@feluqa/html-elements` and its Vite
+export are published to npm. The CLI release and starter release must
+therefore be coordinated.
 
 ## Deployment
 

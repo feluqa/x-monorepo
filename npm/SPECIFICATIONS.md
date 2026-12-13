@@ -51,130 +51,298 @@ artifacts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
 framework. The Go framework may refer to stable component contract IDs, but it
 does not depend on npm source.
 
-## Vite and browser asset delivery
+## Application integration and Vite build
 
-Vite is Feluqa's default integration for application builds that use
-`@feluqa/frontend`. It is the recommended route for resolving npm imports,
-loading element registration explicitly, and generating the selected icon
-sprite and manifest from `@feluqa/html-assets`. The Vite integration must
-support explicit allow-lists for icon, illustration, and font names supplied
-by server data and emit only selected assets by default.
+Vite is the recommended web asset build for Feluqa starters, including plain
+HTML applications. It is a development/build tool, not a runtime requirement.
+The browser output is ordinary HTML, CSS, JavaScript, fonts, and images. Vite
+and the HTML asset pipeline do not require Go, React, Inertia, PHP, or a Feluqa
+backend.
 
-Vite is a build-time integration, not a runtime requirement of
-`@feluqa/html-elements`. The browser package remains usable as native ES modules
-when an application has already generated and configured its assets. A
-standalone asset build command or another bundler may produce the same sprite
-and manifest contract. Do not require every consumer to ship full asset
-catalogs or to adopt Vite merely to render HTML elements.
+Keep one browser asset pipeline with two thin application integrations:
 
-The default Feluqa Vite integration should make the common case direct: import
-the HTML runtime and use
-`<feluqa-icon name="search"></feluqa-icon>` for a built-in icon. Vite can set
-the preferred icon set and the ordered sets included in the build. For
-additional catalog icons, the plugin resolves used names, emits the selected
-sprite, and supplies its URL to the runtime. Dynamic icon names require a
-declared allow-list. Missing names use the runtime's built-in fallback icon.
+- `@feluqa/frontend/vite` is the single Vite plugin for React/Inertia apps. Its
+  target behavior is to discover pages and frontend extensions, check the
+  Inertia contract, and compose HTML element registration and asset selection
+  under the hood. The app does not add a second Feluqa plugin.
+- `@feluqa/html-elements/vite` is the single Feluqa plugin for plain
+  HTML/CSS/JavaScript and server-rendered sites such as PHP apps. It handles
+  element registration, optional routing/Markdown features, and the same asset
+  pipeline without installing or importing `@feluqa/frontend`.
 
-The built-in sprite is part of the `@feluqa/html-elements` package and is
-available without application-level icon configuration. The application Vite
-plugin handles only additional catalog icons and merges their generated sprite
-and manifest with the built-in icon registry.
+If a site uses no Feluqa elements, router, Markdown, or catalog assets, it can
+use Vite directly with no Feluqa plugin. Vite still builds its HTML entry and
+linked CSS/JavaScript. All three cases use one Vite build and one output
+directory; an app never needs separate builds for Feluqa and its own assets.
+These Feluqa Vite entry points are required APIs in this specification. Until
+an entry point and its options are implemented and released, a starter must
+not present it as a working configuration.
 
-### Feluqa application configuration
+Implementation status in this monorepo: `@feluqa/frontend/vite` exists;
+`@feluqa/html-elements/vite` and automatic HTML-element/asset composition are
+specified target work. The plain Vite configuration is usable today for
+ordinary HTML/CSS/JavaScript. Keep these status labels accurate as code lands.
 
-`feluqa new --web` generates a working Vite config without requiring an asset
-catalog dependency. The `inertiaContract` value is the frontend wire contract
-version, not the npm package version or icon schema version. The starter uses
-the contract version required by its installed `@feluqa/frontend` release:
+### Inertia and React application
+
+`feluqa new --web` uses the framework integration. The frontend wire-contract
+version is independent of npm and framework package versions, but the normal
+application config must not make developers copy that version manually. The
+plugin reads and validates the contract metadata shipped with its compatible
+Feluqa frontend release. A deliberate override is an advanced diagnostic, not
+a required starter setting.
 
 ```ts
 import { defineConfig } from 'vite'
 import feluqa from '@feluqa/frontend/vite'
 
 export default defineConfig({
-  plugins: [feluqa({
-    pages: 'resources/js/pages',
-    inertiaContract: 2,
-    outDir: 'public/build',
-  })],
+  plugins: [feluqa()],
   server: { host: 'localhost', port: 5173, strictPort: true },
 })
 ```
 
-This plugin discovers application pages and declared frontend extensions,
-builds the React/Inertia entry and styles, validates the Inertia contract, and
-writes Vite's `manifest.json` plus hashed application assets to `outDir`. The
-starter does not install the full `@feluqa/html-assets` catalog by default.
+The current plugin defaults to `resources/js/pages` and `public/build`. It
+discovers app and declared package pages, builds the shared React/Inertia entry
+and styles, and validates its packaged Inertia source contract. The target
+plugin also composes HTML element registration and asset selection through the
+same resolver as the plain HTML integration. Built-in Feluqa icons should work
+without installing the full `@feluqa/html-assets` catalog. Extra catalog
+assets are discovered from static references where possible; applications
+with server-selected names provide an allow-list through an optional plugin
+setting. The application does not repeat the Inertia contract version or
+output directory in its normal configuration. Advanced overrides remain
+optional and must be documented by the released plugin.
 
-When an application uses Feluqa browser elements, it adds
-`@feluqa/html-elements` as a runtime dependency and registers the elements
-explicitly from its application entry:
+Run `npm run dev` for local HMR. For production, `npm run build` writes the
+frontend to `public/build`; the Feluqa Go panel reads
+`public/build/.vite/manifest.json` and serves those assets without a Go embed
+step. Deploy the contents of `public/build` with the application. Other backend
+implementations consume the same Vite manifest contract.
+
+### Plain HTML, CSS, and JavaScript
+
+A one-page landing site needs no Feluqa runtime or custom Vite plugin. Vite
+uses `index.html` as the build entry and follows its module and stylesheet
+references. The default `vite build` writes the finished site to `dist/`:
 
 ```ts
-import '@feluqa/html-elements/register'
-import '@feluqa/html-elements/styles.css'
-```
+import { defineConfig } from 'vite'
 
-The registration entry is the documented side-effect boundary; importing
-contracts or types alone does not register custom elements. The package
-contains the compact default icon sprite, including the unresolved-icon
-fallback. Applications that need extra catalog artwork add
-`@feluqa/html-assets` as a development/build dependency and declare the assets
-used by static source or dynamic server data:
-
-```ts
 export default defineConfig({
-  plugins: [feluqa({
-    pages: 'resources/js/pages',
-    inertiaContract: 2,
-    outDir: 'public/build',
-    assets: {
-      icons: {
-        sets: ['feluqa', 'lucide'],
-        include: ['home', 'search', 'lucide/scan-search'],
-      },
-      illustrations: ['empty-state/no-results'],
-      fonts: ['inter/latin'],
-    },
-  })],
+  build: { outDir: 'dist' },
 })
 ```
 
-This `assets` block defines the required public Vite API for the asset
-integration. `sets` declares icon-set availability and lookup order; the first
-set is the default for bare names. Static references are discovered from
-application sources, while `include` is the explicit allow-list for names that
-arrive from the server. The same rule applies to dynamic illustration and font
-names. An app using only built-in Feluqa icons omits this block and does not
-install the large catalog package. The Vite integration must implement this
-option before a starter or release recommends it.
+The app's `package.json` can expose the direct commands `vite` and
+`vite build`. A static one-page site needs no manifest because its HTML is the
+entry point and Vite rewrites its asset references during the build. Its source
+can stay small and familiar:
 
-The frontend Vite plugin and asset source cooperate in one Vite build and share
-one `outDir`; apps do not create a second build or copy catalog files by hand.
-The build emits Vite's standard `manifest.json`, the selected icon sprite, and
-only selected illustration and font files. Every emitted filename is
-content-hashed. A generated `feluqa-assets.json` maps logical asset IDs to
-those files for the backend asset resolver; it is server-side build metadata,
-not a URL each HTML fragment constructs. The frontend entry receives the same
-asset map for client-rendered components. The server injects the deployment's
-build ID into the root page and includes it in partial-response protocol
-metadata; fragments carry only logical asset names. Inertia's asset-version
-check or the equivalent host protocol detects a build mismatch. The frontend
-reloads or refreshes the asset context before installing mismatched partial
-content. The complete build output therefore
-contains the normal React/CSS chunks, Vite manifest, asset map, selected SVG
-sprite, selected illustration files, and selected font files, with no unused
-catalog payload.
+```text
+index.html
+src/main.js
+src/style.css
+vite.config.ts
+```
 
-The build emits content-addressed URLs for asset files and immutable cache
-headers. The server owns asset URL resolution: it injects one build identifier
-into the application shell, then resolves logical asset names through that
-build's manifest. Server-rendered fragments and htmx/Inertia partial responses
-carry logical names or the build identifier, never independently guessed
-manifest hashes. A partial rendered for a different build identifier triggers
-a full page reload or a controlled asset-context refresh before its markup is
-installed. Keep old hashed asset files available for cached pages and
-in-flight responses.
+When the site wants Feluqa elements, the optional router, Markdown, or selected
+catalog assets, it adds the HTML integration as its only Feluqa Vite plugin:
+
+```ts
+import { defineConfig } from 'vite'
+import feluqaHTML from '@feluqa/html-elements/vite'
+
+export default defineConfig({
+  plugins: [feluqaHTML()],
+})
+```
+
+`@feluqa/html-elements/vite` is independent of `@feluqa/frontend`. This is the
+target API shape; its export and options must exist before a starter depends on
+them. The default build uses `index.html` and writes `dist/` with a standard
+Vite manifest. Importing the plugin includes the small core registration
+runtime, so HTML authored in `.html`, PHP, or another server template can use
+core Feluqa elements without a separate bootstrap import. Applications that do
+not use Vite register elements with the documented browser entrypoint
+themselves. The plugin discovers static asset references in Vite inputs.
+Names rendered only by a backend require a build-time allow-list. Optional
+router, Markdown, Mermaid, and extra catalogs are included only when their
+documented elements or imports are used; the plugin then emits only the
+referenced code and assets. Extra catalog sets require `@feluqa/html-assets`
+as a development dependency. The runtime dependency remains
+`@feluqa/html-elements`. A basic site that uses no Feluqa feature should omit
+this plugin and use plain Vite.
+
+The HTML app starter declares the runtime package in the normal npm dependency
+graph and uses its Vite export in `vite.config.ts`:
+
+```json
+{
+  "dependencies": {
+    "@feluqa/html-elements": "^0.1.0"
+  },
+  "devDependencies": {
+    "vite": "^8.1.6"
+  }
+}
+```
+
+The plugin imports element registration and styles into the single Vite build;
+the app uses elements such as `<feluqa-icon>` directly in its HTML. Vite
+selects only referenced built-in assets. `@feluqa/html-blocks` is an additional
+npm dependency only in apps that import a published block; it is not a
+mandatory part of the base HTML runtime. The generated starter includes a
+lockfile and installs with `npm ci`.
+
+The current `npm/html-elements` and `npm/html-blocks` directories contain only
+package metadata and licenses. They are not yet installable npm releases. The
+HTML starter release gate therefore requires the HTML-elements npm release,
+its `/vite` export, and a lockfile resolved from that release. Do not publish
+the starter asset or advertise `feluqa new --html` as usable until that gate
+passes.
+
+### PHP and other server-rendered applications
+
+PHP, Ruby, Python, and other backends use the same plain HTML integration. The
+backend owns its routes and renders HTML; Vite builds the linked entry and
+assets without requiring a frontend framework. If no Feluqa browser feature is
+used, omit the plugin entirely and use Vite's standard configuration. For a
+PHP application that uses Feluqa elements, the configuration is:
+
+```ts
+import { defineConfig } from 'vite'
+import feluqaHTML from '@feluqa/html-elements/vite'
+
+export default defineConfig({
+  plugins: [feluqaHTML()],
+  build: {
+    outDir: 'public/build',
+    manifest: true,
+    rollupOptions: { input: 'resources/js/app.js' },
+  },
+})
+```
+
+If the PHP app uses no Feluqa browser features, remove the plugin and keep the
+same `build` block. Vite never requires a PHP or Go integration.
+
+The backend reads Vite's standard `.vite/manifest.json` to emit the built CSS and
+JavaScript entry in its HTML layout. Feluqa does not require a PHP package or
+server-specific runtime. A PHP helper may wrap manifest lookup, but it is an
+adapter over the same Vite manifest, not another build system. The same
+manifest contract applies to any backend language. The backend emits the
+resulting tags in its shared layout; routes, templates, and deployment remain
+owned by that backend.
+
+Application scripts stay ordinary Vite commands:
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  }
+}
+```
+
+In development, the backend layout points to the Vite dev server for the
+entrypoint and HMR client. For deployment, run `npm run build`, publish the
+configured output directory alongside the backend application, and use the
+manifest to emit hashed asset URLs. A static HTML site deploys the contents of
+`dist/` directly. Feluqa requires no extra build pipeline or post-build copy
+step.
+
+### Starter layout and supported shapes
+
+Keep starter kits as top-level templates, separate from framework
+implementation source. Name a kit after the result it scaffolds, not after
+Feluqa as a framework brand:
+
+```text
+starter-kits/
+  web-app/          # Feluqa web application; ERP modules are optional
+  erp-module/       # a module installed into a Feluqa ERP application
+  product/          # an independently versioned Feluqa product application
+  html-app/         # HTML/CSS/JavaScript app using @feluqa/html-elements
+  cli-app/          # console-only Go application
+```
+
+`web-app` creates a Go web application with the Feluqa framework and
+`@feluqa/frontend`; the generated app may enable ERP modules or remain a site
+and back office without ERP. `erp-module` creates an installable ERP capability
+such as CRM or a scraping module, not a standalone host application.
+`product` creates an independently versioned Feluqa product, with its own
+repository identity and release lifecycle. `html-app` creates a small Vite web
+app using `@feluqa/html-elements` from npm, without Go, React, or Inertia. It
+uses the package's Vite entry and may add `@feluqa/html-blocks` when it consumes
+a published block. `cli-app` creates a console-only Go app and has no web
+handlers, pages, or frontend dependencies.
+
+These are purpose-based kit names. Create a directory only when its scaffold,
+manifest, documentation, CLI selection, and release verification are ready;
+the table is not a claim that every kit has shipped. Each kit has its own
+manifest, dependencies, commands, and README. Its generated project works
+without a monorepo checkout. The starter release artifact preserves the kit
+roots, and `feluqa new` extracts only the selected kit. A kit choice is offered
+only when that kit is included in the artifact and verified by the release
+check. In particular, `html-app` cannot be released until
+`@feluqa/html-elements` is published to npm and its lockfile is generated from
+that release.
+
+### Browser router and optional document features
+
+`@feluqa/html-elements` may provide an opt-in `<feluqa-router>` for small
+HTML sites that want one shared shell and route fragments. The router owns
+navigation and the content outlet; headers and footers remain mounted while a
+route changes. It discovers route files under the site's pages directory:
+relative paths become route paths, and `index.html` or `index.md` resolves to
+its containing directory. Ordered numeric filename prefixes affect menu order
+but are removed from public URLs. The router generates its route manifest from
+the filesystem rather than requiring a hand-maintained route table. It
+supports history mode when the host serves a fallback to the shell and hash
+mode for static hosts such as GitHub Pages. A one-page landing site does not
+register or download the router.
+
+The same package may expose optional Markdown and diagram elements. Its build
+vendors or packages the approved `marked.mjs` and `dompurify.mjs` sources with
+their upstream notices; runtime code must not load them from the monorepo's
+`.github` directory. Markdown uses Marked to parse and always sanitizes
+rendered HTML with DOMPurify. Mermaid is an optional lazy feature loaded only
+for pages containing Mermaid diagrams. Vite emits these as separate chunks
+only when the features are enabled or referenced. They are not dependencies of
+the normal HTML element entry. This lets a static docs site use Markdown and
+Mermaid without React, while a small landing page pays none of that bundle
+cost. License and provenance checks apply to vendored files at package build
+and release time.
+
+### Output and deployment contract
+
+Every Vite mode emits one build to its configured `outDir`. Plain Vite sites
+get Vite's normal output; they emit `.vite/manifest.json` only when requested
+by the app. Feluqa integrations enable a manifest for backend asset lookup.
+Feluqa maps and selected catalog assets are added only when a Feluqa plugin is
+enabled:
+
+```text
+public/build/ or dist/
+  .vite/manifest.json                           # when manifest output is enabled
+  assets/app-<content-hash>.js
+  assets/app-<content-hash>.css
+  assets/feluqa-icons-<content-hash>.svg       # only when icons are used
+  assets/illustrations/<name>-<content-hash>.* # only selected illustrations
+  assets/fonts/<name>-<content-hash>.*         # only selected fonts
+```
+
+The Feluqa plugin emits a `feluqa-assets.json` build map consumed by the
+browser runtime and backend adapter. It maps stable logical names to the
+hashed files in that build. The server injects a build ID in the root document
+and partial-response metadata; fragments carry logical names, never guessed
+hashed URLs. A build mismatch causes a full reload or asset-context refresh
+before partial markup is installed. Publish hashed files with immutable cache
+headers and retain prior files long enough for cached pages and in-flight
+requests. Plain Vite projects without the Feluqa plugin use only Vite's
+standard manifest.
 
 ## Shared component contract
 

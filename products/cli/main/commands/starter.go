@@ -57,11 +57,14 @@ func create(ctx context.Context, name, kind string, out io.Writer) error {
 	if err := extract(name, kind, archive); err != nil {
 		return fmt.Errorf("extract starter into %q (directory may be incomplete): %w", name, err)
 	}
-	fmt.Fprintf(out, "\nApplication ready\n  cd %s\n  go mod tidy\n", name)
+	fmt.Fprintf(out, "\nApplication ready\n  cd %s\n", name)
 	if kind == "cli" {
+		fmt.Fprintln(out, "  go mod tidy")
 		fmt.Fprintln(out, "  go run . list")
+	} else if kind == "html" {
+		fmt.Fprintln(out, "  npm install\n  npm run dev")
 	} else {
-		fmt.Fprintln(out, "  go run . key:generate\n  go run . migrate\n  go run .")
+		fmt.Fprintln(out, "  go mod tidy\n  go run . key:generate\n  go run . migrate\n  go run .")
 	}
 	return nil
 }
@@ -133,6 +136,17 @@ func extract(destination, kind string, archive *zip.Reader) error {
 	defer root.Close()
 	var total uint64
 	var prefix string
+	kit := "web-app"
+	switch kind {
+	case "web":
+		kit = "web-app"
+	case "cli":
+		kit = "cli-app"
+	case "html":
+		kit = "html-app"
+	default:
+		return fmt.Errorf("unknown starter kind %q", kind)
+	}
 	for _, entry := range archive.File {
 		name := strings.TrimSuffix(entry.Name, "/")
 		if !fs.ValidPath(name) || strings.ContainsAny(name, `\:`) {
@@ -151,12 +165,12 @@ func extract(destination, kind string, archive *zip.Reader) error {
 		if !nested || !filepath.IsLocal(filepath.FromSlash(rest)) {
 			return fmt.Errorf("invalid starter path %q", entry.Name)
 		}
-		if kind == "cli" {
-			if !strings.HasPrefix(rest, "templates/cli/") {
-				continue
-			}
-			rest = strings.TrimPrefix(rest, "templates/cli/")
-		} else if rest == "templates" || strings.HasPrefix(rest, "templates/") {
+		kitPrefix := kit + "/"
+		if !strings.HasPrefix(rest, kitPrefix) {
+			continue
+		}
+		rest = strings.TrimPrefix(rest, kitPrefix)
+		if rest == "" {
 			continue
 		}
 		path := filepath.FromSlash(rest)
@@ -174,7 +188,11 @@ func extract(destination, kind string, archive *zip.Reader) error {
 			return err
 		}
 	}
-	_, err = root.Stat("go.mod")
+	marker := "go.mod"
+	if kind == "html" {
+		marker = "package.json"
+	}
+	_, err = root.Stat(marker)
 	return err
 }
 
