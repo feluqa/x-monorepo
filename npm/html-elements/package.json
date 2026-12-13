@@ -1,0 +1,26 @@
+{
+  "name": "@feluqa/html-elements",
+  "description": "Accessible browser elements built on the Feluqa HTML extension runtime.",
+  "private": true,
+  "license": "EPL-2.0",
+  "type": "module",
+  "homepage": "https://feluqa.com/html-elements/docs",
+  "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/html-elements"
+    },
+    "id": "html-elements",
+    "type": {
+      "kind": "package",
+      "target": "web",
+      "category": "core"
+    },
+    "name": "HTML Elements",
+    "description": "Accessible browser elements built on the Feluqa HTML extension runtime.",
+    "icon": "lucide:blocks",
+    "status": "planned",
+    "dependsOn": ["html-extension"]
+  }
+}

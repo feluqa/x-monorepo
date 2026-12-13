@@ -1,0 +1,26 @@
+{
+  "name": "@feluqa/html-blocks",
+  "description": "Reusable HTML compositions for Feluqa applications and the future website builder.",
+  "private": true,
+  "license": "EPL-2.0",
+  "type": "module",
+  "homepage": "https://feluqa.com/html-blocks/docs",
+  "feluqa": {
+    "$schema": "https://feluqa.com/schema/package.json",
+    "repo": {
+      "type": "git",
+      "url": "https://github.com/feluqa/html-blocks"
+    },
+    "id": "html-blocks",
+    "type": {
+      "kind": "package",
+      "target": "web",
+      "category": "core"
+    },
+    "name": "HTML Blocks",
+    "description": "Reusable HTML compositions for Feluqa applications and the future website builder.",
+    "icon": "lucide:layout-template",
+    "status": "planned",
+    "dependsOn": ["html-elements"]
+  }
+}
