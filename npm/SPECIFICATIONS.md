@@ -597,12 +597,13 @@ load their parsers.
   registration. Importing contracts or tokens must not register elements.
 - Use safe DOM operations and text nodes. Do not put translations, user data,
   or parser output into `innerHTML`.
-- Keep Light DOM as the default. Prefix every component-owned class and
-  selector with its Feluqa element name (for example, `feluqa-status-badge__*`)
-  to prevent styles from leaking into or colliding with host CSS. Use `@scope`
-  where supported by the package browser targets and useful for stronger
-  scoping. Use Shadow DOM only when it solves a concrete isolation problem and
-  the element documents its parts and CSS hooks.
+- Keep Light DOM as the default. Compile component styles with a deterministic
+  `data-f-<hash>` scope attribute so component rules cannot affect unrelated
+  document nodes. This scope is an implementation detail, not an override API.
+  Use `@layer feluqa.components` for default component styles. Expose supported
+  visual customization through documented `--feluqa-*` custom properties on
+  the custom element host. Use Shadow DOM only when it solves a concrete
+  isolation problem and the element documents its parts and CSS hooks.
 - Preserve keyboard behavior, focus, accessible names and states, form
   semantics, RTL direction, reduced motion, forced colors, and zoom.
 
@@ -628,41 +629,69 @@ import {
   customElement,
   property,
   html,
+  css,
 } from '@feluqa/html-elements/element'
 
 @customElement('feluqa-status-badge')
 export class StatusBadge extends FeluqaElement {
   @property({ type: String }) status = 'draft'
 
+  static styles = css`
+    :host {
+      display: inline-flex;
+      color: var(--feluqa-badge-color, blue);
+    }
+
+    .badge {
+      border-radius: var(--feluqa-badge-radius, var(--feluqa-radius-control));
+    }
+  `
+
   render() {
-    return html`<span class="feluqa-status-badge__badge">${this.status}</span>`
+    return html`<span class="badge">${this.status}</span>`
   }
 }
 ```
 
-The element renders into Light DOM. Its CSS is part of the package's global CSS
-entry and uses the element tag and prefixed class:
+The element renders into Light DOM. The package build compiles `static styles`
+using a CSS parser. It derives a stable short hash from the package-relative
+source path and custom element tag, places the resulting `data-f-<hash>` on the
+host and every Feluqa-owned rendered node, and rewrites selectors. `:host`
+becomes `feluqa-status-badge[data-f-<hash>]`; ordinary selectors such as
+`.badge` are scoped to matching owned nodes. The compiler handles selector
+lists, nested rules, and supported at-rules; it must not use regular-expression
+replacement as a CSS parser. It does not mark or style consumer-owned child
+content. The generated rules are wrapped in `@layer feluqa.components` and
+registered once per document by the runtime using a `<style data-f-style="<hash>">`
+element. The insertion path must support the host application's CSP nonce
+configuration. A component's scope attribute and internal selectors are not
+public styling hooks.
 
-```css
-feluqa-status-badge {
-  display: inline-flex;
-}
+The component contract declares public CSS custom properties, their value
+types, and defaults. This badge exposes `--feluqa-badge-color` and
+`--feluqa-badge-radius`. They are read from the host by the compiled styles;
+ordinary CSS custom-property inheritance applies to descendants. Names such as
+`--_private` do not disable inheritance and must not be treated as isolation.
+React adapters generate typed style-property support for the tokens declared
+by each component contract, so React applications can override them on the
+custom element host or through a host class. Do not expose internal class names
+or generated scope attributes as component override APIs. Do not add a generic
+class/attribute bag initially; add a narrowly typed component prop only when a
+real use case needs structural customization.
 
-.feluqa-status-badge__badge {
-  border-radius: var(--feluqa-radius-control);
-}
-```
-
-This reference uses no Shadow DOM-only `:host`, `part`, or `<slot>` features.
-Use Shadow DOM only for an element with a documented, concrete need for that
-isolation.
+Normal component rules stay in `@layer feluqa.components`, allowing ordinary
+unlayered application CSS to override them without `!important`. Applications
+that put overrides in cascade layers must declare their layer order after
+`feluqa.components`. Document tokens as the supported override path; the CSS
+layer does not make private internal selectors part of the public contract.
 
 The exact decorator syntax and supported property converters are defined by
 the package's TypeScript configuration and documented exports. Every public
 element still follows browser custom-element rules, uses a `feluqa-` tag, and
-documents its HTML attributes, properties, events, accessibility, and CSS
-hooks. Document slots when the element uses them and Shadow DOM parts only when
-the element uses Shadow DOM. Register elements through explicit package entry points; importing
+documents its HTML attributes, properties, events, accessibility, and public
+CSS custom properties. Document slots when the element uses them and Shadow
+DOM parts only when the element uses Shadow DOM. Register elements through
+explicit package entry points; importing
 the authoring helpers alone does not globally register the element classes.
 
 The copied reactive lifecycle updates an individual custom element when one
@@ -967,10 +996,12 @@ HTML, CSS, or executable resource.
   `data:`, `vbscript:`, executable/resource URLs, and malformed values unless
   a specific component contract defines a narrower, reviewed policy. For
   `target="_blank"`, enforce `rel="noopener noreferrer"`.
-- **CSS and attributes:** Dynamic style strings and event-handler attributes
-  are forbidden. Only the documented attribute binding allow-list is writable;
-  element contracts may narrow it but cannot add executable or HTML parsing
-  sinks.
+- **CSS and attributes:** Runtime data binding does not accept arbitrary style
+  strings or event-handler attributes. React adapters may forward only the
+  component contract's typed `--feluqa-*` custom properties on the host; token
+  types must constrain values to the intended CSS value grammar. Only the
+  documented attribute binding allow-list is writable; element contracts may
+  narrow it but cannot add executable or HTML parsing sinks.
 - **Dictionaries:** Inline i18n JSON is capped at 4 KiB UTF-8. Oversized or
   malformed data leaves source text unchanged and emits `feluqa:i18n-error`.
   Build-time checks report the source location where available.
