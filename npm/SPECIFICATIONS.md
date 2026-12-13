@@ -186,7 +186,7 @@ The locale catalog supplies plural categories for each message key:
   },
   "ar": {
     "inbox.items": {
-      "zero": "لا عناصر",
+      "zero": "لا توجد عناصر",
       "one": "عنصر واحد",
       "two": "عنصران",
       "few": "{count} عناصر",
