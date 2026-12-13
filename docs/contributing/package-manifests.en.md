@@ -27,8 +27,14 @@ manifest still provides their identity and metadata.
       "category": "core",
       "layer": 2
     },
-    "name": "Forms",
-    "description": "Field options, validation, form schemas and data decoding.",
+    "name": {
+      "en": "Forms",
+      "fr": "Formulaires"
+    },
+    "description": {
+      "en": "Field options, validation, form schemas and data decoding.",
+      "fr": "Options de champs, validation, schémas de formulaires et décodage des données."
+    },
     "icon": "lucide:text-cursor-input",
     "status": "beta",
     "since": "0.3.0",
@@ -36,6 +42,11 @@ manifest still provides their identity and metadata.
   }
 }
 ```
+
+The root npm `name` and `description` remain strings. The nested Feluqa display
+name and description are locale maps with English as the required fallback;
+add other BCP 47 locale keys as translations are available. The catalog icon
+and status live only inside `feluqa`.
 
 The schema validates the content of the `feluqa` object and is defined by
 [`../schema/feluqa-package.schema.json`](../schema/feluqa-package.schema.json).

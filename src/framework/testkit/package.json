@@ -17,7 +17,12 @@
     "dependsOn": [
       "panel"
     ],
-    "name": "Test Kit"
+    "name": {
+      "en": "Test Kit"
+    },
+    "description": {
+      "en": "Helpers for testing pages, forms, actions and tables."
+    }
   },
   "homepage": "https://feluqa.com/testkit/docs"
 }

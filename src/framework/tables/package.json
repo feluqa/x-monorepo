@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Tables"
+    "name": {
+      "en": "Tables"
+    },
+    "description": {
+      "en": "Table columns, query behavior and export contracts."
+    }
   },
   "homepage": "https://feluqa.com/tables/docs"
 }

@@ -20,8 +20,12 @@
       ],
       "layer": 5
     },
-    "name": "Billing Extension Demo",
-    "description": "A minimal CRM billing extension for Feluqa applications.",
+    "name": {
+      "en": "Billing Extension Demo"
+    },
+    "description": {
+      "en": "A minimal CRM billing extension for Feluqa applications."
+    },
     "icon": "lucide:receipt",
     "status": "experimental",
     "since": "0.4.0",

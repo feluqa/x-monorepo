@@ -17,10 +17,18 @@
       "target": "web",
       "category": "core"
     },
-    "name": "HTML Blocks",
-    "description": "Reusable HTML compositions for Feluqa applications and the future website builder.",
+    "name": {
+      "en": "HTML Blocks",
+      "fr": "Blocs HTML"
+    },
+    "description": {
+      "en": "Reusable HTML compositions for Feluqa applications and the future website builder.",
+      "fr": "Compositions HTML réutilisables pour les applications Feluqa et le futur constructeur de sites."
+    },
     "icon": "lucide:layout-template",
     "status": "planned",
-    "dependsOn": ["html-elements"]
+    "dependsOn": [
+      "html-elements"
+    ]
   }
 }

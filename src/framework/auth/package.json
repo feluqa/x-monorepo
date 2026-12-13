@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Authentication"
+    "name": {
+      "en": "Authentication"
+    },
+    "description": {
+      "en": "Authentication flows, verification steps, and secure challenges."
+    }
   },
   "homepage": "https://feluqa.com/auth/docs"
 }

@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Media"
+    "name": {
+      "en": "Media"
+    },
+    "description": {
+      "en": "Uploads, image conversion, and media library storage."
+    }
   },
   "homepage": "https://feluqa.com/media/docs"
 }

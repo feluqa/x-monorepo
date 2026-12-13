@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Platform"
+    "name": {
+      "en": "Platform"
+    },
+    "description": {
+      "en": "Cross-platform system, hardware, memory, and standard directory inspection."
+    }
   },
   "homepage": "https://feluqa.com/platform/docs"
 }

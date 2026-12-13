@@ -21,7 +21,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Feluqa"
+    "name": {
+      "en": "Feluqa"
+    },
+    "description": {
+      "en": "Application entry point and framework wiring."
+    }
   },
   "packageManager": "npm@12.2.3",
   "engines": {

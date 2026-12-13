@@ -17,10 +17,18 @@
       "target": "web",
       "category": "core"
     },
-    "name": "HTML Elements",
-    "description": "Accessible browser-native elements, localization, icons, and runtime for Feluqa applications.",
+    "name": {
+      "en": "HTML Elements",
+      "fr": "Éléments HTML"
+    },
+    "description": {
+      "en": "Accessible browser-native elements, localization, icons, and runtime for Feluqa applications.",
+      "fr": "Éléments HTML natifs accessibles, localisation, icônes et runtime pour les applications Feluqa."
+    },
     "icon": "lucide:blocks",
     "status": "planned",
-    "dependsOn": []
+    "dependsOn": [
+      "icons"
+    ]
   }
 }

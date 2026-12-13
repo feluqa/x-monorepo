@@ -10,15 +10,15 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 
 | Package | Owns | Depends on |
 | --- | --- | --- |
-| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icons, tokens, and reusable elements | Browser platform APIs |
+| `@feluqa/icons` | Source SVG catalog and build-time icon manifest/sprite generation | Browser platform APIs |
+| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; `@feluqa/icons` at build time |
 | `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
 
-There is no separate `html-core`, `html-extension`, or `html-icons` npm package.
-Their relevant source belongs to `html-elements` in internal areas such as
-`src/core/`, `src/i18n/`, and `src/icons/`. These are source directories, not
-additional installable packages. If a capability later needs an independent
-release and has real consumers outside `html-elements`, its boundary can be
-reconsidered with evidence.
+There is no separate `html-core` or `html-extension` npm package. Runtime
+helpers and localization live inside `html-elements` in internal areas such as
+`src/core/` and `src/i18n/`. The icon artwork is a distinct package because it
+is a large reusable asset catalog with its own provenance and build workflow;
+the browser icon component remains in `html-elements`.
 
 `@feluqa/frontend` remains the React and Inertia application frontend. It may
 share component meanings, localization catalogs, icon names, and design tokens
@@ -28,16 +28,47 @@ Importing an HTML contract must not register custom elements as a side effect.
 ## Dependency direction
 
 ```text
-@feluqa/html-blocks ---> @feluqa/html-elements
+@feluqa/html-blocks ---> @feluqa/html-elements <--- @feluqa/frontend
                                   ^
-                                  |
-                       @feluqa/frontend
+                                  | build-time asset selection
+                           @feluqa/icons
 ```
+
+`@feluqa/icons` is a build-time dependency, not a required browser JavaScript
+runtime dependency. A build selects the icon names an application uses and
+emits an optimized SVG sprite and manifest into the application's public
+assets. Those generated assets are served at runtime. `@feluqa/html-elements`
+provides `<svg-icon>` and resolves names against the generated manifest/sprite.
+It must not bundle all catalog SVGs into its JavaScript entry point. Applications
+with server-provided icon names declare an allow-list for the build; a project
+that intentionally needs every icon may opt to ship the full catalog.
 
 The frontend consumes shared definitions through explicit exports or generated
 artifacts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
 framework. The Go framework may refer to stable component contract IDs, but it
 does not depend on npm source.
+
+## Vite and browser asset delivery
+
+Vite is Feluqa's default integration for application builds that use
+`@feluqa/frontend`. It is the recommended route for resolving npm imports,
+loading element registration explicitly, and generating the selected icon
+sprite and manifest from `@feluqa/icons`. The Vite integration must support
+explicit icon allow-lists for names supplied by server data and emit only the
+selected vector assets by default.
+
+Vite is a build-time integration, not a runtime requirement of
+`@feluqa/html-elements`. The browser package remains usable as native ES modules
+when an application has already generated and configured its icon assets. A
+standalone icon build command or another bundler may produce the same sprite
+and manifest contract. Do not require every consumer to ship the full icon
+catalog or to adopt Vite merely to render HTML elements.
+
+The default Feluqa Vite integration should make the common case direct: import
+the HTML runtime and use `<svg-icon name="lucide/search">`; the plugin resolves
+used names, emits the sprite, and supplies its URL to the runtime. Dynamic icon
+names require a declared allow-list. Missing names fail the build with the
+source location where possible.
 
 ## Shared component contract
 
@@ -47,6 +78,17 @@ accessibility behavior, semantic tokens, and examples. HTML and React adapters
 may implement the same contract with platform-appropriate APIs. The contract
 describes observable behavior; it does not prescribe a renderer or class
 hierarchy.
+
+The HTML element catalogue includes bounded, one-way repetition by enhancing
+native `<template>` elements. The runtime clones their contents into the
+parent, so repeated nodes remain valid for list, select, and table content
+models. It renders supplied data; it is not a template language or application
+state system.
+
+The `@feluqa/icons` catalog currently contains 7,688 SVG files in the
+monorepo source tree. Its exact count is generated from the assets and is not a
+stable public API. Icon identifiers, source collection, and license/provenance
+metadata must be recorded per asset or source group before publication.
 
 Contracts and tokens must be importable without loading element registration.
 Registration is explicit. Do not make importing a package entry point mutate
@@ -110,3 +152,376 @@ Each published npm package has its own version and release destination in its
 `feluqa.repo` identifies the destination repository. Package documentation
 must explain the package's public exports and installation without requiring
 knowledge of the monorepo layout.
+
+At the npm root, `name` and `description` retain their standard npm string
+values. In the nested `feluqa` object, `name` and `description` are localized
+text maps keyed by BCP 47 locale tags (for example `en` and `fr`); `icon` and
+`status` also belong only under `feluqa`. The English locale is the metadata
+fallback. Website rendering selects the best locale match and falls back to
+English when a translation is not present.
+
+```json
+{
+  "name": "@feluqa/icons",
+  "description": "A catalog of more than 6,000 SVG icons.",
+  "feluqa": {
+    "name": { "en": "Icons", "fr": "Icônes" },
+    "description": {
+      "en": "A reusable SVG catalog for Feluqa applications.",
+      "fr": "Un catalogue SVG réutilisable pour les applications Feluqa."
+    },
+    "icon": "lucide:shapes",
+    "status": "planned"
+  }
+}
+```
+
+## @feluqa/html-elements
+
+`@feluqa/html-elements` is Feluqa's browser-native component package. It
+provides accessible HTML enhancements and reusable elements for plain HTML
+applications. It does not require React, Inertia, Lit, or a separate runtime
+package.
+
+### Package contents
+
+Keep one npm package with source areas organized by responsibility:
+
+```text
+src/
+  core/       DOM-safe helpers, registration, lifecycle, shared contracts
+  i18n/       locale selection, catalogs, text and plural message updates
+  icons/      icon element and runtime lookup for generated icon assets
+  elements/   buttons, fields, selects, dialogs, tabs, badges, and others
+  tokens/     semantic CSS tokens and theme styles
+```
+
+These are directories within one package, not separately versioned npm
+packages. `html-core` and `html-extension` are not package boundaries. The
+separate `@feluqa/icons` package owns the large SVG source catalog and build-time
+asset generator; this package owns the `<svg-icon>` browser element. Keep
+Markdown rendering and diagram support out of the core browser entry point; if
+included, expose them as optional features so ordinary element users do not
+load their parsers.
+
+### Browser behavior
+
+- Prefer native controls and browser semantics. Custom elements compose or
+  enhance native elements where needed.
+- Keep browser-owned behavior in the browser. Do not reproduce React's page
+  renderer, component scheduler, or application state layer.
+- Use explicit package entry points for contracts, CSS, and custom-element
+  registration. Importing contracts or tokens must not register elements.
+- Use safe DOM operations and text nodes. Do not put translations, user data,
+  or parser output into `innerHTML`.
+- Keep light DOM as the default. Use Shadow DOM only when it solves a concrete
+  isolation problem and the element documents its parts and CSS hooks.
+- Preserve keyboard behavior, focus, accessible names and states, form
+  semantics, RTL direction, reduced motion, forced colors, and zoom.
+- Do not require Lit or copy Lit's reactive element lifecycle. A small DOM
+  template helper may be considered only if it solves a demonstrated authoring
+  need and does not introduce a reactive rendering system.
+
+### Localization
+
+The package supports static text dictionaries directly on native elements:
+
+```html
+<span data-i18n='{"fr":"Moi","en":"You","es":"Tú","ar":"أنت"}'>You</span>
+```
+
+The document's `lang` attribute selects the translation. Feluqa's helper
+updates text safely and falls back to the source text if a translation is
+missing. Applications explicitly initialize localization or call the
+localization API; importing the package alone does not install global event
+handlers.
+
+For repeated text, use stable message keys backed by locale catalogs. For
+counts, use message variants selected with `Intl.PluralRules` for the active
+locale, including the locale's `zero`, `one`, `two`, `few`, `many`, and `other`
+categories where applicable. Interpolate values as text and format numbers,
+dates, and currencies with `Intl`. Do not concatenate translated fragments.
+The initial implementation does not promise full ICU MessageFormat or
+grammatical gender selection.
+
+The runtime must define behavior for locale fallback, catalog loading,
+interpolation, missing plural categories, and updates when the document
+language changes. It must not silently change `lang` or `dir` on the host page.
+
+### Repeating native templates
+
+Feluqa repeats content by enhancing the browser's native `<template>` element,
+not by placing a custom-element wrapper in every parent context. The template
+remains an inert, valid placeholder; the runtime clones its content into the
+parent so lists receive list items, selects receive options, and tables receive
+rows. This supports strict HTML content models without asking the parser to
+accept a `<feluqa-foreach>` child where it is not permitted.
+
+The marker value is a stable collection key, not an expression. A matching
+inert JSON script provides the initial array. The loop variable is always
+`item`; configurable aliases and nested loop scopes are out of the first
+version.
+
+```html
+<ul>
+  <li data-feluqa-fallback-for="statuses">Statuses will appear here.</li>
+  <script type="application/json" data-feluqa-items="statuses">
+    ["Draft", "Published", "Archived"]
+  </script>
+  <template data-feluqa-each="statuses">
+    <li data-each-text="item"></li>
+  </template>
+</ul>
+
+<select aria-label="Status">
+  <option data-feluqa-fallback-for="statuses" value="">Choose a status</option>
+  <script type="application/json" data-feluqa-items="statuses">
+    [{"value":"draft","label":"Draft"},{"value":"published","label":"Published"}]
+  </script>
+  <template data-feluqa-each="statuses">
+    <option data-each-attr-value="item.value" data-each-text="item.label"></option>
+  </template>
+</select>
+
+<table>
+  <tbody>
+    <tr data-feluqa-fallback-for="people"><td>People will appear here.</td></tr>
+    <script type="application/json" data-feluqa-items="people">
+      [{"name":"Ada"},{"name":"Grace"}]
+    </script>
+    <template data-feluqa-each="people">
+      <tr><td data-each-text="item.name"></td></tr>
+    </template>
+  </tbody>
+</table>
+```
+
+`data-feluqa-items` identifies one JSON array; each template with the same key
+repeats that array within its own parent. Keys must be unique within the
+managed root. The `data-feluqa-fallback-for` node is valid content for its
+parent and remains visible until a valid first render. On success, the runtime
+replaces the fallback with clones; an empty array removes the fallback and
+renders no items. On invalid data, it leaves the fallback visible and emits
+`feluqa:foreach-error` with a stable reason code.
+
+#### Binding and safety
+
+- `data-each-text="item.name"` resolves own data properties and writes a
+  scalar as text. Null or missing values become empty text; objects and arrays
+  are not stringified implicitly.
+- `data-each-attr-*="item.path"` is limited to documented non-event
+  attributes. URL values are validated; event-handler attributes, `style`,
+  untrusted markup, and `innerHTML` are never binding targets.
+- Every top-level element cloned from a template receives
+  `data-feluqa-index="0"` (zero-based), and `data-feluqa-first="true"` or
+  `data-feluqa-last="true"` where applicable. These reserved attributes are
+  available to CSS and scripts; the runtime does not invent classes.
+- The path grammar permits identifiers rooted at `item` only. It excludes
+  operators, calls, bracket access, optional chaining, and interpolation in
+  arbitrary text.
+- Nested loops, parent-scope lookup, filters, sorting, and two-way binding are
+  out of scope initially.
+
+#### Lifecycle
+
+The runtime parses each inert JSON script and performs an initial render when
+explicitly started on a root. Applications with changing data call
+`FeluqaHTML.setItems(root, key, items)` with a new array; the runtime replaces
+only the generated nodes associated with that key. In-place mutation does not
+trigger updates. The runtime installs no document-wide observer and does not
+poll. Custom-element descendants must not be duplicated during updates.
+
+The template must produce children valid for its parent. This is what allows
+the same feature to work in `<ul>`, `<ol>`, `<select>`, `<tbody>`, and other
+contexts that accept script-supporting `<template>` placeholders. Applications
+remain responsible for correct native semantics and accessible names. The
+runtime never uses a wrapper custom element in these constrained contexts.
+
+### Component contracts
+
+Each element has a canonical JSON contract and human documentation. The
+contract covers:
+
+- stable ID and contract version;
+- purpose and localized user-facing meanings;
+- content, slots, attributes, properties, defaults, and validation;
+- emitted DOM events and their payloads;
+- accessibility role, name, keyboard operation, focus, and state behavior;
+- semantic style tokens and native HTML mappings;
+- examples and conformance cases.
+
+The browser element and React adapter may have different implementation APIs,
+but must agree on the contract's observable meaning. React components belong to
+`@feluqa/frontend`; this package must not depend on React, Inertia, or UI-SDK.
+
+### SVG icons and themes
+
+`<svg-icon>` is part of this package and consumes the generated assets from
+`@feluqa/icons`. Its normal API uses a stable icon name, not a caller-provided
+URL or SVG string:
+
+```html
+<svg-icon name="lucide/search" aria-label="Search"></svg-icon>
+<svg-icon name="heroicons/academic-cap" decorative></svg-icon>
+```
+
+Icons are vector SVG, so they remain crisp at different display sizes. The
+element renders native `<svg>` and `<use>` markup referencing the generated,
+same-origin sprite. The build provides the sprite URL and manifest without
+requiring callers to construct SVG markup. Decorative icons are hidden from
+assistive technology; named icons expose an accessible image name. The
+contract defines size, `currentColor` behavior, missing-icon behavior, and
+direction-sensitive icon metadata. Arbitrary caller-provided SVG is never
+treated as trusted input.
+
+The build tool includes only requested icons by default. Names used by dynamic
+server data must be listed in the app's icon allow-list. The full catalog is an
+explicit opt-in because including all 7,688 source files in every app would
+increase installed and deployed assets unnecessarily. Provide light and dark
+semantic tokens, forced-colors behavior, RTL support, and host override points
+through CSS custom properties.
+
+The source catalog includes Lucide, Heroicons, Simple Icons, and a small custom
+set. Preserve each source's required license notices and any per-icon
+attribution or trademark guidance. Package-level Feluqa licensing does not
+relicense third-party artwork.
+
+### Security
+
+Treat attributes, translation catalogs, Markdown, and SVG as input boundaries.
+Validate component values against contracts, use safe text APIs, and constrain
+URL-bearing values. No package entry point loads executable code from a CDN by
+default. Optional Markdown and diagram features must sanitize output and remain
+separate from the core import path.
+
+## @feluqa/html-blocks
+
+`@feluqa/html-blocks` provides reusable HTML compositions for Feluqa
+applications and the future website builder. A block combines existing
+`@feluqa/html-elements` into a page section or layout; it is not another
+primitive element library.
+
+### Responsibilities
+
+- Publish curated, composable sections and page templates.
+- Define each block's editable data, slots, allowed child elements, responsive
+  behavior, and preview information.
+- Keep user content separate from executable code. Builder output is a
+  declarative, versioned tree of trusted blocks and elements.
+- Reuse element contracts, icon names, localization, and semantic design
+  tokens from `@feluqa/html-elements`.
+- Keep block styling scoped and composable, with documented theme behavior.
+
+### Boundaries
+
+`html-blocks` depends on `html-elements`; `html-elements` never depends on
+`html-blocks`. Blocks must not redefine button, field, icon, or other primitive
+contracts. They must not introduce a second localization or token system.
+
+The package does not own a website renderer, visual editor, application router,
+or user-authored JavaScript. Those are separate product capabilities and may
+consume the declarative block metadata later.
+
+### Block definition
+
+Every block has a stable ID and version, purpose, localized display metadata,
+editable properties with types/defaults/constraints, named slots and allowed
+children, responsive constraints, token usage, and a safe rendering or preview
+strategy. Breaking changes to saved block data require an explicit migration
+plan before the website builder persists such data.
+
+### Security and accessibility
+
+Blocks inherit and preserve the accessibility and security guarantees of the
+elements they compose. They must not inject arbitrary HTML, scripts, event
+handlers, unsafe URLs, or unchecked SVG. Preview and published output must
+preserve semantic headings, keyboard access, language and direction metadata,
+focus behavior, and responsive reflow.
+
+## @feluqa/icons
+
+`@feluqa/icons` is Feluqa's source catalog and build-time asset tool for SVG
+icons. The current monorepo catalog contains 7,688 SVG files across Lucide,
+Heroicons, Simple Icons, and custom artwork. The count and exact catalog may
+change; they are not a promise that every application ships every icon.
+
+### Package responsibilities
+
+- Keep the source SVG catalog, stable names, and per-source provenance.
+- Validate and normalize SVG assets without changing their license terms.
+- Provide a machine-readable icon manifest and a build command that selects
+  requested icon names and emits an optimized SVG sprite.
+- Include only the selected icons in normal application builds. Full-catalog
+  output is an explicit opt-in.
+- Keep runtime component behavior in `@feluqa/html-elements`; this package
+  does not register custom elements or import React, Inertia, or the Go
+  framework.
+
+### Runtime and development dependency
+
+Applications use `@feluqa/icons` as a development/build dependency. The build
+tool reads the catalog and emits a sprite plus manifest into the application's
+public assets. Production serves those generated assets. It does not need the
+full npm catalog or a catalog JavaScript bundle at runtime.
+
+`@feluqa/html-elements` owns the `<svg-icon>` custom element. It uses native
+SVG `<svg>` and `<use>` references to display a name from the generated sprite:
+
+```html
+<svg-icon name="lucide/search" aria-label="Search"></svg-icon>
+<svg-icon name="heroicons/academic-cap" decorative></svg-icon>
+```
+
+The application build supplies the generated sprite location and validates
+that requested names exist. If icon names can come from server data, the app
+declares an allow-list so the build includes those assets. A project that
+intentionally supports arbitrary catalog names may include the full sprite and
+accept its size cost.
+
+The component contract defines decorative and named accessibility modes,
+intrinsic sizing, `currentColor`, RTL behavior, invalid-name fallback, and
+loading behavior. SVG remains vector artwork and scales without raster
+resolution limits. The package must not inject untrusted SVG strings or load
+icons from a remote CDN by default.
+
+### Icon names and manifest
+
+Names are stable, namespaced identifiers such as `lucide/search` and
+`heroicons/academic-cap`. The manifest maps each identifier to its source file,
+viewBox, source collection, license/provenance record, and directionality
+metadata. Renaming or removing a public identifier is a compatibility change
+for applications and saved website-builder content.
+
+The manifest also records aliases only when they are intentional and
+documented. It must not expose raw filesystem paths as the public API. The
+generator rejects unknown names, duplicate IDs, malformed SVG, external
+references, scripts, event-handler attributes, and unsafe URL schemes.
+
+### Source provenance and licensing
+
+The catalog currently contains assets from Lucide, Heroicons, Simple Icons,
+and custom artwork. Source collection licenses do not automatically describe
+every icon in a collection. In particular, Simple Icons asks consumers to
+check individual icon license/source data; the collection's CC0 license does
+not by itself establish that every brand mark is CC0. Preserve available
+per-icon license metadata, attribution, and trademark guidance.
+
+Every file must have a provenance record before publication. Custom artwork
+must identify its rights holder and grant. Assets with unknown source or
+redistribution terms are excluded from generated packages until reviewed.
+Feluqa-authored tooling and metadata use EPL-2.0; that does not relicense the
+SVG artwork. The package license notice points to `LICENSES.md`, which must
+carry the complete source and notice inventory for the files actually shipped.
+
+### Build and security requirements
+
+- Support explicit icon-name selection and deterministic output.
+- Generate the same sprite and manifest from the same inputs and tool version.
+- Preserve required SVG geometry and accessibility metadata while removing
+  unsafe or irrelevant markup.
+- Never accept raw SVG from application data as a trusted icon.
+- Keep generated sprite IDs deterministic and collision-free.
+- Emit license/provenance notices for the selected assets alongside generated
+  output.
+- Fail the build for an unrecognized icon, malformed SVG, missing provenance,
+  or a license record that cannot be resolved.

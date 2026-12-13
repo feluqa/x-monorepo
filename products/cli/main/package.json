@@ -16,8 +16,12 @@
       "target": "cross-platform",
       "category": "product"
     },
-    "name": "Feluqa CLI",
-    "description": "Create web and console applications from Feluqa starters.",
+    "name": {
+      "en": "Feluqa CLI"
+    },
+    "description": {
+      "en": "Create web and console applications from Feluqa starters."
+    },
     "icon": "lucide:terminal",
     "status": "beta",
     "since": "0.4.0",

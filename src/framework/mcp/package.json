@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Model Context Protocol"
+    "name": {
+      "en": "Model Context Protocol"
+    },
+    "description": {
+      "en": "MCP access to Feluqa resources and operations."
+    }
   },
   "homepage": "https://feluqa.com/mcp/docs"
 }

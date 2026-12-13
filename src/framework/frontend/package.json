@@ -9,8 +9,12 @@
       "category": "core",
       "layer": 0
     },
-    "name": "Frontend",
-    "description": "Shared React, Inertia, UI SDK, and Vite tooling.",
+    "name": {
+      "en": "Frontend"
+    },
+    "description": {
+      "en": "Shared React, Inertia, UI SDK, and Vite tooling."
+    },
     "icon": "lucide:panels-top-left",
     "status": "stable",
     "since": "0.3.0",

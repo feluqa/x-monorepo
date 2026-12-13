@@ -16,8 +16,12 @@
       "target": "cross-platform",
       "category": "product"
     },
-    "name": "Feluqa Framework CLI",
-    "description": "Architecture, verification, and release workflows for contributors.",
+    "name": {
+      "en": "Feluqa Framework CLI"
+    },
+    "description": {
+      "en": "Architecture, verification, and release workflows for contributors."
+    },
     "icon": "lucide:terminal-square",
     "status": "beta",
     "since": "0.4.0",

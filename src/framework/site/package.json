@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Site"
+    "name": {
+      "en": "Site"
+    },
+    "description": {
+      "en": "HTML templates and static pages served by a Feluqa application."
+    }
   },
   "homepage": "https://feluqa.com/site/docs"
 }

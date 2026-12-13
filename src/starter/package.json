@@ -11,8 +11,12 @@
       "kind": "starter",
       "category": "core"
     },
-    "name": "Feluqa Application Starter",
-    "description": "Web and console application scaffolds for feluqa new.",
+    "name": {
+      "en": "Feluqa Application Starter"
+    },
+    "description": {
+      "en": "Web and console application scaffolds for feluqa new."
+    },
     "icon": "lucide:folder-plus",
     "status": "beta",
     "since": "0.4.0",

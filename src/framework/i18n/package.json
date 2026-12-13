@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Internationalization"
+    "name": {
+      "en": "Internationalization"
+    },
+    "description": {
+      "en": "Localized messages and language catalogs."
+    }
   },
   "homepage": "https://feluqa.com/i18n/docs"
 }

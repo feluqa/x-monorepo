@@ -15,7 +15,12 @@
     "status": "experimental",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Module foundations"
+    "name": {
+      "en": "Module foundations"
+    },
+    "description": {
+      "en": "Shared value types for optional Feluqa modules."
+    }
   },
   "homepage": "https://feluqa.com/erp/docs/modules/common"
 }

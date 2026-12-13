@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Data"
+    "name": {
+      "en": "Data"
+    },
+    "description": {
+      "en": "Database query operations and record persistence drivers."
+    }
   },
   "homepage": "https://feluqa.com/data/docs"
 }

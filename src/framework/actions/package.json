@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Actions"
+    "name": {
+      "en": "Actions"
+    },
+    "description": {
+      "en": "Server action outcomes, handlers and client effects."
+    }
   },
   "homepage": "https://feluqa.com/actions/docs"
 }

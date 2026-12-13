@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Support"
+    "name": {
+      "en": "Support"
+    },
+    "description": {
+      "en": "Low-level shared types and security policies."
+    }
   },
   "homepage": "https://feluqa.com/support/docs"
 }

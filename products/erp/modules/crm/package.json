@@ -17,7 +17,12 @@
     "dependsOn": [
       "modules/common"
     ],
-    "name": "CRM module"
+    "name": {
+      "en": "CRM module"
+    },
+    "description": {
+      "en": "Optional customer relationship module plugin."
+    }
   },
   "homepage": "https://feluqa.com/erp/docs/crm"
 }

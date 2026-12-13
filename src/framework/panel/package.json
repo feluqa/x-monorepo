@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Panel"
+    "name": {
+      "en": "Panel"
+    },
+    "description": {
+      "en": "Panel assembly, routing, HTTP handlers and Inertia integration."
+    }
   },
   "homepage": "https://feluqa.com/panel/docs"
 }

@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Permissions"
+    "name": {
+      "en": "Permissions"
+    },
+    "description": {
+      "en": "Permission services for Feluqa applications."
+    }
   },
   "homepage": "https://feluqa.com/permissions/docs"
 }

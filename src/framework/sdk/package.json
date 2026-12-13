@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Extension SDK"
+    "name": {
+      "en": "Extension SDK"
+    },
+    "description": {
+      "en": "Contracts for Feluqa package extensions."
+    }
   },
   "homepage": "https://feluqa.com/sdk/docs"
 }

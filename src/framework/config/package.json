@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Configuration"
+    "name": {
+      "en": "Configuration"
+    },
+    "description": {
+      "en": "Application configuration loading and validation."
+    }
   },
   "homepage": "https://feluqa.com/config/docs"
 }

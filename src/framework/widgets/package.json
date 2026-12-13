@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Widgets"
+    "name": {
+      "en": "Widgets"
+    },
+    "description": {
+      "en": "Dashboard widget value contracts and serialized models."
+    }
   },
   "homepage": "https://feluqa.com/widgets/docs"
 }

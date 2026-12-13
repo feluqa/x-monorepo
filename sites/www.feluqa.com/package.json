@@ -10,8 +10,20 @@
       "url": "https://github.com/feluqa/www.feluqa.com"
     },
     "id": "website",
-    "type": { "kind": "app", "target": "web", "category": "core" },
-    "name": "Feluqa Website",
-    "status": "experimental"
+    "type": {
+      "kind": "app",
+      "target": "web",
+      "category": "core"
+    },
+    "name": {
+      "en": "Feluqa Website",
+      "fr": "Site Feluqa"
+    },
+    "status": "experimental",
+    "description": {
+      "en": "The Feluqa website, package catalog, and versioned documentation.",
+      "fr": "Le site Feluqa, son catalogue de packages et sa documentation versionnée."
+    },
+    "icon": "lucide:globe-2"
   }
 }

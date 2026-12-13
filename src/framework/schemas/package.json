@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Schemas"
+    "name": {
+      "en": "Schemas"
+    },
+    "description": {
+      "en": "Declarative conditions and shared page schema values."
+    }
   },
   "homepage": "https://feluqa.com/schemas/docs"
 }

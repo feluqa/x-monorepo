@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.4.0",
     "dependsOn": [],
-    "name": "Console"
+    "name": {
+      "en": "Console"
+    },
+    "description": {
+      "en": "Feluqa import path for the Laravel Go console API."
+    }
   },
   "homepage": "https://feluqa.com/console/docs"
 }

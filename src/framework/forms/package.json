@@ -15,7 +15,12 @@
     "status": "beta",
     "since": "0.3.0",
     "dependsOn": [],
-    "name": "Forms"
+    "name": {
+      "en": "Forms"
+    },
+    "description": {
+      "en": "Field options, validation, form schemas and data decoding."
+    }
   },
   "homepage": "https://feluqa.com/forms/docs"
 }

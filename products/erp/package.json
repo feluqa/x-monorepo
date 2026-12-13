@@ -21,7 +21,12 @@
     "dependsOn": [
       "modules/common"
     ],
-    "name": "Feluqa ERP"
+    "name": {
+      "en": "Feluqa ERP"
+    },
+    "description": {
+      "en": "Enterprise resource planning platform for Feluqa applications."
+    }
   },
   "homepage": "https://feluqa.com/erp/docs"
 }
