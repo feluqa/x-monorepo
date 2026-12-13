@@ -75,8 +75,11 @@ output. Those imports place extensions
 in the compile graph; no Go import path or duplicate Go dependency list belongs in npm metadata.
 Do not use dynamic Go plugins or extension-owned `init` functions for discovery.
 
-`make check` verifies the generated registry with the generator's `-check` mode. Run
-`go generate ./...` after changing the selected extension set.
+The framework repository does not generate an extension registry for itself.
+The generator's integration tests exercise isolated host applications. In an
+application, run `go generate ./...` after changing the selected extension set;
+the generated file belongs in the application package that imports the
+extensions.
 
 
 ## Reference extension

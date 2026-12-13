@@ -36,9 +36,10 @@ These rules apply to every contribution. Read `AGENTS.md` and `RULES.md` before 
   source and run its generator.
 - Keep hand-written release sources in `.feluqa/releases/vX.Y.Z/`. Their `release.json.version` must
   match the directory version; `timeline.json.version` is the timeline format version.
-- Avoid duplicate sources of truth. `feluqa.json` owns the Feluqa version; `go.mod` owns Go module
-  dependencies; the npm package manifest owns frontend dependencies. Never put Go import paths in
-  npm metadata.
+- Avoid duplicate sources of truth. `feluqa.json` owns the Feluqa release version; `go.mod` and
+  `go.sum` own Go module requirements; standard npm dependency fields own npm dependencies. Feluqa
+  application configuration may refer to a Go module path when selecting an extension, but never
+  declare a Go module as an npm dependency.
 
 ## Go workspace and package lifecycle
 
@@ -47,6 +48,7 @@ These rules apply to every contribution. Read `AGENTS.md` and `RULES.md` before 
   these modes.
 - Packages own the resources they need, including commands, migrations, routes, views, handlers,
   models, and frontend sources. Register them through Feluqa's package lifecycle; do not hide
-  registration in unreferenced `init()` functions.
+  registration in arbitrary `init()` functions. The generated `feluqa-gen` file in a consuming
+  application may use `init()` to register only the direct extensions selected by that application.
 - Go compiles only imported packages. `go get` alone does not activate an extension: use the
   explicit Feluqa SDK and generated static imports. Keep Go module paths and versions in Go tooling.

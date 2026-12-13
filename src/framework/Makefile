@@ -30,5 +30,4 @@ buildguard:
 
 check: buildguard sync security test web
 	git diff --exit-code panel/dist
-	go run ./sdk/cmd/feluqa-gen -dir . -output zz_feluqa_extensions_gen.go -check
 	feluqa-framework manifest:build

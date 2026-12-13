@@ -72,7 +72,6 @@ func atomicCommands() []feluqa.Command {
 		atomicCommand{name: "frontend:renderers", description: "Verify the frontend renderer inventory.", program: "npm", args: []string{"--prefix", "frontend", "run", "test:renderers"}, nodeTool: true},
 		atomicCommand{name: "bundle:build", description: "Build the frontend into a scratch directory.", run: buildFrontendScratch, nodeTool: true},
 		atomicCommand{name: "panel:bundle-check", description: "Ensure the checked-in panel bundle has no changes.", program: "git", args: []string{"diff", "--exit-code", "--", "panel/dist"}},
-		atomicCommand{name: "sdk:check", description: "Check generated SDK extension code.", program: "go", args: []string{"run", "./sdk/cmd/feluqa-gen", "-dir", ".", "-output", "zz_feluqa_extensions_gen.go", "-check"}},
 		atomicCommand{name: "frontend:pack", description: "Build and inspect the npm package tarball without publishing.", program: "npm", args: []string{"pack", "--dry-run"}, dir: "frontend", nodeTool: true},
 		atomicCommand{name: "npm:whoami", description: "Check npm registry authentication.", program: "npm", args: []string{"whoami"}, nodeTool: true},
 		atomicCommand{name: "npm:publish", description: "Publish @feluqa/frontend through the release:publish recipe.", run: publishFrontend},

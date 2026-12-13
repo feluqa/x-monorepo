@@ -29,7 +29,7 @@ type Recipe struct {
 func recipes() []recipeDefinition {
 	return []recipeDefinition{
 		{name: "verify", description: "Run the complete Go build, vet, and test gate.", summary: "Go build, vet, and tests.", steps: []string{"buildguard", "go:build", "go:vet", "go:test"}},
-		{name: "release:check", description: "Verify Go, frontend, security, SDK, and the latest release timeline.", summary: "Full Go, frontend, security, and timeline preflight.", steps: []string{"toolchain:check", "version:sync", "frontend:security", "buildguard", "go:build", "go:vet", "go:test", "frontend:typecheck", "frontend:smoke", "frontend:conformance", "frontend:renderers", "bundle:build", "panel:bundle-check", "sdk:check", "manifest:build"}},
+		{name: "release:check", description: "Verify Go, frontend, security, and the latest release timeline.", summary: "Full Go, frontend, security, and timeline preflight.", steps: []string{"toolchain:check", "version:sync", "frontend:security", "buildguard", "go:build", "go:vet", "go:test", "frontend:typecheck", "frontend:smoke", "frontend:conformance", "frontend:renderers", "bundle:build", "panel:bundle-check", "manifest:build"}},
 		{name: "release:publish", description: "Run release checks, inspect the npm package, and publish @feluqa/frontend.", summary: "Release check, npm package dry-run, login check, and publish.", steps: []string{"release:check", "frontend:pack", "npm:whoami", "npm:publish"}, publishes: true, publishSteps: 2},
 		{name: "starter:publish", description: "Verify and publish the monorepo starter kits as a GitHub release.", summary: "Build and verify web, console, and HTML kits, then publish the release.", steps: []string{"starter:check", "starter:release"}, publishes: true, publishSteps: 1},
 	}
