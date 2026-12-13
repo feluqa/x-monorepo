@@ -25,7 +25,24 @@ browser elements that display them remain in `html-elements`.
 components that must be identical in React and plain HTML, React renders the
 canonical custom element supplied by `@feluqa/html-elements`; it does not
 reimplement that element as a second React control. React and Inertia still own
-page composition and application state.
+application pages, navigation, and application state.
+
+### Responsibilities in React applications
+
+- **React and Inertia** compose application pages, handle navigation, and
+  update application state.
+- **`@feluqa/html-elements`** owns shared browser controls such as buttons.
+  These same custom elements are used in React applications and plain HTML.
+- **UI-SDK** remains useful for React-specific composition and primitives that
+  have no shared HTML element. It can provide the JSX adapter layer for shared
+  elements, but must not implement a competing button or control with separate
+  behavior and styling.
+- **`@feluqa/frontend`** connects these pieces: its React adapters map JSX
+  properties and events to the canonical custom elements, while its Vite
+  integration registers and bundles the required elements.
+
+This keeps React valuable for interactive application structure without making
+React a prerequisite for Feluqa's shared controls.
 
 ## Dependency direction
 
@@ -811,7 +828,9 @@ contract or a parallel React implementation.
 The React adapter belongs to `@feluqa/frontend` and provides ergonomic JSX
 props/events while rendering that custom element. Its generated declarations
 and adapter metadata come from the contract. The adapter must preserve native
-custom-element behavior and events. `@feluqa/html-elements` must not depend on
+custom-element behavior and events. UI-SDK may provide React-only composition
+and adapter utilities, but shared controls must delegate to the custom element
+instead of duplicating its behavior. `@feluqa/html-elements` must not depend on
 React, Inertia, or UI-SDK.
 
 ### SVG icons and themes
