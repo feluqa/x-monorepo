@@ -349,16 +349,14 @@ register or download the router.
 The same package may expose optional Markdown and diagram elements. Vendored
 browser ESM libraries live in `npm/html-elements/ecmas/` with their upstream
 licenses and notices: Marked parses Markdown, and DOMPurify sanitizes the
-resulting HTML immediately before insertion. Mermaid is vendored there as its
-versioned `mermaid.esm.min.mjs` entry plus every relative module chunk it
-imports. These are local build inputs; Feluqa builds and deployed pages must not
-fetch these libraries from a CDN or from a monorepo-only path. The package
-build includes the complete required local module tree when the corresponding
-feature is enabled, while Vite keeps Markdown and Mermaid in optional chunks
-that are absent from the normal HTML-elements entry. This lets a static docs
-site use Markdown and Mermaid without React, while a small landing page pays
-none of that bundle cost. Pin vendored versions and run license, provenance,
-and module-closure checks at package build and release time.
+resulting HTML immediately before insertion. Mermaid is vendored there as one
+versioned, self-contained `mermaid.esm.min.mjs` browser module, bundled from
+the official distribution. These local sources must not be fetched from a CDN
+or a monorepo-only path. Vite includes Mermaid in an optional lazy-loaded
+feature chunk that is absent from the normal HTML-elements entry. This lets a
+static docs site use Markdown and Mermaid without React, while a small landing
+page pays none of that bundle cost. Pin vendored versions and run license,
+provenance, and no-external-import checks at package build and release time.
 
 ### Output and deployment contract
 
