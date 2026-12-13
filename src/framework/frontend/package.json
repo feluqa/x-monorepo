@@ -12,14 +12,14 @@
       "en": "Frontend"
     },
     "description": {
-      "en": "Shared React, Inertia, UI SDK, and Vite tooling."
+      "en": "Shared React, Inertia, Feluqa element adapters, UI SDK, and Vite tooling."
     },
     "icon": "lucide/panels-top-left",
     "status": "stable",
     "since": "0.3.0"
   },
   "version": "0.4.0",
-  "description": "Shared React and Inertia frontend for Feluqa implementations across Go, Rust, and other languages.",
+  "description": "Shared React and Inertia frontend with adapters for Feluqa browser elements.",
   "license": "EPL-2.0",
   "homepage": "https://feluqa.com/",
   "repository": {
@@ -70,6 +70,7 @@
     "contract:generate": "node ./scripts/wire-schema.mjs --write"
   },
   "dependencies": {
+    "@feluqa/html-elements": "^0.1.0",
     "@tailwindcss/vite": "^4.2.2",
     "@ui-sdk/core": "^0.1.0-beta.24",
     "@ui-sdk/react": "^0.1.0-beta.24",

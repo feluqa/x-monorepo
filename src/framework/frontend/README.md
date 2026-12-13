@@ -15,8 +15,10 @@ npm install @feluqa/frontend
 ```
 
 The consuming app supplies React, React DOM, Inertia React, Vite, and Tailwind as peer
-dependencies. Feluqa's common UI SDK dependencies are installed with this package. Optional
-features are included only when their dependencies are available or when enabled explicitly.
+dependencies. Feluqa's common UI SDK dependencies and `@feluqa/html-elements` are installed with
+this package. Shared controls use the same browser custom elements as plain HTML applications;
+the React adapter maps JSX properties and events to those elements. Optional frontend features
+are included only when their dependencies are available or when enabled explicitly.
 
 | Feature | Optional dependencies |
 |---|---|

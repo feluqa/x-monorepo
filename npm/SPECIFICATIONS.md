@@ -10,6 +10,7 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 
 | Package | Owns | Depends on |
 | --- | --- | --- |
+| `@feluqa/frontend` | React and Inertia application frontend; React adapters for shared Feluqa elements | React, Inertia, UI-SDK, `@feluqa/html-elements` |
 | `@feluqa/html-assets` | Source catalogs for icons, illustrations, and fonts; provenance and build-time asset selection | Build-time tools and asset metadata |
 | `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon and illustration elements, tokens, and reusable elements | Browser platform APIs at runtime; selected assets from `@feluqa/html-assets` when built |
 | `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
@@ -20,15 +21,16 @@ helpers and localization live inside `html-elements` in internal areas such as
 asset package because each needs source provenance and build-time selection;
 browser elements that display them remain in `html-elements`.
 
-`@feluqa/frontend` remains the React and Inertia application frontend. It may
-share component meanings, localization catalogs, icon names, and design tokens
-with the HTML packages, but it owns React rendering and application state.
-Importing an HTML contract must not register custom elements as a side effect.
+`@feluqa/frontend` remains the React and Inertia application frontend. For
+components that must be identical in React and plain HTML, React renders the
+canonical custom element supplied by `@feluqa/html-elements`; it does not
+reimplement that element as a second React control. React and Inertia still own
+page composition and application state.
 
 ## Dependency direction
 
 ```text
-@feluqa/frontend  (independent React/Inertia runtime)
+@feluqa/frontend ---> @feluqa/html-elements
 
 @feluqa/html-blocks ---> @feluqa/html-elements
                                |
@@ -37,12 +39,13 @@ Importing an HTML contract must not register custom elements as a side effect.
                         @feluqa/html-assets
 ```
 
-`@feluqa/frontend` and `@feluqa/html-elements` are separate runtimes with no
-package dependency between them. Frontend can serve React/Inertia applications
-without installing browser custom elements. HTML blocks depend on elements
-because their markup composes Feluqa elements. Any future integration between
-the two runtimes must be an explicit optional feature with a standard npm
-dependency, not a `feluqa` metadata edge.
+`@feluqa/frontend` depends on `@feluqa/html-elements` because its shared React
+controls use those same browser components. The dependency is one-way:
+`html-elements` never imports React, Inertia, UI-SDK, or the Go framework.
+React applications get the canonical elements through the frontend integration;
+plain HTML applications can use them directly. HTML blocks also depend on
+elements because their markup composes those elements. npm's standard
+`dependencies` field records these installable package edges.
 
 `@feluqa/html-assets` is a build-time asset source, not a required browser
 JavaScript runtime dependency. `@feluqa/html-elements` ships a compact, curated
@@ -56,8 +59,8 @@ bundle the source catalogs into JavaScript. Applications with server-provided
 asset names declare an allow-list for the build. Shipping a complete catalog is
 an explicit opt-in.
 
-The frontend consumes shared definitions through explicit exports or generated
-artifacts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
+The frontend consumes the element package and its generated component
+contracts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
 framework. The Go framework may refer to stable component contract IDs, but it
 does not depend on npm source.
 
@@ -72,9 +75,9 @@ backend.
 Keep one browser asset pipeline with two thin application integrations:
 
 - `@feluqa/frontend/vite` is the single Vite plugin for React/Inertia apps. Its
-  target behavior is to discover pages and frontend extensions, check the
-  Inertia contract, and compose HTML element registration and asset selection
-  under the hood. The app does not add a second Feluqa plugin.
+  discovers pages and frontend extensions, checks the Inertia contract, and
+  registers the shared HTML elements and selects their assets under the hood.
+  The app does not add a second Feluqa plugin.
 - `@feluqa/html-elements/vite` is the single Feluqa plugin for plain
   HTML/CSS/JavaScript and server-rendered sites such as PHP apps. It handles
   element registration, optional routing/Markdown features, and the same asset
@@ -90,9 +93,11 @@ not present it as a working configuration.
 
 Implementation status in this monorepo: `@feluqa/frontend/vite` exists;
 `@feluqa/html-elements/vite`, the `html-elements` runtime, and frontend
-composition of that runtime and its assets remain planned. There is no npm
-dependency from `@feluqa/frontend` to `@feluqa/html-elements`. The plain Vite configuration is usable today for
-ordinary HTML/CSS/JavaScript. Keep these status labels accurate as code lands.
+composition of that runtime and its assets remain planned. `@feluqa/frontend`
+declares `@feluqa/html-elements` as a runtime dependency; publish a compatible
+HTML-elements release before publishing a frontend release that requires it.
+The plain Vite configuration is usable today for ordinary HTML/CSS/JavaScript.
+Keep these status labels accurate as code lands.
 
 ### Inertia and React application
 
@@ -116,8 +121,8 @@ export default defineConfig({
 The current plugin defaults to `resources/js/pages` and `public/build`. It
 discovers app and declared package pages, builds the shared React/Inertia entry
 and styles, and validates its packaged Inertia source contract. The target
-plugin also composes HTML element registration and asset selection through the
-same resolver as the plain HTML integration. Built-in Feluqa icons should work
+plugin registers the shared HTML elements and composes asset selection through
+the same resolver as the plain HTML integration. Built-in Feluqa icons should work
 without installing the full `@feluqa/html-assets` catalog. Extra catalog
 assets are discovered from static references where possible; applications
 with server-selected names provide an allow-list through an optional plugin
@@ -357,22 +362,24 @@ standard manifest.
 
 ## Shared component contract
 
-Each element implemented by both HTML and React has one canonical,
-machine-readable contract. It defines the shared observable behavior, not a
-renderer or class hierarchy. Elements implemented by only one renderer keep
-their own focused API documentation without a speculative cross-renderer
-contract.
+For a component shared by HTML and React, the browser custom element in
+`@feluqa/html-elements` is the implementation and source of truth. Its
+component definition declares its public attributes/properties and defaults,
+events, purpose, and accessibility behavior alongside the implementation. A
+generator reads that definition and emits the versioned JSON contract; nobody
+edits a second JSON copy by hand. The generated contract is validated against
+the contract schema and supplies React adapter types, documentation, and
+tooling metadata.
 
-The contract is a versioned JSON artifact validated against a checked-in JSON
-Schema. Keep the first contract intentionally small: stable ID and version,
-purpose, public attributes/properties and defaults, emitted events when
-present, and essential accessibility behavior. Add fields only when a real
-shared component needs them. CI generates TypeScript types consumed by
-`@feluqa/frontend` and runs focused shared fixtures against HTML and React
-adapters only for components implemented by both. Fixtures assert observable
-defaults, supported attributes, events, and accessibility behavior; they do
-not encode internal rendering or every implementation detail. Contract edits
-update the fixtures and generated artifacts in the same change.
+Keep the initial contract small: stable contract name and version, purpose,
+public attributes/properties and defaults, events when present, and essential
+accessibility behavior. Add fields only when a real shared component needs
+them. CI checks that generated artifacts are current and verifies that the
+React adapter forwards inputs and events to the same custom element. Shared
+fixtures check observable defaults, supported inputs, events, and accessibility
+behavior; they do not define a second implementation or encode internal
+rendering details. A component implemented only for one environment needs no
+speculative cross-environment contract.
 
 The HTML element catalogue includes bounded, one-way repetition by enhancing
 native `<template>` elements. The runtime clones their contents into the
@@ -793,17 +800,19 @@ runtime never uses a wrapper custom element in these constrained contexts.
 
 ### Component contracts
 
-Each dual-rendered element has a small canonical JSON contract and human
-documentation. The initial contract covers only stable ID and version, purpose,
-public attributes/properties and defaults, events when present, and essential
-accessibility behavior. Content models, advanced validation, token mappings,
-and renderer-specific details are added only when a concrete shared component
-needs them. Single-renderer elements do not require a speculative React
-contract.
+The browser element owns behavior and rendering for shared controls. Its
+component definition is the source from which the build generates the JSON
+contract and human-facing reference data. The initial generated contract covers
+the component name and version, purpose, public attributes/properties and
+defaults, events when present, and essential accessibility behavior. Add
+fields only when a real component needs them. Do not hand-maintain a second JSON
+contract or a parallel React implementation.
 
-The browser element and React adapter may have different implementation APIs,
-but must agree on the contract's observable meaning. React components belong to
-`@feluqa/frontend`; this package must not depend on React, Inertia, or UI-SDK.
+The React adapter belongs to `@feluqa/frontend` and provides ergonomic JSX
+props/events while rendering that custom element. Its generated declarations
+and adapter metadata come from the contract. The adapter must preserve native
+custom-element behavior and events. `@feluqa/html-elements` must not depend on
+React, Inertia, or UI-SDK.
 
 ### SVG icons and themes
 
