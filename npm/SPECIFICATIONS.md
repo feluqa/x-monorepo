@@ -10,15 +10,15 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 
 | Package | Owns | Depends on |
 | --- | --- | --- |
-| `@feluqa/html-assets` | Source SVG catalog and build-time icon manifest/sprite generation | Browser platform APIs |
-| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon element, tokens, and reusable elements | Browser platform APIs at runtime; icon assets selected from `@feluqa/html-assets` when the package is built |
+| `@feluqa/html-assets` | Source catalogs for icons, illustrations, and fonts; provenance and build-time asset selection | Build-time tools and asset metadata |
+| `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon and illustration elements, tokens, and reusable elements | Browser platform APIs at runtime; selected assets from `@feluqa/html-assets` when built |
 | `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
 
 There is no separate `html-core` or `html-extension` npm package. Runtime
 helpers and localization live inside `html-elements` in internal areas such as
-`src/core/` and `src/i18n/`. The icon artwork is a distinct package because it
-is a large reusable asset catalog with its own provenance and build workflow;
-the browser icon component remains in `html-elements`.
+`src/core/` and `src/i18n/`. Icons, illustrations, and fonts share a distinct
+asset package because each needs source provenance and build-time selection;
+browser elements that display them remain in `html-elements`.
 
 `@feluqa/frontend` remains the React and Inertia application frontend. It may
 share component meanings, localization catalogs, icon names, and design tokens
@@ -34,17 +34,17 @@ Importing an HTML contract must not register custom elements as a side effect.
                            @feluqa/html-assets
 ```
 
-`@feluqa/html-assets` is a build-time asset source, not a required browser JavaScript
-runtime dependency. `@feluqa/html-elements` ships a compact, curated default
-sprite for common Feluqa UI icons. Its package build selects those vectors from
-the catalog and includes the sprite as a package asset; applications using only
-these icons do not need a direct `@feluqa/html-assets` dependency. An application
-build may select additional names and emit an optimized sprite and manifest
-into its public assets. Those generated assets are served at runtime. The
-runtime must not bundle the full catalog into its JavaScript entry point.
-Applications with server-provided icon names declare an allow-list for the
-build; a project that intentionally needs every icon may opt to ship the full
-catalog.
+`@feluqa/html-assets` is a build-time asset source, not a required browser
+JavaScript runtime dependency. `@feluqa/html-elements` ships a compact, curated
+default sprite for common Feluqa UI icons. Its package build selects those
+vectors from the icon catalog and includes the sprite as a package asset;
+applications using only these icons do not need a direct
+`@feluqa/html-assets` dependency. An application build may select additional
+icons, illustrations, and fonts and emit only those assets plus a manifest into
+its public assets. Those files are served at runtime; the runtime must not
+bundle the source catalogs into JavaScript. Applications with server-provided
+asset names declare an allow-list for the build. Shipping a complete catalog is
+an explicit opt-in.
 
 The frontend consumes shared definitions through explicit exports or generated
 artifacts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
@@ -56,16 +56,16 @@ does not depend on npm source.
 Vite is Feluqa's default integration for application builds that use
 `@feluqa/frontend`. It is the recommended route for resolving npm imports,
 loading element registration explicitly, and generating the selected icon
-sprite and manifest from `@feluqa/html-assets`. The Vite integration must support
-explicit icon allow-lists for names supplied by server data and emit only the
-selected vector assets by default.
+sprite and manifest from `@feluqa/html-assets`. The Vite integration must
+support explicit allow-lists for icon, illustration, and font names supplied
+by server data and emit only selected assets by default.
 
 Vite is a build-time integration, not a runtime requirement of
 `@feluqa/html-elements`. The browser package remains usable as native ES modules
-when an application has already generated and configured its icon assets. A
-standalone icon build command or another bundler may produce the same sprite
-and manifest contract. Do not require every consumer to ship the full icon
-catalog or to adopt Vite merely to render HTML elements.
+when an application has already generated and configured its assets. A
+standalone asset build command or another bundler may produce the same sprite
+and manifest contract. Do not require every consumer to ship full asset
+catalogs or to adopt Vite merely to render HTML elements.
 
 The default Feluqa Vite integration should make the common case direct: import
 the HTML runtime and use
@@ -504,18 +504,34 @@ focus behavior, and responsive reflow.
 
 ## @feluqa/html-assets
 
-`@feluqa/html-assets` is Feluqa's source catalog and build-time asset tool for SVG
-icons. The current monorepo catalog contains 7,688 SVG files across Lucide,
-Heroicons, Simple Icons, and custom artwork. The count and exact catalog may
-change; they are not a promise that every application ships every icon.
+`@feluqa/html-assets` is Feluqa's source catalog and build-time asset tool for
+icons, illustrations, and fonts. Its current icon catalog contains 7,688 SVG
+files across Lucide, Heroicons, Simple Icons, and custom artwork. Illustration
+and font catalogs can grow independently. Counts and exact contents may change;
+they are not a promise that every application ships every asset.
+
+Keep asset kinds in separate source directories:
+
+```text
+icons/          source icon vectors, grouped by collection
+illustrations/  named SVG or raster illustration assets
+fonts/          web font files and family/style metadata
+```
+
+The manifest gives each asset a kind, stable logical name, source format, and
+provenance record. Retain the original source asset; optimized output is a
+generated build artifact.
 
 ### Package responsibilities
 
-- Keep the source SVG catalog, stable names, and per-source provenance.
-- Validate and normalize SVG assets without changing their license terms.
-- Provide a machine-readable icon manifest and a build command that selects
-  requested icon names and emits an optimized SVG sprite.
-- Include only the selected icons in normal application builds. Full-catalog
+- Keep separate icon, illustration, and font catalogs with stable logical
+  names and per-asset provenance.
+- Validate and optimize SVG, raster, and font files without changing their
+  license terms or required notices.
+- Provide a machine-readable asset manifest and build tooling for selecting
+  requested assets. Combine selected icons into an optimized SVG sprite;
+  preserve illustrations and fonts as separately loadable files.
+- Include only selected assets in normal application builds. Full-catalog
   output is an explicit opt-in.
 - Keep runtime component behavior in `@feluqa/html-elements`; this package
   does not register custom elements or import React, Inertia, or the Go
@@ -527,25 +543,37 @@ The `@feluqa/html-elements` package build uses the icon source catalog to create
 its default sprite, including the `circle-question-mark` fallback.
 Applications that use only the built-in Feluqa icons need no direct dependency
 on `@feluqa/html-assets`; the default sprite ships with
-`@feluqa/html-elements`. Applications that use additional catalog icons use
-`@feluqa/html-assets` as an optional development/build dependency. Their build tool
-reads only the requested icons and emits a sprite plus manifest into the
-application's public assets. Production serves those generated assets. It does
-not need the full npm catalog or a catalog JavaScript bundle at runtime.
+`@feluqa/html-elements`. Applications that use additional catalog assets use
+`@feluqa/html-assets` as an optional development/build dependency. Their build
+tool reads only requested assets and emits an icon sprite, separately loadable
+illustration and font files, and a manifest into the application's public
+assets. Production serves those generated files. It does not need the full npm
+catalog or a catalog JavaScript bundle at runtime.
 
 `@feluqa/html-elements` owns the `<feluqa-icon>` custom element. It uses native
-SVG `<svg>` and `<use>` references to display a name from the generated sprite:
+SVG `<svg>` and `<use>` references to display a name from the generated sprite.
+Illustrations and fonts remain separate files; if the HTML package provides a
+`<feluqa-illustration>` element, it resolves a logical name to a selected asset
+while preserving native image accessibility semantics:
 
 ```html
 <feluqa-icon name="home" aria-label="Home"></feluqa-icon>
 <feluqa-icon name="lucide/scan-search" aria-label="Inspect"></feluqa-icon>
+<feluqa-illustration name="empty-state/no-results" alt="No results found"></feluqa-illustration>
 ```
 
-The application build supplies the generated sprite location and validates
-that requested names exist. If icon names can come from server data, the app
-declares an allow-list so the build includes those assets. A project that
-intentionally supports arbitrary catalog names may include the full sprite and
-accept its size cost.
+The illustration element is optional and must not replace native `<img>` when
+it adds no useful behavior. Illustrations may use SVG or raster formats such as
+WebP, AVIF, or PNG; keep them out of icon sprites and load only selected assets.
+Fonts are consumed through generated CSS or explicit asset URLs and are never
+loaded automatically merely because their files are present in the package.
+Prefer web-ready formats such as WOFF2, with fallback formats only when needed.
+
+The application build supplies generated asset locations and validates
+allow-listed names. If names can come from server data, the app declares an
+allow-list so the build includes those assets. A name absent at runtime uses
+the documented icon fallback. A project that intentionally supports arbitrary
+catalog icons may include the full sprite and accept its size cost.
 
 The component contract defines decorative and named accessibility modes,
 intrinsic sizing, `currentColor`, RTL behavior, invalid-name fallback, and
@@ -568,8 +596,9 @@ is a compatibility change for applications and saved website-builder content.
 
 The manifest also records aliases only when they are intentional and
 documented. It must not expose raw filesystem paths as the public API. The
-generator rejects unknown names, duplicate IDs, malformed SVG, external
-references, scripts, event-handler attributes, and unsafe URL schemes.
+generator rejects duplicate names, malformed SVG, external references,
+scripts, event-handler attributes, and unsafe URL schemes. An unresolved icon
+name does not break rendering: `<feluqa-icon>` displays `circle-question-mark`.
 
 ### Source provenance and licensing
 
@@ -584,12 +613,13 @@ Every file must have a provenance record before publication. Custom artwork
 must identify its rights holder and grant. Assets with unknown source or
 redistribution terms are excluded from generated packages until reviewed.
 Feluqa-authored tooling and metadata use EPL-2.0; that does not relicense the
-SVG artwork. The package license notice points to `LICENSES.md`, which must
-carry the complete source and notice inventory for the files actually shipped.
+artwork or fonts. The package license notice points to `LICENSES.md`, which
+must carry the complete source and notice inventory for the files actually
+shipped.
 
 ### Build and security requirements
 
-- Support explicit icon-name selection and deterministic output.
+- Support explicit selection for each asset kind and deterministic output.
 - Generate the same sprite and manifest from the same inputs and tool version.
 - Preserve required SVG geometry and accessibility metadata while removing
   unsafe or irrelevant markup.
@@ -597,5 +627,5 @@ carry the complete source and notice inventory for the files actually shipped.
 - Keep generated sprite IDs deterministic and collision-free.
 - Emit license/provenance notices for the selected assets alongside generated
   output.
-- Fail the build for an unrecognized icon, malformed SVG, missing provenance,
-  or a license record that cannot be resolved.
+- Report unresolved icon names and use the documented runtime fallback;
+  reject malformed assets, missing provenance, or unresolved license records.
