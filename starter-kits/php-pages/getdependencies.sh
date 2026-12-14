@@ -137,7 +137,7 @@ cmd_install() {
         $data = json_decode($argv[1], true);
         $pkg = $argv[2];
         $ver = $argv[3];
-        $versions = $data["packages"][$pkg] ?? [];
+        $versions = $data["package"]["versions"] ?? $data["packages"][$pkg] ?? [];
         foreach ($versions as $v) {
             if ($ver === "latest" && str_contains($v["version"], "dev")) continue;
             if ($ver === "latest" || $v["version"] === $ver || ltrim($v["version"], "v") === ltrim($ver, "v")) {
@@ -156,7 +156,7 @@ cmd_install() {
     local tmp_zip tmp_extract inner_dir
     tmp_zip=$(mktemp /tmp/gd-pkg.XXXXXX.zip)
     tmp_extract=$(mktemp -d /tmp/gd-extract.XXXXXX)
-    trap 'rm -f "$tmp_zip"; rm -rf "$tmp_extract"' RETURN
+    trap "rm -f '$tmp_zip'; rm -rf '$tmp_extract'" EXIT
 
     if ! gd_fetch "$zip_url" "$tmp_zip"; then
         gd_error "Failed to download ZIP archive."
