@@ -1,0 +1,8 @@
+{
+  "name": "Feluqa PHP Pages",
+  "shortName": "Feluqa",
+  "version": "0.1.0",
+  "description": "A server-rendered PHP pages starter with a local Vite frontend.",
+  "language": "en",
+  "themeColor": "#f8f7f4"
+}

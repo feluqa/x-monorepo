@@ -113,7 +113,7 @@ func humanizeKey(key string) string {
 	return strings.ReplaceAll(strings.ToLower(camelBoundary.ReplaceAllString(key, "${1}_${2}")), "_", " ")
 }
 
-// validationMessages are Laravel's lang/en/validation.php for the implemented rules.
+// validationMessages are the English validation messages for the implemented rules.
 var validationMessages = map[string]string{
 	"accepted":             "The :attribute field must be accepted.",
 	"alpha":                "The :attribute field must only contain letters.",

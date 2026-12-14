@@ -45,7 +45,7 @@ type Config struct {
 	Fetch func(ctx context.Context, url string) (*http.Response, error)
 }
 
-// DefaultProfiles are PHP's defaults: a 320×320 thumb and srcset widths.
+// DefaultProfiles are the defaults: a 320×320 thumb and srcset widths.
 var DefaultProfiles = []images.Profile{
 	{Name: "thumb", Width: 320, Height: 320},
 	{Name: "sm", Width: 640},
@@ -53,7 +53,7 @@ var DefaultProfiles = []images.Profile{
 	{Name: "lg", Width: 1600},
 }
 
-// DefaultAccept is PHP's default accept list.
+// DefaultAccept is the default accept list.
 var DefaultAccept = []string{
 	"image/*", "application/pdf", "text/*", "application/msword",
 	"application/vnd.openxmlformats-officedocument.wordprocessingml.document",

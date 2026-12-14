@@ -14,6 +14,12 @@ export interface ComponentContract {
   readonly tag: `feluqa-${string}`;
   readonly purpose: string;
   readonly attributes: readonly ComponentContractAttribute[];
+  readonly properties: readonly {
+    readonly name: string;
+    readonly type: 'string' | 'boolean' | 'number';
+    readonly default: string | boolean | number;
+    readonly reflectsTo: string;
+  }[];
   readonly events: readonly string[];
   readonly accessibility: Readonly<Record<string, string>>;
   readonly cssCustomProperties: readonly {

@@ -35,20 +35,23 @@
     ]
   },
   "files": [
-    "icons",
+    "icons/lucide",
+    "icons/heroicons",
     "illustrations",
     "fonts",
     "LICENSES.md",
     "README.md",
     "manifest.json",
+    "provenance.json",
     "notices",
     "scripts"
   ],
   "scripts": {
     "manifest:generate": "node ./scripts/create-manifest.mjs",
     "build": "node ./scripts/build-assets.mjs",
-    "format": "prettier --write package.json manifest.json scripts/**/*.mjs",
-    "format:check": "prettier --check package.json manifest.json scripts/**/*.mjs"
+    "format": "prettier --write package.json manifest.json provenance.json scripts/**/*.mjs",
+    "format:check": "prettier --check package.json manifest.json provenance.json scripts/**/*.mjs",
+    "prepack": "npm run manifest:generate"
   },
   "exports": {
     "./manifest.json": "./manifest.json",

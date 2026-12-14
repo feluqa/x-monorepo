@@ -1,0 +1,73 @@
+{
+  "id": "feluqa.feature-grid",
+  "version": "1.0.0",
+  "purpose": "Presents a heading and a short, ordered set of product features.",
+  "displayName": {
+    "en": "Feature grid"
+  },
+  "editableProperties": [
+    {
+      "name": "heading",
+      "type": "string",
+      "default": "What you can do",
+      "constraints": { "minLength": 1, "maxLength": 160 }
+    },
+    {
+      "name": "features",
+      "type": "object[]",
+      "default": [
+        { "title": "Work together", "description": "Keep people and work in context." },
+        { "title": "Move faster", "description": "Reduce repeated setup and handoffs." },
+        { "title": "Stay informed", "description": "Make important changes easy to see." }
+      ],
+      "constraints": {
+        "minItems": 1,
+        "maxItems": 6,
+        "itemProperties": {
+          "title": { "type": "string", "maxLength": 100 },
+          "description": { "type": "string", "maxLength": 300 }
+        }
+      }
+    }
+  ],
+  "slots": {
+    "featureIcon": {
+      "required": false,
+      "allowedChildren": ["feluqa-icon"]
+    }
+  },
+  "composition": {
+    "element": "section",
+    "children": [
+      { "element": "h2", "property": "heading" },
+      {
+        "element": "ul",
+        "repeatProperty": "features",
+        "children": [
+          { "element": "h3", "itemProperty": "title" },
+          { "element": "p", "itemProperty": "description" }
+        ]
+      }
+    ]
+  },
+  "responsive": {
+    "columns": { "small": 1, "medium": 2, "large": 3 },
+    "reflowAt": ["36rem", "60rem"]
+  },
+  "tokens": ["--feluqa-color-text", "--feluqa-color-surface", "--feluqa-color-border"],
+  "preview": {
+    "strategy": "declarative-data",
+    "sampleProperties": {
+      "heading": "What you can do",
+      "features": [
+        { "title": "Work together", "description": "Keep people and work in context." },
+        { "title": "Move faster", "description": "Reduce repeated setup and handoffs." },
+        { "title": "Stay informed", "description": "Make important changes easy to see." }
+      ]
+    }
+  },
+  "accessibility": {
+    "heading": "The section heading renders as an h2.",
+    "features": "Features render in a semantic unordered list with an h3 and description per item."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ariaLabel": "Main navigation",
+  "items": [
+    { "slug": "index", "label": "Home" },
+    { "slug": "manuals", "label": "Manuals" },
+    { "slug": "about", "label": "About" }
+  ]
+}

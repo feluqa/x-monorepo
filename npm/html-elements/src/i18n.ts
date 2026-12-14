@@ -9,7 +9,11 @@ const catalogs = new Map<string, TranslationCatalog>();
 let activeLocale: string | undefined;
 
 function normalizeLocale(locale: string): string {
-  return locale.trim().toLowerCase();
+  try {
+    return Intl.getCanonicalLocales(locale.trim())[0]?.toLowerCase() ?? 'en';
+  } catch {
+    return 'en';
+  }
 }
 
 function dispatchI18nError(root: ParentNode & EventTarget, reason: string, key?: string): void {
@@ -22,11 +26,12 @@ function dispatchI18nError(root: ParentNode & EventTarget, reason: string, key?:
 }
 
 function localeMessage(locale: string, key: string): TranslationMessage | undefined {
-  const exactMatch = catalogs.get(locale)?.[key];
-  if (exactMatch !== undefined) return exactMatch;
+  const exactCatalog = catalogs.get(locale);
+  if (exactCatalog && Object.hasOwn(exactCatalog, key)) return exactCatalog[key];
 
   const baseLocale = locale.split('-')[0] ?? locale;
-  return catalogs.get(baseLocale)?.[key];
+  const baseCatalog = catalogs.get(baseLocale);
+  return baseCatalog && Object.hasOwn(baseCatalog, key) ? baseCatalog[key] : undefined;
 }
 
 function parseInterpolationValues(
@@ -125,22 +130,45 @@ function refresh(root: ParentNode & EventTarget, locale: string): void {
 }
 
 export function registerCatalog(locale: string, messages: TranslationCatalog): void {
-  catalogs.set(normalizeLocale(locale), messages);
+  if (typeof messages !== 'object' || messages === null || Array.isArray(messages)) {
+    throw new TypeError('Localization catalog must be a message object.');
+  }
+
+  const validatedCatalog: Record<string, TranslationMessage> = Object.create(null) as Record<
+    string,
+    TranslationMessage
+  >;
+  for (const [key, message] of Object.entries(messages)) {
+    if (
+      typeof message !== 'string' &&
+      (typeof message !== 'object' ||
+        message === null ||
+        Array.isArray(message) ||
+        !Object.values(message).every((part) => typeof part === 'string'))
+    ) {
+      throw new TypeError(`Localization message "${key}" has an unsupported value.`);
+    }
+    validatedCatalog[key] = message;
+  }
+  catalogs.set(normalizeLocale(locale), validatedCatalog);
 }
 
 export async function loadCatalog(locale: string, url: string): Promise<void> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Unable to load localization catalog (${response.status}).`);
-  const contentLength = Number(response.headers.get('content-length'));
-  if (Number.isFinite(contentLength) && contentLength > 1024 * 1024) {
+  const serialized = await response.text();
+  if (new TextEncoder().encode(serialized).byteLength > 1024 * 1024) {
     throw new Error('Localization catalog exceeds the 1 MiB loading limit.');
   }
 
-  const parsed: unknown = await response.json();
+  const parsed: unknown = JSON.parse(serialized);
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     throw new TypeError('Localization catalog must be a message object.');
   }
-  const messages: Record<string, TranslationMessage> = {};
+  const messages: Record<string, TranslationMessage> = Object.create(null) as Record<
+    string,
+    TranslationMessage
+  >;
   for (const [key, value] of Object.entries(parsed)) {
     if (typeof value === 'string') messages[key] = value;
     else if (

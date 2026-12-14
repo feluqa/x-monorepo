@@ -31,7 +31,7 @@ import (
 //	return nil, request.Invalid(panel.ValidationErrors{"slug": {"This slug is taken."}})
 
 // fieldErrors are the errors of an Invalid refusal or of the framework's
-// *web.InputError (what auth.Attempt returns for wrong credentials, as PHP's
+// *web.InputError (what auth.Attempt returns for wrong credentials, as the
 // ValidationException); false for any other error.
 func fieldErrors(err error) (formspkg.ValidationErrors, bool) {
 	var decoded *formspkg.InvalidError

@@ -29,6 +29,26 @@
           "description": "Accessible name for a non-decorative icon."
         }
       ],
+      "properties": [
+        {
+          "name": "name",
+          "type": "string",
+          "default": "",
+          "reflectsTo": "name"
+        },
+        {
+          "name": "decorative",
+          "type": "boolean",
+          "default": false,
+          "reflectsTo": "decorative"
+        },
+        {
+          "name": "ariaLabel",
+          "type": "string",
+          "default": "",
+          "reflectsTo": "aria-label"
+        }
+      ],
       "events": [],
       "accessibility": {
         "decorative": "The generated SVG has aria-hidden=true.",

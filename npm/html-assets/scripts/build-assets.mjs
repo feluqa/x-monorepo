@@ -23,6 +23,18 @@ const allowedElements = new Set([
   'polygon',
   'ellipse',
 ]);
+const allowedIllustrationElements = new Set([
+  ...allowedElements,
+  'defs',
+  'title',
+  'desc',
+  'use',
+  'clipPath',
+  'mask',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+]);
 const allowedAttributes = new Set([
   'viewBox',
   'd',
@@ -59,6 +71,23 @@ const allowedAttributes = new Set([
   'role',
   'data-slot',
 ]);
+const allowedIllustrationAttributes = new Set([
+  ...allowedAttributes,
+  'id',
+  'href',
+  'offset',
+  'stop-color',
+  'stop-opacity',
+  'gradientUnits',
+  'gradientTransform',
+  'spreadMethod',
+  'clip-path',
+  'mask',
+  'preserveAspectRatio',
+  'focusable',
+  'aria-label',
+  'xlink',
+]);
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const escapeXml = (value) =>
   value
@@ -72,28 +101,50 @@ function fail(message) {
   throw new Error(message);
 }
 
-function validateNode(node, assetId) {
+function validateNode(
+  node,
+  assetId,
+  illustration = false,
+  references = new Set(),
+  ids = new Set(),
+) {
   const name = Object.keys(node).find((key) => key !== ':@');
-  if (!name || !allowedElements.has(localName(name)))
+  const tagName = name ? localName(name) : undefined;
+  const elementAllowList = illustration ? allowedIllustrationElements : allowedElements;
+  const attributeAllowList = illustration ? allowedIllustrationAttributes : allowedAttributes;
+  if (!name || !tagName || !elementAllowList.has(tagName))
     fail(`${assetId}: forbidden or missing SVG element ${name ?? '(unknown)'}`);
   const attributes = node[':@'] ?? {};
   for (const [attribute, value] of Object.entries(attributes)) {
     const key = localName(attribute);
-    if (!allowedAttributes.has(key) || key.toLowerCase().startsWith('on'))
+    if (!attributeAllowList.has(key) || key.toLowerCase().startsWith('on'))
       fail(`${assetId}: forbidden SVG attribute ${key}`);
-    if (key !== 'xmlns' && /url\s*\(|javascript:|data:|https?:/i.test(String(value)))
-      fail(`${assetId}: external or executable SVG reference`);
+    if (key === 'id') ids.add(String(value));
+    if (key === 'href') {
+      if (!illustration || !String(value).startsWith('#'))
+        fail(`${assetId}: external SVG href is forbidden`);
+      references.add(String(value).slice(1));
+    }
+    if (key !== 'xmlns') {
+      const text = String(value);
+      const urlReferences = [...text.matchAll(/url\(\s*#([A-Za-z0-9_.:-]+)\s*\)/g)];
+      if (/javascript:|data:|https?:|url\s*\(/i.test(text) && urlReferences.length === 0)
+        fail(`${assetId}: external or executable SVG reference`);
+      for (const reference of urlReferences) references.add(reference[1]);
+    }
   }
   const children = node[name];
   if (!Array.isArray(children)) return;
   for (const child of children) {
-    if (child['#text']?.trim()) fail(`${assetId}: unexpected SVG text content`);
+    if (child['#text']?.trim() && tagName !== 'title' && tagName !== 'desc')
+      fail(`${assetId}: unexpected SVG text content`);
     if (Object.keys(child).some((key) => key !== ':@' && key !== '#text'))
-      validateNode(child, assetId);
+      validateNode(child, assetId, illustration, references, ids);
   }
 }
 
 function serializeNode(node) {
+  if (typeof node['#text'] === 'string') return escapeXml(node['#text']);
   const name = Object.keys(node).find((key) => key !== ':@');
   if (!name) return '';
   const attributes = Object.entries(node[':@'] ?? {})
@@ -229,9 +280,33 @@ async function build() {
     if (raw.byteLength > sizeLimit) fail(`${asset.id}: asset exceeds the configured size limit`);
     const source = raw.toString('utf8');
     if (asset.kind !== 'icon') {
-      validateBinaryAsset(asset, raw);
+      let outputBytes = raw;
+      if (asset.kind === 'illustration' && asset.extension === '.svg') {
+        // Validate and sanitize standalone SVG illustrations while keeping them separate from icon sprites.
+        if (/<!DOCTYPE|<!ENTITY/i.test(source))
+          fail(`${asset.id}: doctype and entity declarations are forbidden`);
+        const validation = XMLValidator.validate(source, { allowBooleanAttributes: false });
+        if (validation !== true) fail(`${asset.id}: malformed SVG XML (${validation.err.msg})`);
+        const parsed = parser.parse(source);
+        const root = parsed.find((node) => Object.hasOwn(node, 'svg'));
+        if (!root || root[':@']?.xmlns !== svgNamespace)
+          fail(`${asset.id}: invalid SVG root or namespace`);
+        const references = new Set();
+        const ids = new Set();
+        validateNode(root, asset.id, true, references, ids);
+        if (!root[':@']?.viewBox || !/^[\d.+\-\s]+$/.test(root[':@'].viewBox)) {
+          fail(`${asset.id}: SVG illustrations need a valid viewBox`);
+        }
+        for (const reference of references) {
+          if (!ids.has(reference))
+            fail(`${asset.id}: unresolved internal SVG reference #${reference}`);
+        }
+        outputBytes = Buffer.from(serializeNode(root), 'utf8');
+      } else {
+        validateBinaryAsset(asset, raw);
+      }
       const fileName = `${createHash('sha256').update(asset.id).digest('hex').slice(0, 16)}${asset.extension}`;
-      await writeFile(resolve(outDir, fileName), raw);
+      await writeFile(resolve(outDir, fileName), outputBytes);
       output.push({ id: asset.id, kind: asset.kind, file: fileName });
       continue;
     }

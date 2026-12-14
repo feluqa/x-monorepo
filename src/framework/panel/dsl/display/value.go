@@ -44,7 +44,7 @@ func (d *Value[C]) baked(kind string, meta map[string]any) *Value[C] {
 	return d
 }
 
-// Date formats the value server-side, PHP date format (default Y-m-d).
+// Date formats the value server-side, date format string (default Y-m-d).
 func (d *Value[C]) Date(format ...string) *Value[C] {
 	return d.baked("date", formatMeta(format))
 }

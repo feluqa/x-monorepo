@@ -287,14 +287,17 @@ export default function feluqaHtml(options: FeluqaHtmlOptions = {}): Plugin {
       ].join('\n');
     },
 
-    transformIndexHtml() {
-      return [
-        {
-          tag: 'script',
-          attrs: { type: 'module', src: virtualEntryId },
-          injectTo: 'head',
-        },
-      ];
+    transformIndexHtml: {
+      order: 'pre',
+      handler() {
+        return [
+          {
+            tag: 'script',
+            attrs: { type: 'module', src: virtualEntryId },
+            injectTo: 'head',
+          },
+        ];
+      },
     },
 
     generateBundle(_outputOptions, bundle) {

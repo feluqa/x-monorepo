@@ -20,7 +20,7 @@ var dateRules = map[string]func(value, other int64) bool{
 
 // passesDateRule is Laravel's compareDates: the parameter is read as a date
 // first, else as the key of another field ("*" takes this key's indices). An
-// empty other field compares as PHP compares an int with null: after and
+// empty other field compares an int with null: after and
 // after_or_equal pass, the rest fail.
 func passesDateRule(ctx Context, in ruleInput, t target) bool {
 	value, ok := dateValue(ctx, in.value)
@@ -108,7 +108,7 @@ var phpLayoutTokens = map[rune]string{
 	'P': "-07:00", 'O': "-0700", 'T': "MST",
 }
 
-// phpLayout turns a PHP date format into a Go layout; a token Go cannot parse is an error.
+// dateLayout turns a date format into a Go layout; a token Go cannot parse is an error.
 func phpLayout(format string) (string, error) {
 	var out strings.Builder
 	runes := []rune(format)

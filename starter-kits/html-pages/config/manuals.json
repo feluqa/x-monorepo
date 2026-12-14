@@ -1,0 +1,12 @@
+{
+  "directory": "src/pages/manuals",
+  "routePrefix": "manuals",
+  "orderPrefixPattern": "^\\d+-",
+  "indexPageSlug": "index",
+  "frontMatterFields": {
+    "title": "title",
+    "description": "description",
+    "manualTitle": "manualTitle",
+    "manualDescription": "manualDescription"
+  }
+}

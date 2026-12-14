@@ -144,25 +144,22 @@ function supportsAttribute(element: BindingTarget, name: string): boolean {
     name === 'loading'
   )
     return element.tagName === 'IMG';
-  if (
-    [
-      'value',
-      'name',
-      'type',
-      'placeholder',
-      'required',
-      'disabled',
-      'checked',
-      'selected',
-      'multiple',
-      'min',
-      'max',
-      'step',
-      'autocomplete',
-    ].includes(name)
-  ) {
-    return ['INPUT', 'BUTTON', 'SELECT', 'OPTION', 'TEXTAREA', 'FORM'].includes(element.tagName);
-  }
+  const tagName = element.tagName;
+  if (name === 'type') return tagName === 'INPUT' || tagName === 'BUTTON';
+  if (name === 'placeholder') return tagName === 'INPUT' || tagName === 'TEXTAREA';
+  if (name === 'required')
+    return tagName === 'INPUT' || tagName === 'SELECT' || tagName === 'TEXTAREA';
+  if (name === 'checked') return tagName === 'INPUT';
+  if (name === 'selected') return tagName === 'OPTION';
+  if (name === 'multiple') return tagName === 'INPUT' || tagName === 'SELECT';
+  if (name === 'min' || name === 'max' || name === 'step') return tagName === 'INPUT';
+  if (name === 'autocomplete')
+    return tagName === 'FORM' || tagName === 'INPUT' || tagName === 'TEXTAREA';
+  if (name === 'disabled')
+    return ['INPUT', 'BUTTON', 'SELECT', 'OPTION', 'TEXTAREA'].includes(tagName);
+  if (name === 'value')
+    return ['INPUT', 'BUTTON', 'SELECT', 'OPTION', 'TEXTAREA'].includes(tagName);
+  if (name === 'name') return ['INPUT', 'BUTTON', 'SELECT', 'TEXTAREA', 'FORM'].includes(tagName);
   return true;
 }
 
@@ -200,7 +197,7 @@ function writeBinding(
     return;
   }
   if (booleanAttributes.has(name)) {
-    if (Boolean(value)) element.setAttribute(name, '');
+    if (value === true || value === 'true') element.setAttribute(name, '');
     else element.removeAttribute(name);
     return;
   }

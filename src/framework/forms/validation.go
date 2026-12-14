@@ -342,7 +342,7 @@ func sizeKind(list []string, value any) string {
 	return "string"
 }
 
-// pcre compiles a PHP-delimited pattern (/…/flags); lookaround is supported.
+// pcre compiles a delimited pattern (/…/flags); lookaround is supported.
 func pcre(param string) (*regexp2.Regexp, error) {
 	if len(param) < 2 {
 		return nil, fmt.Errorf("invalid pattern %q", param)

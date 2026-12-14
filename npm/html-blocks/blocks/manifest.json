@@ -1,1 +1,4 @@
-{"schemaVersion":1,"blocks":[]}
+{
+  "schemaVersion": 1,
+  "blocks": ["hero.json", "feature-grid.json"]
+}

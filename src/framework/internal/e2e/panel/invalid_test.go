@@ -46,7 +46,7 @@ func TestTheBarePrefixOpensPanelHome(t *testing.T) {
 }
 
 // A framework *web.InputError (what auth.Attempt answers for wrong credentials)
-// is a field refusal like request.Invalid, as PHP's ValidationException, and the
+// is a field refusal like request.Invalid, and a validation exception, and the
 // handler gets the framework request (session, auth, client IP).
 func TestAHandlerRefusesWithTheFrameworksInputError(t *testing.T) {
 	var sawRequest bool

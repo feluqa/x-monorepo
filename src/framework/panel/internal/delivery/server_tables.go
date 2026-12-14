@@ -37,7 +37,7 @@ func (c *endpointCtx) step(table *tableview.TableBuilder, params map[string]any)
 	return tableStep{ctx: c.ctx(), table: table, params: params, driver: c.panel.driver(table)}
 }
 
-// queryParams is the query string parsed PHP-style and trimmed.
+// queryParams is the query string parsed with bracketed query support and trimmed.
 func (c *endpointCtx) queryParams(values url.Values) map[string]any {
 	return c.panel.trim(formspkg.ParseQuery(values))
 }

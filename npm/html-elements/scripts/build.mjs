@@ -10,6 +10,7 @@ const iconIds = JSON.parse(
 );
 const rawIconDirectory = resolve(packageRoot, 'src/assets/default-icons');
 const generatedDirectory = resolve(packageRoot, 'src/assets/generated');
+const distDirectory = resolve(packageRoot, 'dist');
 
 // Step 1: copy the curated source icons byte for byte from html-assets.
 await rm(rawIconDirectory, { recursive: true, force: true });
@@ -42,6 +43,8 @@ const assetBuild = spawnSync(
 if (assetBuild.status !== 0) throw new Error('Default icon sprite generation failed.');
 
 // Step 3: compile strict TypeScript and stage static package assets for npm.
+await rm(distDirectory, { recursive: true, force: true });
+
 const contractBuild = spawnSync(
   process.execPath,
   [resolve(packageRoot, 'scripts/generate-contracts.mjs')],
@@ -62,10 +65,10 @@ const typeBuild = spawnSync(
   },
 );
 if (typeBuild.status !== 0) throw new Error('TypeScript compilation failed.');
-await cp(generatedDirectory, resolve(packageRoot, 'dist/assets'), { recursive: true });
-await cp(rawIconDirectory, resolve(packageRoot, 'dist/assets/default-icons'), { recursive: true });
-await mkdir(resolve(packageRoot, 'dist/tokens'), { recursive: true });
+await cp(generatedDirectory, resolve(distDirectory, 'assets'), { recursive: true });
+await cp(rawIconDirectory, resolve(distDirectory, 'assets/default-icons'), { recursive: true });
+await mkdir(resolve(distDirectory, 'tokens'), { recursive: true });
 await cp(
   resolve(packageRoot, 'src/tokens/tokens.css'),
-  resolve(packageRoot, 'dist/tokens/tokens.css'),
+  resolve(distDirectory, 'tokens/tokens.css'),
 );

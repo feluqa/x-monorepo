@@ -171,8 +171,8 @@ func TestDistinctOnAMultipleSelect(t *testing.T) {
 	if !slices.Contains(rules["tags.*"], "distinct") {
 		t.Fatalf("tags.* rules: %v", rules["tags.*"])
 	}
-	expectErrors(t, errorsOf(t, map[string]any{"tags": []any{"php", "go"}}, rules), formspkg.ValidationErrors{})
-	errs := errorsOf(t, map[string]any{"tags": []any{"php", "php"}}, rules)
+	expectErrors(t, errorsOf(t, map[string]any{"tags": []any{"legacy", "go"}}, rules), formspkg.ValidationErrors{})
+	errs := errorsOf(t, map[string]any{"tags": []any{"legacy", "legacy"}}, rules)
 	keys := []string{}
 	for k := range errs {
 		keys = append(keys, k)

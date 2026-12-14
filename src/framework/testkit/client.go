@@ -106,7 +106,7 @@ func (c *client) action(target string, payload Bag) *Response {
 	return c.send(http.MethodPost, target, Bag{"payload": payload}, http.Header{"Accept": {"application/json"}})
 }
 
-// fetch is a JSON GET with PHP-style bracketed query params.
+// fetch is a JSON GET with bracketed query params.
 func (c *client) fetch(target string, query Bag) *Response {
 	c.t.Helper()
 	if encoded := phpQuery(query, ""); encoded != "" {

@@ -18,6 +18,6 @@ func (n *Config) PollMilliseconds() any {
 		return 30 * 1000
 	}
 
-	// The client polls in milliseconds; PollInterval is in seconds, like PHP and Node.
+	// The client polls in milliseconds; PollInterval is in seconds.
 	return n.PollInterval * 1000
 }

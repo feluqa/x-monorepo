@@ -8,7 +8,7 @@ import (
 )
 
 // likeEscape is the LIKE escape character. `!` rather than `\`, which MySQL
-// reads as a string escape inside ESCAPE '\' (the PHP ContainsMatch choice).
+// reads as a string escape inside ESCAPE '\' (the compatibility choice).
 const likeEscape = "!"
 
 var likeEscaper = strings.NewReplacer(likeEscape, likeEscape+likeEscape, "%", likeEscape+"%", "_", likeEscape+"_")

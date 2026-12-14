@@ -64,7 +64,7 @@ func ApplyKindFormat(kind string, meta map[string]any, value any, loc *time.Loca
 	return value
 }
 
-// NumberFormat is PHP number_format(): half away from zero, "," thousands, "." decimals.
+// NumberFormat is rounds half away from zero, "," thousands, "." decimals.
 func NumberFormat(value float64, decimals int) string {
 	factor := math.Pow(10, float64(decimals))
 	rounded := math.Copysign(math.Round(math.Abs(value)*factor+1e-9), value) / factor
@@ -179,7 +179,7 @@ func formatPHPDate(loc *time.Location, value any, format string) any {
 	return PHPDate(t, format)
 }
 
-// PHPDate formats t with a PHP date() format string.
+// dateFormat formats t with a date() format string.
 func PHPDate(t time.Time, format string) string {
 	var out strings.Builder
 	runes := []rune(format)

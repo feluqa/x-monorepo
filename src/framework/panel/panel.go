@@ -147,7 +147,7 @@ type Panel struct {
 	Packages []Package
 	Plugins  []Plugin
 	// Gates decide whether a signed-in user may use the panel at all, like a
-	// panel gate in PHP; every gate must pass. See PanelGate.
+	// panel gate; every gate must pass. See PanelGate.
 	Gates []PanelGate
 
 	extended  bool

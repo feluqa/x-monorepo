@@ -1,6 +1,6 @@
 package mcp
 
-// Tool descriptions and input schemas, as the PHP server (SearchTool/QueryTool/ExecuteTool) lists them.
+// Tool descriptions and input schemas, exposed by SearchTool, QueryTool, and ExecuteTool.
 
 const mcpSearchDescription = `Discover what you can do in this panel panel. Without arguments: an index of every page you may
 open, with the executable ids (actions/forms) and table names of pages that take no params. With

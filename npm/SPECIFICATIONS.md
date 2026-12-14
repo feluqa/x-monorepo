@@ -8,12 +8,15 @@ package only when it has a distinct public API, release lifecycle, or consumer.
 
 ## Packages
 
-| Package | Owns | Depends on |
-| --- | --- | --- |
-| `@feluqa/frontend` | React and Inertia application frontend; React adapters for shared Feluqa elements | React, Inertia, UI-SDK, `@feluqa/html-elements` |
-| `@feluqa/html-assets` | Source catalogs for icons, illustrations, and fonts; provenance and build-time asset selection | Build-time tools and asset metadata |
+| Package                 | Owns                                                                                                                   | Depends on                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `@feluqa/html-assets`   | Source catalogs for icons, illustrations, and fonts; provenance and build-time asset selection                         | Build-time tools and asset metadata                                                     |
 | `@feluqa/html-elements` | Browser runtime, native HTML enhancements, localization, icon and illustration elements, tokens, and reusable elements | Browser platform APIs at runtime; selected assets from `@feluqa/html-assets` when built |
-| `@feluqa/html-blocks` | Reusable page and section compositions for applications and the future website builder | `@feluqa/html-elements` |
+| `@feluqa/html-blocks`   | Reusable page and section compositions for applications and the future website builder                                 | `@feluqa/html-elements`                                                                 |
+
+This specification covers the three HTML packages only. They have no package,
+build, or runtime dependency on `@feluqa/frontend`; frontend adapters and
+production integration are out of scope.
 
 There is no separate `html-core` or `html-extension` npm package. Runtime
 helpers and localization live inside `html-elements` in internal areas such as
@@ -21,34 +24,13 @@ helpers and localization live inside `html-elements` in internal areas such as
 asset package because each needs source provenance and build-time selection;
 browser elements that display them remain in `html-elements`.
 
-`@feluqa/frontend` remains the React and Inertia application frontend. For
-components that must be identical in React and plain HTML, React renders the
-canonical custom element supplied by `@feluqa/html-elements`; it does not
-reimplement that element as a second React control. React and Inertia still own
-application pages, navigation, and application state.
-
-### Responsibilities in React applications
-
-- **React and Inertia** compose application pages, handle navigation, and
-  update application state.
-- **`@feluqa/html-elements`** owns shared browser controls such as buttons.
-  These same custom elements are used in React applications and plain HTML.
-- **UI-SDK** remains useful for React-specific composition and primitives that
-  have no shared HTML element. It can provide the JSX adapter layer for shared
-  elements, but must not implement a competing button or control with separate
-  behavior and styling.
-- **`@feluqa/frontend`** connects these pieces: its React adapters map JSX
-  properties and events to the canonical custom elements, while its Vite
-  integration registers and bundles the required elements.
-
-This keeps React valuable for interactive application structure without making
-React a prerequisite for Feluqa's shared controls.
+React and Inertia integration is deliberately outside this package scope.
+`@feluqa/html-elements` can be consumed by standalone browser applications; no
+React adapter or frontend package connection is required to build or use it.
 
 ## Dependency direction
 
 ```text
-@feluqa/frontend ---> @feluqa/html-elements
-
 @feluqa/html-blocks ---> @feluqa/html-elements
                                |
                                | build-time asset selection
@@ -56,13 +38,10 @@ React a prerequisite for Feluqa's shared controls.
                         @feluqa/html-assets
 ```
 
-`@feluqa/frontend` depends on `@feluqa/html-elements` because its shared React
-controls use those same browser components. The dependency is one-way:
+The package edges shown here are the complete dependency graph for this scope.
 `html-elements` never imports React, Inertia, UI-SDK, or the Go framework.
-React applications get the canonical elements through the frontend integration;
-plain HTML applications can use them directly. HTML blocks also depend on
-elements because their markup composes those elements. npm's standard
-`dependencies` field records these installable package edges.
+HTML blocks depend on elements because their markup composes those elements.
+npm's standard `dependencies` field records these installable package edges.
 
 `@feluqa/html-assets` is a build-time asset source, not a required browser
 JavaScript runtime dependency. `@feluqa/html-elements` ships a compact, curated
@@ -76,10 +55,9 @@ bundle the source catalogs into JavaScript. Applications with server-provided
 asset names declare an allow-list for the build. Shipping a complete catalog is
 an explicit opt-in.
 
-The frontend consumes the element package and its generated component
-contracts. The HTML packages do not import React, Inertia, UI-SDK, or the Go
-framework. The Go framework may refer to stable component contract IDs, but it
-does not depend on npm source.
+The HTML packages do not import React, Inertia, UI-SDK, or the Go framework.
+The Go framework may refer to stable component contract IDs, but it does not
+depend on npm source.
 
 ## Application integration and Vite build
 
@@ -89,76 +67,41 @@ The browser output is ordinary HTML, CSS, JavaScript, fonts, and images. Vite
 and the HTML asset pipeline do not require Go, React, Inertia, PHP, or a Feluqa
 backend.
 
-Keep one browser asset pipeline with two thin application integrations:
-
-- `@feluqa/frontend/vite` is the single Vite plugin for React/Inertia apps. Its
-  discovers pages and frontend extensions, checks the Inertia contract, and
-  registers the shared HTML elements and selects their assets under the hood.
-  The app does not add a second Feluqa plugin.
-- `@feluqa/html-elements/vite` is the single Feluqa plugin for plain
-  HTML/CSS/JavaScript and server-rendered sites such as PHP apps. It handles
-  element registration, optional routing/Markdown features, and the same asset
-  pipeline without installing or importing `@feluqa/frontend`.
+`@feluqa/html-elements/vite` is the Feluqa plugin for plain
+HTML/CSS/JavaScript and server-rendered sites such as PHP apps. It handles
+element registration, optional routing/Markdown features, and asset selection
+without installing or importing `@feluqa/frontend`.
 
 If a site uses no Feluqa elements, router, Markdown, or catalog assets, it can
 use Vite directly with no Feluqa plugin. Vite still builds its HTML entry and
-linked CSS/JavaScript. All three cases use one Vite build and one output
-directory; an app never needs separate builds for Feluqa and its own assets.
-These Feluqa Vite entry points are required APIs in this specification. Until
-an entry point and its options are implemented and released, a starter must
-not present it as a working configuration.
+linked CSS/JavaScript. These HTML package APIs do not depend on or register
+through the frontend application package.
 
-Implementation status in this monorepo: `@feluqa/frontend/vite` exists. The
-`@feluqa/html-elements` source now has an initial browser runtime and a basic
-`/vite` registration plugin, but asset scanning/selection, default sprite
-generation, component contracts, and the complete specified runtime remain
-planned. The HTML-elements package remains private until its release gate
-passes. `@feluqa/frontend`
-declares `@feluqa/html-elements` as a runtime dependency; publish a compatible
-HTML-elements release before publishing a frontend release that requires it.
+Implementation status in this monorepo: `@feluqa/html-elements` has a strict
+TypeScript runtime for `<feluqa-icon>`,
+localization, native template repetition, semantic tokens, and the `/vite`
+integration. The plugin scans the Vite input graph and configured PHP/HTML view
+directories, selects catalog icons, and emits a sprite, asset map, and Vite
+manifest. Default icon source SVGs are copied byte for byte from
+`@feluqa/html-assets` and checked against their recorded checksums.
+`@feluqa/html-assets` has a deterministic selection tool and provenance-aware
+manifest for the currently eligible Lucide and Heroicons sources; Simple Icons,
+custom artwork, source version pinning, and unpopulated illustration/font
+catalogs still need review. `@feluqa/html-blocks` has two validated declarative
+block definitions but no renderer. The Lit-derived authoring API, broader
+shared controls, optional router/Markdown/Mermaid features, and browser
+conformance suite remain planned. React adapters and frontend production
+integration are outside this scope. All three HTML packages remain private
+until their individual release gates pass.
 The plain Vite configuration is usable today for ordinary HTML/CSS/JavaScript.
 Keep these status labels accurate as code lands.
 
-### Inertia and React application
+### React and Inertia applications
 
-`feluqa new --web` uses the framework integration. The frontend wire-contract
-version is independent of npm and framework package versions, but the normal
-application config must not make developers copy that version manually. The
-plugin reads and validates the contract metadata shipped with its compatible
-Feluqa frontend release. A deliberate override is an advanced diagnostic, not
-a required starter setting.
-
-```ts
-import { defineConfig } from 'vite'
-import feluqa from '@feluqa/frontend/vite'
-
-export default defineConfig({
-  plugins: [feluqa()],
-  server: { host: 'localhost', port: 5173, strictPort: true },
-})
-```
-
-The current plugin defaults to `resources/js/pages` and `public/build`. It
-discovers app and declared package pages, builds the shared React/Inertia entry
-and styles, and validates its packaged Inertia source contract. The Vite plugin
-also accepts explicit view directories to scan for Feluqa icon references in
-server-rendered templates, including `.html` and `.blade.php` files. Configure
-these directories once; the scanner includes referenced SVGs automatically.
-The target plugin registers the shared HTML elements and composes asset selection through
-the same resolver as the plain HTML integration. Built-in Feluqa icons should work
-without installing the full `@feluqa/html-assets` catalog. Extra catalog
-assets are discovered by scanning configured view directories for static
-references; applications with server-selected names provide an allow-list
-through an optional plugin setting. React 19 or newer is required by `@feluqa/frontend`. The application does not
-repeat the Inertia contract version or
-output directory in its normal configuration. Advanced overrides remain
-optional and must be documented by the released plugin.
-
-Run `npm run dev` for local HMR. For production, `npm run build` writes the
-frontend to `public/build`; the Feluqa Go panel reads
-`public/build/.vite/manifest.json` and serves those assets without a Go embed
-step. Deploy the contents of `public/build` with the application. Other backend
-implementations consume the same Vite manifest contract.
+React and Inertia integration is not part of these npm packages. This package
+specification does not define a frontend plugin, adapter, dependency, or
+production release path. The HTML packages can be built and consumed by plain
+HTML applications independently.
 
 ### Plain HTML, CSS, and JavaScript
 
@@ -167,11 +110,11 @@ uses `index.html` as the build entry and follows its module and stylesheet
 references. The default `vite build` writes the finished site to `dist/`:
 
 ```ts
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vite';
 
 export default defineConfig({
   build: { outDir: 'dist' },
-})
+});
 ```
 
 The app's `package.json` can expose the direct commands `vite` and
@@ -190,34 +133,28 @@ When the site wants Feluqa elements, the optional router, Markdown, or selected
 catalog assets, it adds the HTML integration as its only Feluqa Vite plugin:
 
 ```ts
-import { defineConfig } from 'vite'
-import feluqaHTML from '@feluqa/html-elements/vite'
+import { defineConfig } from 'vite';
+import feluqaHTML from '@feluqa/html-elements/vite';
 
 export default defineConfig({
   plugins: [feluqaHTML()],
-})
+});
 ```
 
-`@feluqa/html-elements/vite` is independent of `@feluqa/frontend`. This is the
-target API shape; its export and options must exist before a starter depends on
-them. The default build uses `index.html` and writes `dist/` with a standard
-Vite manifest. Importing the plugin includes the small core registration
-runtime, so HTML authored in `.html`, PHP, or another server template can use
-core Feluqa elements without a separate bootstrap import. Applications that do
-not use Vite register elements with the documented browser entrypoint
-themselves. The plugin discovers static asset references in Vite inputs and explicitly
-configured server view directories (for example `.html` and `.blade.php`).
-The scanner adds referenced icon SVGs to the build automatically. Names
-rendered only from backend data still require a build-time allow-list. In Vite
-development, requesting an icon absent from scanned references and the
-allow-list emits an explicit console warning before the production fallback is
-used. Optional
-router, Markdown, Mermaid, and extra catalogs are included only when their
-documented elements or imports are used; the plugin then emits only the
-referenced code and assets. Extra catalog sets require `@feluqa/html-assets`
-as a development dependency. The runtime dependency remains
+`@feluqa/html-elements/vite` is independent of `@feluqa/frontend`. The current
+plugin API accepts `viewDirs`, `iconAllowList`, `preferredIconSet`, and
+`iconSets`. It scans static icon references in the Vite input graph and the
+configured `.html` and `.php` view directories. Names rendered only from
+backend data go in `iconAllowList`. It emits the selected sprite, a
+`feluqa-assets.json` map, and Vite's standard manifest. Extra catalog sets
+require `@feluqa/html-assets` as a development dependency. The runtime dependency remains
 `@feluqa/html-elements`. A basic site that uses no Feluqa feature should omit
 this plugin and use plain Vite.
+
+The optional router, Markdown, DOMPurify rendering, and Mermaid chunk described
+above are not implemented yet. The plugin currently includes the core icon,
+localization, and repeat runtime; it does not claim to tree-shake those optional
+features.
 
 The HTML app starter declares the runtime package in the normal npm dependency
 graph and uses its Vite export in `vite.config.ts`:
@@ -241,8 +178,8 @@ mandatory part of the base HTML runtime. The generated starter includes a
 lockfile and installs with `npm ci`.
 
 The `npm/html-elements` package has a private initial runtime implementation;
-`npm/html-blocks` has package metadata and an empty manifest. Neither is yet a
-publishable npm release. The HTML starter release gate therefore requires the HTML-elements npm release,
+`npm/html-blocks` has a private declarative catalogue and validator. Neither is
+yet a publishable npm release. The HTML starter release gate therefore requires the HTML-elements npm release,
 its `/vite` export, and a lockfile resolved from that release. Do not publish
 the starter asset or advertise `feluqa new --html` as usable until that gate
 passes.
@@ -256,8 +193,8 @@ used, omit the plugin entirely and use Vite's standard configuration. For a
 PHP application that uses Feluqa elements, the configuration is:
 
 ```ts
-import { defineConfig } from 'vite'
-import feluqaHTML from '@feluqa/html-elements/vite'
+import { defineConfig } from 'vite';
+import feluqaHTML from '@feluqa/html-elements/vite';
 
 export default defineConfig({
   plugins: [feluqaHTML()],
@@ -266,7 +203,7 @@ export default defineConfig({
     manifest: true,
     rollupOptions: { input: 'resources/js/app.js' },
   },
-})
+});
 ```
 
 If the PHP app uses no Feluqa browser features, remove the plugin and keep the
@@ -416,10 +353,11 @@ parent, so repeated nodes remain valid for list, select, and table content
 models. It renders supplied data; it is not a template language or application
 state system.
 
-The `@feluqa/html-assets` catalog currently contains 7,688 SVG files in the
-monorepo source tree. Its exact count is generated from the assets and is not a
-stable public API. Icon identifiers, source collection, and license/provenance
-metadata must be recorded per asset or source group before publication.
+The `@feluqa/html-assets` source tree currently contains 7,688 SVG files; the
+generated manifest contains 4,218 eligible Lucide and Heroicons assets. These
+counts are generated and are not a stable public API. The remaining source
+files, including Simple Icons and custom artwork, are not eligible for package
+selection until their provenance and redistribution terms are reviewed.
 
 Contracts and tokens must be importable without loading element registration.
 Registration is explicit. Do not make importing a package entry point mutate
@@ -564,8 +502,10 @@ metadata inspection retain the Feluqa object.
 `@feluqa/html-elements` is Feluqa's browser-native component package. It
 provides accessible HTML enhancements and reusable elements for plain HTML
 applications. It does not require React, Inertia, the published `lit` npm
-package, or another runtime package. Its element-authoring foundation is a
-maintained, selectively copied Lit implementation inside this package.
+package, or another runtime package. The current runtime uses browser-native
+APIs; a fuller element-authoring API remains planned. If that authoring API
+adopts Lit source, keep its upstream license and required notices with the
+copied files.
 
 ### Package contents
 
@@ -625,17 +565,11 @@ The public Feluqa base class and helpers wrap or re-export that local code so
 element authors do not import upstream Lit paths:
 
 ```ts
-import {
-  FeluqaElement,
-  customElement,
-  property,
-  html,
-  css,
-} from '@feluqa/html-elements/element'
+import { FeluqaElement, customElement, property, html, css } from '@feluqa/html-elements/element';
 
 @customElement('feluqa-status-badge')
 export class StatusBadge extends FeluqaElement {
-  @property({ type: String }) status = 'draft'
+  @property({ type: String }) status = 'draft';
 
   static styles = css`
     :host {
@@ -646,10 +580,10 @@ export class StatusBadge extends FeluqaElement {
     .badge {
       border-radius: var(--feluqa-badge-radius, var(--feluqa-radius-control));
     }
-  `
+  `;
 
   render() {
-    return html`<span class="badge">${this.status}</span>`
+    return html`<span class="badge">${this.status}</span>`;
   }
 }
 ```
@@ -792,7 +726,10 @@ version.
 <select aria-label="Status">
   <option data-feluqa-fallback-for="statuses" value="">Choose a status</option>
   <script type="application/json" data-feluqa-items="statuses">
-    [{"value":"draft","label":"Draft"},{"value":"published","label":"Published"}]
+    [
+      { "value": "draft", "label": "Draft" },
+      { "value": "published", "label": "Published" }
+    ]
   </script>
   <template data-feluqa-each="statuses">
     <option data-feluqa-attr-value="item.value" data-feluqa-text="item.label"></option>
@@ -801,12 +738,16 @@ version.
 
 <table>
   <tbody>
-    <tr data-feluqa-fallback-for="people"><td>People will appear here.</td></tr>
+    <tr data-feluqa-fallback-for="people">
+      <td>People will appear here.</td>
+    </tr>
     <script type="application/json" data-feluqa-items="people">
-      [{"name":"Ada"},{"name":"Grace"}]
+      [{ "name": "Ada" }, { "name": "Grace" }]
     </script>
     <template data-feluqa-each="people">
-      <tr><td data-feluqa-text="item.name"></td></tr>
+      <tr>
+        <td data-feluqa-text="item.name"></td>
+      </tr>
     </template>
   </tbody>
 </table>
@@ -846,13 +787,13 @@ unknown attributes fail build validation and are ignored at runtime with a
 stable error event. Element-specific attributes are accepted only on their
 matching HTML elements.
 
-| Attribute group | Allowed names | Rules |
-| --- | --- | --- |
-| Text and semantics | `title`, `lang`, `dir`, `role`, `class`, `hidden` | `class` is a space-separated token list; `hidden` uses boolean semantics. |
-| Accessibility | `aria-*` | Names must be valid ARIA attributes; values are written as strings. |
-| Form controls | `value`, `name`, `type`, `placeholder`, `required`, `disabled`, `checked`, `selected`, `multiple`, `min`, `max`, `step`, `autocomplete` | Only on compatible native form elements; boolean attributes use boolean semantics. |
-| Links | `href`, `target`, `rel` | `href` permits safe relative URLs and `https:`, `mailto:`, or `tel:` URLs; `_blank` targets require `rel="noopener noreferrer"`. |
-| Images | `src`, `alt`, `width`, `height`, `loading` | `src` permits safe relative or `https:` URLs; `loading` is `eager` or `lazy`. |
+| Attribute group    | Allowed names                                                                                                                           | Rules                                                                                                                            |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Text and semantics | `title`, `lang`, `dir`, `role`, `class`, `hidden`                                                                                       | `class` is a space-separated token list; `hidden` uses boolean semantics.                                                        |
+| Accessibility      | `aria-*`                                                                                                                                | Names must be valid ARIA attributes; values are written as strings.                                                              |
+| Form controls      | `value`, `name`, `type`, `placeholder`, `required`, `disabled`, `checked`, `selected`, `multiple`, `min`, `max`, `step`, `autocomplete` | Only on compatible native form elements; boolean attributes use boolean semantics.                                               |
+| Links              | `href`, `target`, `rel`                                                                                                                 | `href` permits safe relative URLs and `https:`, `mailto:`, or `tel:` URLs; `_blank` targets require `rel="noopener noreferrer"`. |
+| Images             | `src`, `alt`, `width`, `height`, `loading`                                                                                              | `src` permits safe relative or `https:` URLs; `loading` is `eager` or `lazy`.                                                    |
 
 All `on*` event attributes, `style`, `srcdoc`, `action`, `formaction`,
 `srcset`, `id`, `data-feluqa-*`, and attributes outside the matrix are
@@ -892,15 +833,10 @@ defaults, events when present, and essential accessibility behavior. Add
 fields only when a real component needs them. Do not hand-maintain a second JSON
 contract or a parallel React implementation.
 
-`@feluqa/frontend` requires React 19 or newer. React 19 natively supports
-custom-element properties and events, so no React 18 compatibility adapter is
-required. The React adapter belongs to `@feluqa/frontend` and provides ergonomic JSX
-props/events while rendering that custom element. Its generated declarations
-and adapter metadata come from the contract. The adapter must preserve native
-custom-element behavior and events. UI-SDK may provide React-only composition
-and adapter utilities, but shared controls must delegate to the custom element
-instead of duplicating its behavior. `@feluqa/html-elements` must not depend on
-React, Inertia, or UI-SDK.
+React adapter generation and UI-SDK integration are outside this npm package
+scope. The generated component contract is a standalone description of the
+HTML element API; consuming projects may use it independently. `@feluqa/html-elements`
+must not depend on React, Inertia, or UI-SDK.
 
 ### SVG icons and themes
 
@@ -970,15 +906,16 @@ to maintain a second list of static template references. Names used only by
 dynamic server data must be listed in the app's icon allow-list; Vite
 development warns in the console when a requested name is missing from both
 the scan and allow-list. The full
-catalog is an explicit opt-in because including all 7,688 source files in every
-app would increase installed and deployed assets unnecessarily. Provide light
+catalog is an explicit opt-in because including all 4,218 eligible assets in
+every app would increase installed and deployed assets unnecessarily. Provide light
 and dark semantic tokens, forced-colors behavior, RTL support, and host override
 points through CSS custom properties.
 
-The source catalog includes Lucide, Heroicons, Simple Icons, and a small custom
-set. Preserve each source's required license notices and any per-icon
-attribution or trademark guidance. Package-level Feluqa licensing does not
-relicense third-party artwork.
+The source tree includes Lucide, Heroicons, Simple Icons, and a small custom
+set. Only reviewed Lucide and Heroicons assets currently enter the generated
+manifest. Preserve each eligible source's required license notices and any
+per-icon attribution or trademark guidance. Package-level Feluqa licensing
+does not relicense third-party artwork.
 
 ### Security
 
@@ -1072,10 +1009,12 @@ focus behavior, and responsive reflow.
 ## @feluqa/html-assets
 
 `@feluqa/html-assets` is Feluqa's source catalog and build-time asset tool for
-icons, illustrations, and fonts. Its current icon catalog contains 7,688 SVG
-files across Lucide, Heroicons, Simple Icons, and custom artwork. Illustration
-and font catalogs can grow independently. Counts and exact contents may change;
-they are not a promise that every application ships every asset.
+icons, illustrations, and fonts. Its source tree currently contains 7,688 SVG
+files, while its generated manifest currently permits selection of 4,218
+reviewed Lucide and Heroicons assets. Simple Icons and custom artwork remain
+excluded pending per-asset provenance review. Illustration and font catalogs
+can grow independently. Counts and exact contents may change; they are not a
+promise that every application ships every asset.
 
 Keep asset kinds in separate source directories:
 
@@ -1171,12 +1110,13 @@ name does not break rendering: `<feluqa-icon>` displays `circle-question-mark`.
 
 ### Source provenance and licensing
 
-The catalog currently contains assets from Lucide, Heroicons, Simple Icons,
-and custom artwork. Source collection licenses do not automatically describe
-every icon in a collection. In particular, Simple Icons asks consumers to
-check individual icon license/source data; the collection's CC0 license does
-not by itself establish that every brand mark is CC0. Preserve available
-per-icon license metadata, attribution, and trademark guidance.
+The source tree contains assets from Lucide, Heroicons, Simple Icons, and
+custom artwork, but only reviewed Lucide and Heroicons assets currently enter
+the generated manifest. Source collection licenses do not automatically
+describe every icon in a collection. In particular, Simple Icons asks
+consumers to check individual icon license/source data; the collection's CC0
+license does not by itself establish that every brand mark is CC0. Preserve
+available per-icon license metadata, attribution, and trademark guidance.
 
 Every file must have a provenance record before publication. Custom artwork
 must identify its rights holder and grant. Assets with unknown source or

@@ -15,7 +15,7 @@
         "kind": "displayText",
         "meta": {},
         "options": {
-          "content": "Every node kind the PHP DSL can emit.",
+          "content": "Every node kind the display DSL can emit.",
           "variant": "muted"
         }
       },

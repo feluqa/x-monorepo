@@ -1,0 +1,12 @@
+{
+  "default": "system",
+  "storageKey": "feluqa-php-pages.theme",
+  "labels": {
+    "light": "Use light theme",
+    "dark": "Use dark theme"
+  },
+  "colors": {
+    "light": "#f8f7f4",
+    "dark": "#182125"
+  }
+}

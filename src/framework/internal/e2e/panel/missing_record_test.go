@@ -12,7 +12,7 @@ import (
 )
 
 // A page whose View loads a record that is not there answers the panel's 404
-// page, not raw JSON Inertia rejects — as ModelNotFoundException does in PHP.
+// page, not raw JSON Inertia rejects — as a missing-record exception does.
 func TestAMissingRecordIsTheNotFoundPage(t *testing.T) {
 	missing := func(err error) func(*pagebuilder.PageBuilder, *pagebuilder.PageCtx) (wire.Node, error) {
 		return func(*pagebuilder.PageBuilder, *pagebuilder.PageCtx) (wire.Node, error) { return nil, err }

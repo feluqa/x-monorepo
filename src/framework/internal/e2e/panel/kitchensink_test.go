@@ -25,12 +25,12 @@ import (
 
 const contracts = "../testdata/contracts"
 
-// kitchenSink is a line-for-line port of packages/php/tests/Fixtures/KitchenSinkPage.php.
+// kitchenSink is a mirrors the reference KitchenSinkPage fixture.
 func kitchenSink(s *pagebuilder.PageBuilder) any {
 
 	return s.Stack(
 		s.DisplayText("Kitchen sink").Variant("heading"),
-		s.DisplayText("Every node kind the PHP DSL can emit.").Variant("muted"),
+		s.DisplayText("Every node kind the display DSL can emit.").Variant("muted"),
 		s.DisplayDivider(),
 		s.Section(
 			s.DisplayValue("active").Badge(schemas.Badges{"active": {Label: "Active", Color: "success"}}),
@@ -361,7 +361,7 @@ func TestKitchenSinkMatchesFixture(t *testing.T) {
 		if len(diffs) > 40 {
 			diffs = append(diffs[:40], "…")
 		}
-		t.Fatalf("kitchen sink drifted from the PHP fixture:\n%s", strings.Join(diffs, "\n"))
+		t.Fatalf("kitchen sink drifted from the reference fixture:\n%s", strings.Join(diffs, "\n"))
 	}
 }
 

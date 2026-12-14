@@ -11,6 +11,7 @@ const requiredTopLevelFields = [
   'tag',
   'purpose',
   'attributes',
+  'properties',
   'events',
   'accessibility',
   'cssCustomProperties',
@@ -26,8 +27,12 @@ for (const field of requiredTopLevelFields) {
 if (!/^feluqa-[a-z][a-z0-9-]*$/.test(iconContract.tag)) {
   throw new Error(`Invalid custom element tag in icon contract: ${iconContract.tag}`);
 }
-if (!Array.isArray(iconContract.attributes) || !Array.isArray(iconContract.events)) {
-  throw new Error('Icon contract attributes and events must be arrays.');
+if (
+  !Array.isArray(iconContract.attributes) ||
+  !Array.isArray(iconContract.properties) ||
+  !Array.isArray(iconContract.events)
+) {
+  throw new Error('Icon contract attributes, properties, and events must be arrays.');
 }
 for (const attribute of iconContract.attributes) {
   if (!attribute.name || !attribute.type || !Object.hasOwn(attribute, 'default')) {

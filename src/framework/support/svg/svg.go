@@ -16,7 +16,7 @@ import (
 var ErrInvalidSVG = errors.New("panel: not a valid SVG")
 
 // svgElements are the elements SanitizeSVG keeps (enshrined/svg-sanitize's SVG
-// allowlist, which PHP uses); anything else goes with its whole subtree:
+// allowlist, ); anything else goes with its whole subtree:
 // script, foreignObject, iframe, animate/set (they can rewrite href)…
 var svgElements = map[string]bool{}
 
@@ -43,7 +43,7 @@ var (
 	squash     = strings.NewReplacer(" ", "", "\t", "", "\n", "", "\r", "", "\x00", "")
 )
 
-// SanitizeSVG is the built-in SVG cleaner, PHP's SvgSanitizer counterpart: it
+// SanitizeSVG is the built-in SVG cleaner, cleaner: it
 // re-serializes the document keeping only allowlisted SVG elements, and drops
 // event handlers, scripts in attribute values, CSS that loads or runs
 // something, and links other than #fragments (an <image> may also embed a
@@ -224,7 +224,7 @@ func isHex(c byte) bool {
 }
 
 // svgNamed is a file named .svg or .svgz. Content that does not sniff as SVG
-// under such a name is refused (PHP rejects it as an unparseable SVG), rather
+// under such a name is refused (it is an unparseable SVG), rather
 // than stored as whatever its signature says.
 func IsSVGName(name string) bool {
 	ext := strings.ToLower(path.Ext(name))

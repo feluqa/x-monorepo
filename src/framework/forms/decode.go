@@ -189,7 +189,7 @@ func decodeInto(ctx Context, dst reflect.Value, value any, path string, errs Val
 func decodeSlice(ctx Context, dst reflect.Value, value any, path string, errs ValidationErrors, fail func(string)) {
 	list, ok := value.([]any)
 	if !ok {
-		// A map of numeric keys (a repeater PHP-style) reads as a list in key order.
+		// A map of numeric keys (a repeater-style) reads as a list in key order.
 		if m, isMap := value.(map[string]any); isMap {
 			list, ok = orderedList(m)
 		}

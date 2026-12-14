@@ -86,6 +86,33 @@ class FeluqaIcon extends HTMLElementBase {
   static readonly [iconConstructorBrand] = true;
   static observedAttributes = ['name', 'decorative', 'aria-label'] as const;
 
+  get name(): string {
+    return this.getAttribute('name') ?? '';
+  }
+
+  set name(value: string) {
+    if (value) this.setAttribute('name', value);
+    else this.removeAttribute('name');
+  }
+
+  get decorative(): boolean {
+    return this.hasAttribute('decorative');
+  }
+
+  set decorative(value: boolean) {
+    if (value) this.setAttribute('decorative', '');
+    else this.removeAttribute('decorative');
+  }
+
+  override get ariaLabel(): string {
+    return this.getAttribute('aria-label') ?? '';
+  }
+
+  override set ariaLabel(value: string) {
+    if (value) this.setAttribute('aria-label', value);
+    else this.removeAttribute('aria-label');
+  }
+
   connectedCallback(): void {
     this.render();
   }
@@ -95,9 +122,9 @@ class FeluqaIcon extends HTMLElementBase {
   }
 
   private render(): void {
-    const requestedName = this.getAttribute('name') ?? '';
+    const requestedName = this.name;
     const icon = iconsByName.get(requestedName) ?? iconsByName.get('circle-question-mark');
-    const isDecorative = this.hasAttribute('decorative');
+    const isDecorative = this.decorative;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 
     svg.setAttribute('viewBox', icon?.viewBox ?? '0 0 24 24');
@@ -106,7 +133,7 @@ class FeluqaIcon extends HTMLElementBase {
     svg.setAttribute('aria-hidden', isDecorative ? 'true' : 'false');
     if (!isDecorative) {
       svg.setAttribute('role', 'img');
-      svg.setAttribute('aria-label', this.getAttribute('aria-label') || requestedName);
+      svg.setAttribute('aria-label', this.ariaLabel || requestedName);
     }
 
     if (icon && defaultSpriteUrl) {

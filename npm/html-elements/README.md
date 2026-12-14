@@ -6,8 +6,9 @@ published runtime slice contains `<feluqa-icon>`, text localization helpers,
 native template repetition, semantic CSS tokens, and a Vite integration.
 
 The package is currently private and marked planned. Package publication stays
-gated while the remaining component authoring API, optional browser features,
-and React adapter contracts are implemented.
+gated while the remaining component authoring API and optional browser
+features are implemented. React adapters and frontend production integration
+are outside this package's scope.
 
 ## Vite integration
 
@@ -16,12 +17,12 @@ dependency. Use the package's Vite plugin as the only Feluqa plugin in a plain
 HTML app:
 
 ```ts
-import { defineConfig } from 'vite'
-import feluqaHTML from '@feluqa/html-elements/vite'
+import { defineConfig } from 'vite';
+import feluqaHTML from '@feluqa/html-elements/vite';
 
 export default defineConfig({
   plugins: [feluqaHTML({ viewDirs: ['resources/views'] })],
-})
+});
 ```
 
 The plugin registers the core elements, imports the tokens, starts template
@@ -38,7 +39,7 @@ feluqaHTML({
   iconAllowList: ['lucide/database'],
   preferredIconSet: 'lucide',
   iconSets: ['heroicons', 'heroicons-solid'],
-})
+});
 ```
 
 The app uses one Vite build. The plugin emits the standard `.vite/manifest.json`
@@ -52,13 +53,13 @@ sprite and manifest through the application's normal asset bundler, then
 register explicitly:
 
 ```ts
-import iconManifest from '@feluqa/html-elements/assets/feluqa-assets.json'
-import iconSpriteUrl from '@feluqa/html-elements/assets/feluqa-icons.svg?url'
-import { configureIconAssets, registerElements, FeluqaHTML } from '@feluqa/html-elements/register'
+import iconManifest from '@feluqa/html-elements/assets/feluqa-assets.json';
+import iconSpriteUrl from '@feluqa/html-elements/assets/feluqa-icons.svg?url';
+import { configureIconAssets, registerElements, FeluqaHTML } from '@feluqa/html-elements/register';
 
-configureIconAssets(iconSpriteUrl, iconManifest)
-registerElements()
-FeluqaHTML.start(document)
+configureIconAssets(iconSpriteUrl, iconManifest);
+registerElements();
+FeluqaHTML.start(document);
 ```
 
 Import `@feluqa/html-elements/tokens.css` when the app manages CSS imports
@@ -93,12 +94,12 @@ Register locale catalogs and initialize them explicitly. Translation and
 interpolation values are written with `textContent`:
 
 ```ts
-import { initI18n, registerCatalog, setLocale } from '@feluqa/html-elements/i18n'
+import { initI18n, registerCatalog, setLocale } from '@feluqa/html-elements/i18n';
 
-registerCatalog('en', { greeting: 'Hello, {name}!' })
-registerCatalog('fr', { greeting: 'Bonjour, {name} !' })
-initI18n(document)
-setLocale('fr', document)
+registerCatalog('en', { greeting: 'Hello, {name}!' });
+registerCatalog('fr', { greeting: 'Bonjour, {name} !' });
+initI18n(document);
+setLocale('fr', document);
 ```
 
 ```html
