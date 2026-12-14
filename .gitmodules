@@ -1,3 +1,0 @@
-[submodule "starter-kits/php-pages/client"]
-	path = starter-kits/php-pages/client
-	url = https://github.com/openai-php/client

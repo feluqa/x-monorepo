@@ -125,7 +125,7 @@ cmd_install() {
     gd_require_bins
     gd_info "Querying Packagist metadata for $package ($version)..."
 
-    local metadata_url="https://packagist.org{package}.json"
+    local metadata_url="https://packagist.org/packages/${package}.json"
     local json_data
     if ! json_data=$(gd_fetch "$metadata_url"); then
         gd_error "Failed to fetch metadata from Packagist for '$package'."
