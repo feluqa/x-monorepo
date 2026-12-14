@@ -94,14 +94,24 @@ function is_git(string $spec): bool { return (bool) preg_match('~^(github:|gitla
 
 function norm(string $v): string {
     $v = ltrim(trim($v), 'vV');
-    [$n, $suffix] = array_pad(explode('-', $v, 2), 2, null);
-    $parts = array_pad(explode('.', $n), 4, '0');
+    $versionParts = explode('-', $v, 2);
+    if (!is_array($versionParts)) $versionParts = [];
+    $n = (string) ($versionParts[0] ?? '0');
+    $suffix = $versionParts[1] ?? null;
+    $parts = explode('.', $n);
+    if (!is_array($parts)) $parts = [];
+    while (count($parts) < 4) $parts[] = '0';
     return implode('.', array_slice($parts, 0, 4)) . ($suffix !== null ? "-$suffix" : '');
 }
 
 function bump(string $v, int $i): string {
     $p = [];
-    foreach (explode('.', explode('-', $v)[0]) as $part) $p[] = (int) $part;
+    $versionParts = explode('-', $v);
+    if (!is_array($versionParts)) $versionParts = [];
+    $number = (string) ($versionParts[0] ?? '0');
+    $numberParts = explode('.', $number);
+    if (!is_array($numberParts)) $numberParts = [];
+    foreach ($numberParts as $part) $p[] = (int) $part;
     $p[$i]++;
     for ($j = $i + 1; $j < 4; $j++) $p[$j] = 0;
     return implode('.', $p) . '-dev';
@@ -113,7 +123,10 @@ function match_atom(string $v, string $a): bool {
     if (str_starts_with($a, 'dev-') || str_starts_with($v, 'dev-')) return $v === preg_replace('~#.*$~', '', $a);
     if (!preg_match('#^(\^|~|>=|<=|!=|<>|==|>|<|=)?v?(.+)$#i', $a, $m)) return false;
     [, $op, $ver] = $m;
-    $segments = explode('.', explode('-', $ver)[0]);
+    $versionParts = explode('-', $ver);
+    if (!is_array($versionParts)) $versionParts = [];
+    $segments = explode('.', (string) ($versionParts[0] ?? '0'));
+    if (!is_array($segments)) $segments = [];
     $count = count($segments);
 
     if (preg_match('~(^|\.)[x*](\.|$)~i', $ver)) {
@@ -194,7 +207,9 @@ function metadata(string $name): array {
 }
 
 function git_url(string $spec): array {
-    [$url, $ref] = array_pad(explode('#', $spec, 2), 2, 'HEAD');
+    $specParts = explode('#', $spec, 2);
+    $url = (string) ($specParts[0] ?? $spec);
+    $ref = (string) ($specParts[1] ?? 'HEAD');
     $url = preg_replace(['~^github:~', '~^gitlab:~', '~^bitbucket:~'], ['https://github.com/', 'https://gitlab.com/', 'https://bitbucket.org/'], $url);
     if (str_starts_with($ref, '-') || str_starts_with($url, '-')) fail("unsafe git spec: $spec", 2);
     return [$url, $ref];
@@ -232,8 +247,12 @@ function git_package(string $spec, string $tmp, ?string $commit = null): array {
     $dir = "$tmp/git-" . md5($spec);
     $hash = git_checkout($url, $commit ?? $ref, $dir);
     $cfg = package_config($dir);
-    $path = preg_replace('~\.git$~', '', trim((string) preg_replace('~^(\w+://|git@)~', '', $url), '/'));
+    $normalizedUrl = preg_replace('~^(\w+://|git@)~', '', $url);
+    if (!is_string($normalizedUrl)) fail("invalid repository URL: $url");
+    $path = preg_replace('~\.git$~', '', trim($normalizedUrl, '/'));
+    if (!is_string($path)) fail("invalid repository path: $url");
     $parts = preg_split('~[/:]~', $path);
+    if (!is_array($parts)) $parts = [];
     $name = check_name($cfg['name'] ?? implode('/', array_slice($parts, -2)));
     return $cache[$spec] = [
         'name' => $name, 'version' => ($ref === 'HEAD' ? 'dev' : $ref), 'type' => 'git',
@@ -647,7 +666,9 @@ function cmd_add(array $args, string $tmp): void {
             $name = $p['name'];
             $con = $arg;
         } elseif (str_contains($arg, '/')) {
-            [$name, $con] = array_pad(explode(':', $arg, 2), 2, null);
+            $packageParts = explode(':', $arg, 2);
+            $name = (string) ($packageParts[0] ?? '');
+            $con = $packageParts[1] ?? null;
             $name = check_name($name);
             if ($con === null) { $guess[$name] = true; $con = '*'; }
         } elseif (isset($name, $guess[$name])) { // "add vendor/pkg ^1.2" syntax
