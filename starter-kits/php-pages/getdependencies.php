@@ -12,15 +12,19 @@ function warn(string $m): void { fwrite(STDERR, c('33', '[WARN]') . " $m\n"); }
 function fail(string $m, int $code = 1): never { fwrite(STDERR, c('1;31', 'Error:') . " $m\n"); exit($code); }
 
 /* ---------------------------------------------------------------- system */
+/** @throws \ValueError */
 function sh(array $cmd, ?string $cwd = null, bool $quiet = false): array {
-    $p = proc_open($cmd, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $tmp = tempnam(sys_get_temp_dir(), 'gd'), 'w']], $pipes, $cwd);
-    if (!$p) fail("cannot run {$cmd[0]}");
+    $tmp = tempnam(sys_get_temp_dir(), 'gd');
+    if ($tmp === false) fail('cannot create a temporary file');
+    $p = proc_open($cmd, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['file', $tmp, 'w']], $pipes, $cwd);
+    if (!is_resource($p)) { unlink($tmp); fail("cannot run {$cmd[0]}"); }
     $out = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
     $code = proc_close($p);
     $err = trim((string) file_get_contents($tmp));
     unlink($tmp);
     if ($code !== 0 && !$quiet && $err !== '') warn($err);
-    return [$code, trim($out)];
+    return [$code, trim((string) $out)];
 }
 
 function has(string $bin): bool {
@@ -50,7 +54,9 @@ function fetch(string $url, ?string $to = null): ?string {
 function rrm(string $path): void {
     if (is_link($path) || is_file($path)) { @unlink($path); return; }
     if (!is_dir($path)) return;
-    foreach (array_diff(scandir($path), ['.', '..']) as $e) rrm("$path/$e");
+    $entries = scandir($path);
+    if ($entries === false) return;
+    foreach (array_diff($entries, ['.', '..']) as $e) rrm("$path/$e");
     @rmdir($path);
 }
 
@@ -68,6 +74,12 @@ function write_file(string $file, string $content): void {
 
 function write_json(string $file, array $data): void {
     write_file($file, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+}
+
+function keys_of(array $values): array {
+    $keys = [];
+    foreach ($values as $key => $_) $keys[] = $key;
+    return $keys;
 }
 
 /* Package names become directories that we delete: never trust them. */
@@ -88,7 +100,8 @@ function norm(string $v): string {
 }
 
 function bump(string $v, int $i): string {
-    $p = array_map('intval', explode('.', explode('-', $v)[0]));
+    $p = [];
+    foreach (explode('.', explode('-', $v)[0]) as $part) $p[] = (int) $part;
     $p[$i]++;
     for ($j = $i + 1; $j < 4; $j++) $p[$j] = 0;
     return implode('.', $p) . '-dev';
@@ -286,7 +299,11 @@ function solve(array $chosen, array $cons, array $x, int &$budget, string &$why)
     if ($name === null) return $chosen;
 
     $list = candidates($name, $cons[$name], $x);
-    if (!$list) $why = "no usable version of $name (" . implode(', ', array_map(fn($k) => "{$k[0]} from {$k[1]}", $cons[$name])) . ')';
+    if (!$list) {
+        $reasons = [];
+        foreach ($cons[$name] as [$constraint, $source]) $reasons[] = "$constraint from $source";
+        $why = "no usable version of $name (" . implode(', ', $reasons) . ')';
+    }
     foreach ($list as $cand) {
         if (--$budget < 0) fail("resolution too complex, pin some versions. Last conflict: $why");
         $next = $cons;
@@ -351,7 +368,9 @@ function sync(array $packages, string $tmp): void {
             if (!empty($p['shasum']) && sha1_file($zip) !== $p['shasum']) fail("checksum mismatch for $name");
             [$code] = sh(['unzip', '-q', $zip, '-d', $dir]);
             if ($code !== 0) fail("cannot extract $name");
-            $top = array_values(array_diff(scandir($dir), ['.', '..']));
+            $entries = scandir($dir);
+            if ($entries === false) fail("cannot read extracted archive: $dir");
+            $top = array_values(array_diff($entries, ['.', '..']));
             if (count($top) === 1 && is_dir("$dir/{$top[0]}")) $dir = "$dir/{$top[0]}";
         }
         file_put_contents("$dir/.gd-ref", $p['reference']);
@@ -402,7 +421,7 @@ function resolve(array $m, string $tmp, array $unlock = [], bool $all = false): 
     $result = solve([], $cons, $x, $budget, $why);
     if ($result === null) fail("cannot resolve: $why");
     foreach ($result as $name => $p) {
-        foreach (array_keys($p['require']) as $r) {
+        foreach (keys_of($p['require']) as $r) {
             if (str_starts_with($r, 'ext-') && !extension_loaded(substr($r, 4))) warn("$name needs $r (not loaded)");
             if (str_ends_with($r, '-implementation')) warn("$name needs a $r: add one yourself if missing");
         }
@@ -455,12 +474,12 @@ function ordered(array $packages): array {
     $visit = function (string $n) use (&$visit, &$done, $packages): void {
         if (isset($done[$n]) || !isset($packages[$n])) return;
         $done[$n] = false;
-        foreach (array_keys($packages[$n]['require'] ?? []) as $d) $visit(strtolower($d));
+        foreach (keys_of($packages[$n]['require'] ?? []) as $d) $visit(strtolower($d));
         unset($done[$n]);
         $done[$n] = true;
     };
-    foreach (array_keys($packages) as $n) $visit($n);
-    return array_keys($done);
+    foreach (keys_of($packages) as $n) $visit($n);
+    return keys_of($done);
 }
 
 function dump_autoload(bool $optimizeProject = false): void {
@@ -475,7 +494,9 @@ function dump_autoload(bool $optimizeProject = false): void {
     $psr = ['psr-4' => [], 'psr-0' => []];
     $map = $files = [];
     foreach ($units as [$base, $al, $scan]) {
-        $skip = array_map(fn($p) => exclude_regex($base, $p), $al['exclude-from-classmap'] ?? []);
+        $exclusions = (array) ($al['exclude-from-classmap'] ?? []);
+        $skip = [];
+        foreach ($exclusions as $pattern) $skip[] = exclude_regex($base, (string) $pattern);
         $add = function (string $path, ?string $prefix, string $type) use (&$map, $skip, $vendor, $base): void {
             foreach (php_files($path) as $file) {
                 if (str_starts_with($file, "$vendor/") && !str_starts_with($base, "$vendor/")) continue;
@@ -516,7 +537,10 @@ function dump_autoload(bool $optimizeProject = false): void {
         uksort($psr[$type], fn($a, $b) => strlen($b) <=> strlen($a));
         $code .= "\$$var = [\n";
         foreach ($psr[$type] as $prefix => $dirs) {
-            $code .= var_export((string) $prefix, true) . ' => [' . implode(', ', array_map(fn($d) => path_code($d, $vendor), $dirs)) . "],\n";
+            $dirs = (array) $dirs;
+            $paths = [];
+            foreach ($dirs as $dir) $paths[] = path_code((string) $dir, $vendor);
+            $code .= var_export((string) $prefix, true) . ' => [' . implode(', ', $paths) . "],\n";
         }
         $code .= "];\n";
     }
@@ -562,7 +586,8 @@ function scripts(): array { return array_replace(read_json('composer.json')['scr
 function run_script(string $name, array $args, array $all, int $depth = 0): void {
     if ($depth > 10) fail("script recursion: $name");
     foreach ((array) ($all[$name] ?? fail("unknown script '$name'", 2)) as $line) {
-        $extra = implode('', array_map(fn($a) => ' ' . escapeshellarg($a), $args));
+        $extra = '';
+        foreach ($args as $argument) $extra .= ' ' . escapeshellarg($argument);
         if (str_starts_with($line, '@php ')) {
             $line = escapeshellarg(PHP_BINARY) . substr($line, 4);
         } elseif (str_starts_with($line, '@composer')) {
@@ -636,7 +661,7 @@ function cmd_add(array $args, string $tmp): void {
         $unlock[$name] = true;
     }
     $packages = resolve($m, $tmp, $unlock);
-    foreach (array_keys($guess) as $name) {
+    foreach (keys_of($guess) as $name) {
         $v = ltrim($packages[$name]['version'] ?? '', 'v');
         if (preg_match('~^(\d+)\.(\d+)(\.\d+)*$~', $v, $p)) $m['require'][$name] = "^{$p[1]}.{$p[2]}";
     }
@@ -666,13 +691,13 @@ function cmd_remove(array $args, string $tmp): void {
     $alias = [];
     foreach ($lock as $n => $p) foreach ($p['replace'] ?? [] as $r => $_) $alias[$r] = $n;
     $keep = [];
-    $queue = array_keys($m['require'] ?? []);
+    $queue = keys_of($m['require'] ?? []);
     while ($queue) {
         $n = strtolower(array_shift($queue));
         $n = isset($lock[$n]) ? $n : ($alias[$n] ?? $n);
         if (isset($keep[$n]) || !isset($lock[$n])) continue;
         $keep[$n] = $lock[$n];
-        array_push($queue, ...array_keys($lock[$n]['require'] ?? []));
+        array_push($queue, ...keys_of($lock[$n]['require'] ?? []));
     }
     foreach ($args as $a) if (isset($keep[$a])) info("$a stays installed: another package needs it");
     apply($m, $keep, $tmp, true, 'post-update-cmd');
